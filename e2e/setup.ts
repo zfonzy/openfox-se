@@ -14,9 +14,9 @@ import { fileURLToPath } from 'node:url'
 config({ path: new URL('../.env', import.meta.url).pathname })
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
-const TEST_CONFIG_DIR = join(__dirname, '.openfox-se-test')
+const TEST_CONFIG_DIR = join(__dirname, '.openfox-test')
 
-const TEST_PORT = process.env['OPENFOX_SE_TEST_PORT'] ?? '3999'
+const TEST_PORT = process.env['OPENFOX_TEST_PORT'] ?? '3999'
 let serverProcess: ChildProcess | null = null
 
 function killProcessOnPort(port: string): void {
@@ -47,7 +47,7 @@ export async function setup(): Promise<void> {
   killProcessOnPort(TEST_PORT)
   await sleep(300)
 
-  const verbose = process.env['OPENFOX_SE_TEST_VERBOSE'] === 'true'
+  const verbose = process.env['OPENFOX_TEST_VERBOSE'] === 'true'
   if (verbose) {
     console.log('\n🚀 Starting OpenFox-se with Mock LLM...')
   }
@@ -57,13 +57,13 @@ export async function setup(): Promise<void> {
     cwd: new URL('..', import.meta.url).pathname,
     env: {
       ...process.env,
-      OPENFOX_SE_PORT: TEST_PORT,
-      OPENFOX_SE_DB_PATH: ':memory:',
-      OPENFOX_SE_HOST: '127.0.0.1',
-      OPENFOX_SE_LOG_LEVEL: 'error',
-      OPENFOX_SE_MOCK_LLM: 'true',
-      OPENFOX_SE_MODEL_NAME: 'mock-model',
-      OPENFOX_SE_MODE: 'test',
+      OPENFOX_PORT: TEST_PORT,
+      OPENFOX_DB_PATH: ':memory:',
+      OPENFOX_HOST: '127.0.0.1',
+      OPENFOX_LOG_LEVEL: 'error',
+      OPENFOX_MOCK_LLM: 'true',
+      OPENFOX_MODEL_NAME: 'mock-model',
+      OPENFOX_MODE: 'test',
     },
     stdio: 'ignore',
     detached: true,
@@ -78,8 +78,8 @@ export async function setup(): Promise<void> {
     console.log(`✅ Mock server ready at ${serverUrl}`)
   }
 
-  process.env['OPENFOX_SE_TEST_URL'] = serverUrl
-  process.env['OPENFOX_SE_TEST_WS_URL'] = `ws://localhost:${TEST_PORT}/ws`
+  process.env['OPENFOX_TEST_URL'] = serverUrl
+  process.env['OPENFOX_TEST_WS_URL'] = `ws://localhost:${TEST_PORT}/ws`
 
   const cleanup = () => {
     if (serverProcess?.pid) {
@@ -97,7 +97,7 @@ export async function setup(): Promise<void> {
 
 export async function teardown(): Promise<void> {
   if (serverProcess?.pid) {
-    const verbose = process.env['OPENFOX_SE_TEST_VERBOSE'] === 'true'
+    const verbose = process.env['OPENFOX_TEST_VERBOSE'] === 'true'
     if (verbose) {
       console.log('\n🛑 Stopping server...')
     }

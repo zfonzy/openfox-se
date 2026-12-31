@@ -3,7 +3,7 @@
 Plugins let you extend OpenFox-se without forking it: new LLM providers, tools,
 slash commands, skills, workflow transitions, settings, notifications, and
 declarative UI (actions, badges, panels) — all declared through one versioned
-contract, `openfox-se/plugin`.
+contract, `openfox/plugin`.
 
 The core stays in control: plugins can only _contribute_ through the registry.
 They cannot patch internals, and every contribution is namespaced by plugin id,
@@ -20,7 +20,7 @@ validated on load, and introspectable from the Plugins settings tab.
 
 | Piece           | What it is                                                                                                 |
 | --------------- | ---------------------------------------------------------------------------------------------------------- |
-| **Manifest**    | `openfox-se` field in your `package.json`: API version, entry point, display name, capabilities            |
+| **Manifest**    | `openfox` field in your `package.json`: API version, entry point, display name, capabilities               |
 | **Entry point** | ESM module exporting `register(registry)` (and optional `deactivate()`)                                    |
 | **Registry**    | The object passed to `register()`. Every contribution is a method on it                                    |
 | **Context**     | `registry.context`: logger, per-plugin storage, settings reader, `notify()`, `publish()`                   |
@@ -36,7 +36,7 @@ provider plugins that came before them. There is no sandbox.
   arbitrary GitHub URLs, npm packages, and local paths are also accepted.
 - The manifest `capabilities` array is **declarative**: the Plugins tab shows it
   before/after install so users can see what a plugin intends to do.
-- Project-local plugin _code_ (`.openfox-se/plugins/`) is deliberately **not**
+- Project-local plugin _code_ (`.openfox/plugins/`) is deliberately **not**
   loaded: cloning a repository must never execute code. Plugin _settings_ can
   still be project-scoped.
 
@@ -48,18 +48,18 @@ the plugin — the host only ever invokes your `register`/RPC/hook functions.
 ## 2. Quick start
 
 ```
-openfox-se-hello-plugin/
+openfox-hello-plugin/
 ├── package.json
 └── src/index.js
 ```
 
 ```json
 {
-  "name": "openfox-se-hello-plugin",
+  "name": "openfox-hello-plugin",
   "version": "1.0.0",
   "type": "module",
   "main": "./src/index.js",
-  "openfox-se": {
+  "openfox": {
     "apiVersion": 2,
     "entry": "./src/index.js",
     "displayName": "Hello Plugin",
@@ -71,7 +71,7 @@ openfox-se-hello-plugin/
 ```
 
 ```js
-import type { PluginRegistry } from 'openfox-se/plugin'
+import type { PluginRegistry } from 'openfox/plugin'
 
 export function register(registry: PluginRegistry) {
   registry.registerTool({
@@ -105,14 +105,14 @@ header.
 
 ### Manifest reference
 
-| Field                     | Required   | Description                                                                                                                                         |
-| ------------------------- | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `openfox-se.apiVersion`   | yes        | `1` (providers only, legacy) or `2` (full plugin API)                                                                                               |
-| `openfox-se.entry`        | yes for v2 | Path to the ESM entry point, relative to the package root. `openfox-se.plugin` is accepted for v1 packages                                          |
-| `openfox-se.displayName`  | no         | Shown in the Plugins tab. Defaults to the package name                                                                                              |
-| `openfox-se.description`  | no         | Shown in the Plugins tab                                                                                                                            |
-| `openfox-se.capabilities` | no         | `providers`, `models`, `settings`, `tools`, `commands`, `skills`, `ui`, `hooks`, `notifications`, `workflows`, `rpc`, `assets`, `transforms`, `vcs` |
-| `openfox-se.timeoutMs`    | no         | Per-plugin RPC timeout in ms (default 30 000)                                                                                                       |
+| Field                  | Required   | Description                                                                                                                                         |
+| ---------------------- | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `openfox.apiVersion`   | yes        | `1` (providers only, legacy) or `2` (full plugin API)                                                                                               |
+| `openfox.entry`        | yes for v2 | Path to the ESM entry point, relative to the package root. `openfox.plugin` is accepted for v1 packages                                             |
+| `openfox.displayName`  | no         | Shown in the Plugins tab. Defaults to the package name                                                                                              |
+| `openfox.description`  | no         | Shown in the Plugins tab                                                                                                                            |
+| `openfox.capabilities` | no         | `providers`, `models`, `settings`, `tools`, `commands`, `skills`, `ui`, `hooks`, `notifications`, `workflows`, `rpc`, `assets`, `transforms`, `vcs` |
+| `openfox.timeoutMs`    | no         | Per-plugin RPC timeout in ms (default 30 000)                                                                                                       |
 
 ### Discovery and lifecycle
 
@@ -122,7 +122,7 @@ Roots are scanned in order, deduplicated by package name:
 2. `{configDir}/plugins/node_modules/<name>` (npm-installed plugins)
 3. `{cwd}/node_modules/<name>`
 
-`configDir` is `~/.config/openfox-se/` in production and `~/.config/openfox-se-dev/`
+`configDir` is `~/.config/openfox/` in production and `~/.config/openfox-dev/`
 in development. Plugins can be installed, enabled, disabled, and uninstalled at
 runtime from the Plugins tab — no server restart. Disabling removes every
 contribution and calls your optional `deactivate()`; re-enabling re-imports the
@@ -659,7 +659,7 @@ registry.registerRpc('quota', async (params, context) => {
 Endpoints are `POST /api/plugins/<pluginId>/rpc/<method>` (authenticated with
 the same session token as the rest of the API). `params` is the JSON body's
 `params`, and `context` carries `sessionId`/`workdir`. Timeouts come from
-`openfox-se.timeoutMs` (default 30 s) and produce a structured error.
+`openfox.timeoutMs` (default 30 s) and produce a structured error.
 
 The `rpc` capability is enforced: if your manifest declares a non-empty
 `capabilities` list, it must include `"rpc"` or the endpoint rejects every call
@@ -752,18 +752,18 @@ registry.registerVcsProvider({
 
 ### Contract utilities
 
-The `openfox-se/plugin` module also exports the building blocks the host uses, so
+The `openfox/plugin` module also exports the building blocks the host uses, so
 you can validate a manifest yourself (in a CLI, CI check, or your own installer):
 
 ```ts
-import { PLUGIN_API_VERSION, pluginManifestSchema } from 'openfox-se/plugin'
+import { PLUGIN_API_VERSION, pluginManifestSchema } from 'openfox/plugin'
 
 PLUGIN_API_VERSION // 2 — the version this OpenFox-se release implements
 const result = pluginManifestSchema.safeParse(pkg)
 if (!result.success) console.error(result.error.issues)
 ```
 
-`pluginManifestSchema` validates the `name`/`version`/`openfox-se` shape (including
+`pluginManifestSchema` validates the `name`/`version`/`openfox` shape (including
 `apiVersion` being an integer); the host additionally rejects any `apiVersion`
 other than `1` or `2` with `Unsupported OpenFox-se plugin API version: <n>`.
 
@@ -787,16 +787,16 @@ register(registry)
 ```
 
 For integration testing, install the plugin into a scratch config directory and
-start OpenFox-se with `OPENFOX_SE_DEV=true`; the Plugins tab shows load diagnostics and
+start OpenFox-se with `OPENFOX_DEV=true`; the Plugins tab shows load diagnostics and
 the plugin's contribution summary.
 
 ---
 
 ## 6. Publishing
 
-1. Name the package `openfox-se-<name>` (scoped names are supported).
-2. Set `"type": "module"` and point `openfox-se.entry` at the compiled ESM file.
-3. Declare `openfox-se.capabilities` accurately — users see them before installing.
+1. Name the package `openfox-<name>` (scoped names are supported).
+2. Set `"type": "module"` and point `openfox.entry` at the compiled ESM file.
+3. Declare `openfox.capabilities` accurately — users see them before installing.
 4. Publish to npm, or push the repository to GitHub and install by URL.
 5. To be listed in the curated registry, open a PR adding an entry to
    `plugins-registry.json` with `name`, `displayName`, `description`, and
@@ -808,11 +808,11 @@ the plugin's contribution summary.
 
 | Symptom                                                                 | Cause                                                                           |
 | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| Plugin shows **Error** with `Unsupported OpenFox-se plugin API version` | `openfox-se.apiVersion` is missing or not `1`/`2`                               |
+| Plugin shows **Error** with `Unsupported OpenFox-se plugin API version` | `openfox.apiVersion` is missing or not `1`/`2`                                  |
 | `Plugin does not export register(registry)`                             | Entry point must export a named `register` function                             |
 | `Plugin tool 'x' collides with a built-in tool`                         | Rename the tool; built-ins cannot be shadowed                                   |
 | `Plugin <kind> 'x' is already registered by 'y'`                        | Two plugins claim the same id; ids must be unique per kind                      |
 | Action/panel missing in the UI                                          | Check the plugin is enabled and the `slot` value is one of the documented slots |
 | RPC returns `no RPC method`                                             | The method name must match `registerRpc` exactly and the plugin must be enabled |
-| RPC returns `does not declare the 'rpc' capability`                     | Add `"rpc"` to `openfox-se.capabilities`, or omit the array entirely            |
+| RPC returns `does not declare the 'rpc' capability`                     | Add `"rpc"` to `openfox.capabilities`, or omit the array entirely               |
 | Settings save fails with `must be a number`                             | Values are validated against your schema server-side                            |

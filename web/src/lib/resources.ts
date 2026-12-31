@@ -828,7 +828,7 @@ export async function fetchDevServerConfig(workdir: string): Promise<DevServerCo
   return data.config ?? null
 }
 
-/** Per-workdir `.openfox-se/dev.json` config; saves POST then write through. */
+/** Per-workdir `.openfox/dev.json` config; saves POST then write through. */
 export const devServerConfigResource = resource<DevServerConfig | null, [string]>({
   key: (workdir) => `dev-server:config:${workdir}`,
   fetch: fetchDevServerConfig,

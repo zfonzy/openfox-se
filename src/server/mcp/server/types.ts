@@ -12,7 +12,7 @@ export interface WorkflowListItem {
   parameters?: WorkflowParameter[]
 }
 
-export interface OpenFoxSeMcpToolDeps {
+export interface OpenFoxMcpToolDeps {
   sessionManager: SessionManager
   listProjects(): Project[]
   /** Create a project at the given directory (creates the dir, initializes git if enabled, then registers it). */
@@ -37,15 +37,15 @@ export interface OpenFoxSeMcpToolDeps {
   recentMessages(sessionId: string, limit: number): { messages: Message[]; hiddenCount: number }
 }
 
-export interface OpenFoxSeMcpToolResult {
+export interface OpenFoxMcpToolResult {
   content: Array<{ type: 'text'; text: string }>
   isError?: boolean
   [key: string]: unknown
 }
 
-export interface OpenFoxSeMcpTool {
+export interface OpenFoxMcpTool {
   name: string
   description: string
   inputSchema: Record<string, unknown>
-  handler: (args: Record<string, unknown>) => Promise<OpenFoxSeMcpToolResult>
+  handler: (args: Record<string, unknown>) => Promise<OpenFoxMcpToolResult>
 }

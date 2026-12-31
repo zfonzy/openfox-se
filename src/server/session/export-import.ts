@@ -26,7 +26,7 @@ export const IMPORTED_SESSION_REMINDER =
   'This session was imported from another environment. The latest system reminders are authoritative.'
 
 export interface SessionExportSource {
-  openfoxSeVersion: string
+  openfoxVersion: string
   projectName: string
   workdir: string
   mode: string
@@ -87,7 +87,7 @@ const sessionExportSchema = z.object({
   version: z.number().int(),
   exportedAt: z.number(),
   source: z.object({
-    openfoxSeVersion: z.string(),
+    openfoxVersion: z.string(),
     projectName: z.string(),
     workdir: z.string(),
     mode: z.string(),
@@ -157,7 +157,7 @@ export function buildSessionExport(sessionManager: SessionManager, sessionId: st
     version: SESSION_EXPORT_VERSION,
     exportedAt: Date.now(),
     source: {
-      openfoxSeVersion: VERSION,
+      openfoxVersion: VERSION,
       projectName: project?.name ?? 'unknown',
       workdir: session.workdir,
       mode: session.mode,

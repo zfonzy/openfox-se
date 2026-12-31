@@ -77,4 +77,4 @@ class VoiceCaptureProcessor extends AudioWorkletProcessor {
   }
 }
 
-registerProcessor('openfox-se-voice-capture', VoiceCaptureProcessor)
+registerProcessor('openfox-voice-capture', VoiceCaptureProcessor)

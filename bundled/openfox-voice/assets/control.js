@@ -1,13 +1,13 @@
 ;(function () {
   'use strict'
 
-  const PLUGIN_ID = 'openfox-se-voice'
+  const PLUGIN_ID = 'openfox-voice'
   const params = new URLSearchParams(window.location.search)
   const TOKEN = params.get('token') || readStoredToken()
 
   function readStoredToken() {
     try {
-      return window.localStorage.getItem('openfox-se_token') || ''
+      return window.localStorage.getItem('openfox_token') || ''
     } catch (_) {
       return ''
     }

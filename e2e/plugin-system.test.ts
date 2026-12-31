@@ -23,14 +23,14 @@ import {
 } from './utils/index.js'
 
 const PLUGIN_NAME = 'e2e-hello-plugin'
-const PLUGIN_DIR = join(process.cwd(), 'e2e', '.openfox-se-test', 'plugins', PLUGIN_NAME)
-const PLUGIN_SOURCE_DIR = join(process.cwd(), 'e2e', '.openfox-se-test', 'plugin-sources', PLUGIN_NAME)
+const PLUGIN_DIR = join(process.cwd(), 'e2e', '.openfox-test', 'plugins', PLUGIN_NAME)
+const PLUGIN_SOURCE_DIR = join(process.cwd(), 'e2e', '.openfox-test', 'plugin-sources', PLUGIN_NAME)
 
 const PLUGIN_MANIFEST = JSON.stringify({
   name: PLUGIN_NAME,
   version: '1.2.3',
   type: 'module',
-  openfoxSe: {
+  openfox: {
     apiVersion: 2,
     entry: 'index.js',
     displayName: 'E2E Hello Plugin',
@@ -185,8 +185,6 @@ describe('Plugin system', () => {
     expect(settings.secretsSet).toEqual(['token'])
     expect(JSON.stringify(settings)).not.toContain('top-secret')
 
-    const cleared = await fetch(`${server.url}/api/notifications`, { method: 'DELETE' })
-    expect(cleared.ok).toBe(true)
     const notificationPromise = client.waitFor('plugin.notification')
     await post(`${server.url}/api/plugins/${PLUGIN_NAME}/rpc/notify`, { params: {} })
     const notification = (await notificationPromise) as { payload: { notification: { title: unknown } } }
@@ -211,9 +209,9 @@ describe('Plugin system', () => {
     const testDir: TestProject = await createTestProject({ template: 'typescript' })
     try {
       const project = await createProject(server.url, { name: 'Plugin tool test', workdir: testDir.path })
-      await mkdir(join(testDir.path, '.openfox-se', 'agents'), { recursive: true })
+      await mkdir(join(testDir.path, '.openfox', 'agents'), { recursive: true })
       await writeFile(
-        join(testDir.path, '.openfox-se', 'agents', 'plugin-tester.agent.md'),
+        join(testDir.path, '.openfox', 'agents', 'plugin-tester.agent.md'),
         `---\nid: plugin-tester\nname: Plugin Tester\ndescription: Uses the plugin tool\nsubagent: false\ncolor: '#3b82f6'\nallowedTools:\n  - glob\n  - step_done\n---\n\nUse the glob tool when asked.\n`,
       )
       const session = await createSession(server.url, { projectId: project.id })

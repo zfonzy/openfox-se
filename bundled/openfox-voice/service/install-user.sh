@@ -4,7 +4,7 @@
 set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-DATA="${XDG_DATA_HOME:-$HOME/.local/share}/openfox-se/voice-service"
+DATA="${XDG_DATA_HOME:-$HOME/.local/share}/openfox/voice-service"
 
 mkdir -p "$DATA"
 for item in install.sh pyproject.toml run.sh voice_service scripts systemd; do

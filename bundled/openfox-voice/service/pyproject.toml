@@ -6,9 +6,9 @@ build-backend = "setuptools.build_meta"
 packages = ["voice_service"]
 
 [project]
-name = "openfox-se-voice-service"
+name = "openfox-voice-service"
 version = "1.0.0"
-description = "Local GPU speech-to-text and text-to-speech service for the OpenFox-se voice plugin"
+description = "Local GPU speech-to-text and text-to-speech service for the OpenFox voice plugin"
 requires-python = ">=3.10,<3.13"
 dependencies = [
   "fastapi>=0.115",

@@ -11,6 +11,6 @@ export XDG_CACHE_HOME="$ROOT/.cache"
 export HF_HUB_OFFLINE=1
 export TRANSFORMERS_OFFLINE=1
 export HF_DATASETS_OFFLINE=1
-export OPENFOX_SE_VOICE_ALLOWED_ORIGINS="${OPENFOX_SE_VOICE_ALLOWED_ORIGINS:-http://localhost:10369,http://127.0.0.1:10369}"
+export OPENFOX_VOICE_ALLOWED_ORIGINS="${OPENFOX_VOICE_ALLOWED_ORIGINS:-http://localhost:10369,http://127.0.0.1:10369}"
 "$ROOT/service/.venv-voxtral/bin/python" "$ROOT/service/scripts/cache_policy.py" --root "$ROOT" --dry-run
-exec "$ROOT/service/.venv-voxtral/bin/python" -m uvicorn voice_service.app:app --host 127.0.0.1 --port "${OPENFOX_SE_VOICE_PORT:-8791}"
+exec "$ROOT/service/.venv-voxtral/bin/python" -m uvicorn voice_service.app:app --host 127.0.0.1 --port "${OPENFOX_VOICE_PORT:-8791}"

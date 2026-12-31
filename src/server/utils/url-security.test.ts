@@ -4,7 +4,7 @@ import { validatePublicUrl, validatePublicUrlSync } from './url-security.js'
 describe('validatePublicUrlSync', () => {
   it('should allow public URLs', () => {
     expect(validatePublicUrlSync('https://example.com').valid).toBe(true)
-    expect(validatePublicUrlSync('https://github.com/zfonzy/OpenFox-se').valid).toBe(true)
+    expect(validatePublicUrlSync('https://github.com/co-l/openfox').valid).toBe(true)
     expect(validatePublicUrlSync('http://8.8.8.8/dns-query').valid).toBe(true)
     expect(validatePublicUrlSync('https://1.1.1.1').valid).toBe(true)
   })

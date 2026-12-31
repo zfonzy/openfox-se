@@ -181,7 +181,7 @@ export default tseslint.config(
       })
       .getConfig(),
     files: ['web/src/**/*.{ts,tsx}'],
-    name: 'openfox-se/i18n/jsx-no-literals',
+    name: 'openfox/i18n/jsx-no-literals',
   },
   // i18n gate does not apply to test files (they assert English strings)
   {

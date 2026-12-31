@@ -130,8 +130,8 @@ describe('Session export / import', () => {
     initDatabase(config)
     initEventStore(getDatabase())
 
-    workdir = await mkdtemp(join(tmpdir(), 'openfox-se-export-src-'))
-    targetWorkdir = await mkdtemp(join(tmpdir(), 'openfox-se-export-dst-'))
+    workdir = await mkdtemp(join(tmpdir(), 'openfox-export-src-'))
+    targetWorkdir = await mkdtemp(join(tmpdir(), 'openfox-export-dst-'))
     projectId = createProject('Source project', workdir).id
     targetProjectId = createProject('Target project', targetWorkdir).id
     manager = new SessionManager(mockProviderManager)
@@ -225,7 +225,7 @@ describe('Session export / import', () => {
         providerId: 'test-provider',
         providerModel: 'test-model',
       })
-      expect(payload.source.openfoxSeVersion).toBeTruthy()
+      expect(payload.source.openfoxVersion).toBeTruthy()
       expect(payload.source.effectiveModel).toBeTruthy()
     })
 

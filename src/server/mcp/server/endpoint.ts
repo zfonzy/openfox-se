@@ -4,25 +4,25 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js'
 import type { Transport } from '@modelcontextprotocol/sdk/shared/transport.js'
 import { logger } from '../../utils/logger.js'
-import { createOpenFoxSeMcpTools } from './tools.js'
-import type { OpenFoxSeMcpToolDeps } from './types.js'
+import { createOpenFoxMcpTools } from './tools.js'
+import type { OpenFoxMcpToolDeps } from './types.js'
 
-export interface OpenFoxSeMcpRouterOptions {
+export interface OpenFoxMcpRouterOptions {
   /** Resolve the live tool dependencies. Null until the server has finished wiring. */
-  resolveDeps(): OpenFoxSeMcpToolDeps | null
+  resolveDeps(): OpenFoxMcpToolDeps | null
   /** Whether network auth (a valid session token) is required for MCP requests. */
   isAuthRequired(): boolean
   /** Whether the request carries a valid session token. */
   isAuthorized(req: Request): Promise<boolean>
 }
 
-export function buildOpenFoxSeMcpServer(deps: OpenFoxSeMcpToolDeps): McpServer {
+export function buildOpenFoxMcpServer(deps: OpenFoxMcpToolDeps): McpServer {
   const server = new McpServer({
-    name: 'openfox-se',
+    name: 'openfox',
     version: '1.0.0',
   })
 
-  for (const tool of createOpenFoxSeMcpTools(deps)) {
+  for (const tool of createOpenFoxMcpTools(deps)) {
     const config: Record<string, unknown> = { description: tool.description }
     if (Object.keys(tool.inputSchema).length > 0) {
       config['inputSchema'] = tool.inputSchema
@@ -35,7 +35,7 @@ export function buildOpenFoxSeMcpServer(deps: OpenFoxSeMcpToolDeps): McpServer {
   return server
 }
 
-export function createOpenFoxSeMcpRouter(options: OpenFoxSeMcpRouterOptions): Router {
+export function createOpenFoxMcpRouter(options: OpenFoxMcpRouterOptions): Router {
   const router = Router()
 
   router.all('/', async (req: Request, res: Response) => {
@@ -51,7 +51,7 @@ export function createOpenFoxSeMcpRouter(options: OpenFoxSeMcpRouterOptions): Ro
         return
       }
 
-      const server = buildOpenFoxSeMcpServer(deps)
+      const server = buildOpenFoxMcpServer(deps)
       const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined } as never)
       await server.connect(transport as unknown as Transport)
       await transport.handleRequest(req, res, req.body)

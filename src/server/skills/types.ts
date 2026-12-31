@@ -13,7 +13,7 @@ export interface SkillMetadata {
 }
 
 export type SkillSource =
-  'bundled' | 'global-shared' | 'global-openfox-se' | 'selected' | 'project-shared' | 'project-openfox-se' | 'plugin'
+  'bundled' | 'global-shared' | 'global-openfox' | 'selected' | 'project-shared' | 'project-openfox' | 'plugin'
 
 export interface SkillDefinition {
   metadata: SkillMetadata

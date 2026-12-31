@@ -9,7 +9,7 @@ function createRegistry() {
   const registry = {
     runtime: { mode: 'production', configDirectory: '/tmp' },
     context: {
-      id: 'openfox-se-hello-plugin',
+      id: 'openfox-hello-plugin',
       version: '1.0.0',
       runtime: { mode: 'production', configDirectory: '/tmp' },
       logger: { debug: vi.fn(), info: vi.fn(), warn: vi.fn(), error: vi.fn() },

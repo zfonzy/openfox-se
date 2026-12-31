@@ -2,11 +2,11 @@
 set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-PORT="${OPENFOX_SE_VOICE_PORT:-8791}"
-HOST="${OPENFOX_SE_VOICE_HOST:-127.0.0.1}"
+PORT="${OPENFOX_VOICE_PORT:-8791}"
+HOST="${OPENFOX_VOICE_HOST:-127.0.0.1}"
 VENV="$HERE/.venv"
 UNIT_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user"
-UNIT_FILE="$UNIT_DIR/openfox-se-voice.service"
+UNIT_FILE="$UNIT_DIR/openfox-voice.service"
 
 if ! command -v uv >/dev/null 2>&1; then
   echo "uv est requis (https://docs.astral.sh/uv/). Installez-le puis relancez." >&2
@@ -39,8 +39,8 @@ Wants=graphical-session.target
 [Service]
 Type=simple
 WorkingDirectory=$HERE
-Environment=OPENFOX_SE_VOICE_HOST=$HOST
-Environment=OPENFOX_SE_VOICE_PORT=$PORT
+Environment=OPENFOX_VOICE_HOST=$HOST
+Environment=OPENFOX_VOICE_PORT=$PORT
 Environment=PYTHONUNBUFFERED=1
 ExecStart=$VENV/bin/python -m uvicorn voice_service.app:app --host $HOST --port $PORT
 Restart=on-failure
@@ -52,7 +52,7 @@ WantedBy=default.target
 EOF
 
 systemctl --user daemon-reload
-systemctl --user enable --now openfox-se-voice.service
+systemctl --user enable --now openfox-voice.service
 
 echo "==> Vérification"
 for _ in $(seq 1 60); do
@@ -65,5 +65,5 @@ for _ in $(seq 1 60); do
   sleep 2
 done
 
-echo "Le service n'a pas répondu. Consultez : journalctl --user -u openfox-se-voice -n 80" >&2
+echo "Le service n'a pas répondu. Consultez : journalctl --user -u openfox-voice -n 80" >&2
 exit 1

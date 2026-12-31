@@ -42,12 +42,12 @@ Thumbs.db
 # Turbo
 .turbo/
 
-# OpenFox-se internal files
-e2e/.openfox-se/
-e2e-playwright/.openfox-se/
-e2e/.openfox-se-test/
-e2e/**/.openfox-se-test/
-.openfox-se/pr-description.md
+# OpenFox internal files
+e2e/.openfox/
+e2e-playwright/.openfox/
+e2e/.openfox-test/
+e2e/**/.openfox-test/
+.openfox/pr-description.md
 
 # Logs
 *.log

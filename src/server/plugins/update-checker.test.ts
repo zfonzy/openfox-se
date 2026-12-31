@@ -18,7 +18,7 @@ describe('PluginUpdateChecker', () => {
     const config = loadConfig()
     config.database.path = ':memory:'
     initDatabase(config)
-    configDirectory = await mkdtemp(join(tmpdir(), 'openfox-se-update-checker-'))
+    configDirectory = await mkdtemp(join(tmpdir(), 'openfox-update-checker-'))
     await mkdir(join(configDirectory, 'plugins'), { recursive: true })
     notifications = new NotificationService()
   })
@@ -56,7 +56,7 @@ describe('PluginUpdateChecker', () => {
       JSON.stringify({
         name: 'test-plugin',
         version: '1.0.0',
-        openfoxSe: { apiVersion: 2, displayName: 'Test Plugin' },
+        openfox: { apiVersion: 2, displayName: 'Test Plugin' },
       }),
     )
 
@@ -80,7 +80,7 @@ describe('PluginUpdateChecker', () => {
     expect(results[0]?.currentVersion).toBe('1.0.0')
     expect(results[0]?.latestVersion).toBe('1.2.0')
     expect(emitSpy).toHaveBeenCalledWith(
-      'openfox-se',
+      'openfox',
       expect.objectContaining({
         title: { en: 'Update available: Test Plugin', fr: 'Mise à jour disponible : Test Plugin' },
       }),
@@ -93,14 +93,14 @@ describe('PluginUpdateChecker', () => {
   })
 
   it('discovers and checks scoped npm plugins in node_modules/@scope/pkg', async () => {
-    const scopedDir = join(configDirectory, 'plugins', 'node_modules', '@openfox-se', 'scoped-plugin')
+    const scopedDir = join(configDirectory, 'plugins', 'node_modules', '@openfox', 'scoped-plugin')
     await mkdir(scopedDir, { recursive: true })
     await writeFile(
       join(scopedDir, 'package.json'),
       JSON.stringify({
-        name: '@openfox-se/scoped-plugin',
+        name: '@openfox/scoped-plugin',
         version: '0.9.0',
-        openfoxSe: { apiVersion: 2, displayName: 'Scoped Plugin' },
+        openfox: { apiVersion: 2, displayName: 'Scoped Plugin' },
       }),
     )
 
@@ -120,10 +120,10 @@ describe('PluginUpdateChecker', () => {
 
     const results = await checker.checkUpdates()
     expect(results).toHaveLength(1)
-    expect(results[0]?.packageName).toBe('@openfox-se/scoped-plugin')
+    expect(results[0]?.packageName).toBe('@openfox/scoped-plugin')
     expect(results[0]?.updateAvailable).toBe(true)
     expect(emitSpy).toHaveBeenCalledWith(
-      'openfox-se',
+      'openfox',
       expect.objectContaining({
         title: { en: 'Update available: Scoped Plugin', fr: 'Mise à jour disponible : Scoped Plugin' },
       }),

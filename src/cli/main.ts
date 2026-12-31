@@ -13,7 +13,7 @@ export function printHelp(): void {
 OpenFox-se - Local LLM coding assistant
 
 Usage:
-  openfox-se [command] [options]
+  openfox [command] [options]
 
 Commands:
   (none)           Start server for current project
@@ -39,7 +39,7 @@ Options:
 OpenFox-se - Assistant de codage LLM local
 
 Utilisation :
-  openfox-se [commande] [options]
+  openfox [commande] [options]
 
 Commandes :
   (aucune)        Démarrer le serveur pour le projet courant

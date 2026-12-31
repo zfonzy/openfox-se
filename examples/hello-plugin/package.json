@@ -1,5 +1,5 @@
 {
-  "name": "openfox-se-hello-plugin",
+  "name": "openfox-hello-plugin",
   "version": "1.0.0",
   "description": "Reference OpenFox-se plugin: tools, commands, UI, settings, hooks, RPC and workflow transitions",
   "type": "module",
@@ -7,7 +7,7 @@
   "files": [
     "src"
   ],
-  "openfoxSe": {
+  "openfox": {
     "apiVersion": 2,
     "entry": "./src/index.js",
     "displayName": "Hello Plugin",
@@ -29,6 +29,6 @@
     "test": "vitest run"
   },
   "peerDependencies": {
-    "openfox-se": ">=2.0.140"
+    "openfox": ">=2.0.140"
   }
 }

@@ -2,13 +2,13 @@
  * Reference OpenFox-se plugin.
  *
  * Plain ESM with JSDoc types so it runs without a build step, while still
- * type-checking against the real `openfox-se/plugin` contract (`npm run build`).
+ * type-checking against the real `openfox/plugin` contract (`npm run build`).
  *
- * @typedef {import('openfox-se/plugin').PluginRegistry} PluginRegistry
+ * @typedef {import('openfox/plugin').PluginRegistry} PluginRegistry
  */
 
 /**
- * @type {import('openfox-se/plugin').PluginSettingsSchema}
+ * @type {import('openfox/plugin').PluginSettingsSchema}
  */
 const SETTINGS = {
   fields: [

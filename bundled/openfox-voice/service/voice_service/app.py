@@ -25,17 +25,17 @@ from .engines import (
 from .textprep import SpeechOptions, markdown_to_speech, plain_to_speech
 
 logging.basicConfig(
-    level=os.environ.get("OPENFOX_SE_VOICE_LOG_LEVEL", "INFO"),
+    level=os.environ.get("OPENFOX_VOICE_LOG_LEVEL", "INFO"),
     format="%(asctime)s %(levelname)s %(name)s: %(message)s",
 )
-logger = logging.getLogger("openfox-se_voice.app")
+logger = logging.getLogger("openfox_voice.app")
 
-app = FastAPI(title="OpenFox-se Voice Service", version="1.0.0")
+app = FastAPI(title="OpenFox Voice Service", version="1.0.0")
 
 
 def _allowed_origins() -> set[str]:
     configured = os.environ.get(
-        "OPENFOX_SE_VOICE_ALLOWED_ORIGINS",
+        "OPENFOX_VOICE_ALLOWED_ORIGINS",
         "http://localhost:10369,http://127.0.0.1:10369",
     )
     return {origin.strip().rstrip("/") for origin in configured.split(",") if origin.strip()}
@@ -110,7 +110,7 @@ MAX_STT_BYTES = 16 * 1024 * 1024
 
 
 def _log_text(kind: str, text: str) -> None:
-    if os.environ.get("OPENFOX_SE_VOICE_LOG_CONTENT") == "1":
+    if os.environ.get("OPENFOX_VOICE_LOG_CONTENT") == "1":
         logger.info("%s: %d chars | %s", kind, len(text), text[:160].replace("\n", " "))
     else:
         logger.info("%s: %d chars", kind, len(text))
@@ -131,20 +131,20 @@ def _force_exit_if_stuck() -> None:
 
 @app.on_event("startup")
 def on_startup() -> None:
-    if os.environ.get("OPENFOX_SE_VOICE_NO_WARMUP") != "1":
+    if os.environ.get("OPENFOX_VOICE_NO_WARMUP") != "1":
         _start_warmup()
 
 
 @app.on_event("shutdown")
 def on_shutdown() -> None:
-    if os.environ.get("OPENFOX_SE_VOICE_NO_WARMUP") != "1":
+    if os.environ.get("OPENFOX_VOICE_NO_WARMUP") != "1":
         threading.Thread(target=_force_exit_if_stuck, name="voice-exit-watchdog", daemon=True).start()
     engines.shutdown()
 
 
 @app.get("/health")
 def health() -> JSONResponse:
-    payload: dict[str, Any] = {"ok": True, "service": "openfox-se-voice", "version": "1.0.0"}
+    payload: dict[str, Any] = {"ok": True, "service": "openfox-voice", "version": "1.0.0"}
     payload.update(engines.describe())
     payload["ready"] = bool(payload["stt"]["ready"] and payload["tts"]["ready"])
     return JSONResponse(payload)

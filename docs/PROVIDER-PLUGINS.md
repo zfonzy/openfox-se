@@ -44,7 +44,7 @@ A preset is a UI convenience: it appears as a clickable tile in the provider set
 
 A plugin is an npm package. The runtime discovers plugins in these locations (in order):
 
-1. `{configDirectory}/plugins/` — primary location for user-installed plugins (`~/.config/openfox-se/plugins/` in production, `~/.config/openfox-se-dev/plugins/` in development)
+1. `{configDirectory}/plugins/` — primary location for user-installed plugins (`~/.config/openfox/plugins/` in production, `~/.config/openfox-dev/plugins/` in development)
 2. `{cwd}/node_modules/` — for local development
 3. The OpenFox-se installation's own `node_modules/`
 
@@ -56,30 +56,30 @@ my-provider-plugin/
 
 ### Manifest (`package.json`)
 
-The `openfox-se` field marks the package as a provider plugin:
+The `openfox` field marks the package as a provider plugin:
 
 ```json
 {
-  "name": "@openfox-se/my-provider-plugin",
+  "name": "@openfox/my-provider-plugin",
   "version": "1.0.0",
-  "openfox-se": {
+  "openfox": {
     "apiVersion": 1,
     "plugin": "./index.js"
   }
 }
 ```
 
-| Field                   | Description                                                                                                                       |
-| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| `openfox-se.apiVersion` | Plugin API version. Must be `1`. Any other value (including `undefined`) causes the plugin to be skipped with a diagnostic error. |
-| `openfox-se.plugin`     | Path to the plugin entry point (relative to package root).                                                                        |
+| Field                | Description                                                                                                                       |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `openfox.apiVersion` | Plugin API version. Must be `1`. Any other value (including `undefined`) causes the plugin to be skipped with a diagnostic error. |
+| `openfox.plugin`     | Path to the plugin entry point (relative to package root).                                                                        |
 
 ### Entry point
 
 The module must export a `register` function that receives a `ProviderPluginRegistry`:
 
 ```typescript
-import type { ProviderPluginRegistry } from 'openfox-se/provider'
+import type { ProviderPluginRegistry } from 'openfox/provider'
 
 export function register(registry: ProviderPluginRegistry) {
   registry.registerAuth(myAuthAdapter)
@@ -159,7 +159,7 @@ interface ProviderRequestContext {
 ```
 OpenFox-se starts
   │
-  ├── Scan plugins directory for packages with openfox-se.plugin field
+  ├── Scan plugins directory for packages with openfox.plugin field
   ├── Validate apiVersion === 1 (skip with diagnostic if not)
   ├── Dynamic import() each plugin entry point
   ├── Call plugin.register(registry)
@@ -180,8 +180,8 @@ The server exposes `GET /api/plugins` returning load results:
 ```json
 {
   "plugins": [
-    { "packageName": "@openfox-se/my-plugin", "loaded": true },
-    { "packageName": "@openfox-se/broken-plugin", "loaded": false, "error": "Unsupported apiVersion: 2" }
+    { "packageName": "@openfox/my-plugin", "loaded": true },
+    { "packageName": "@openfox/broken-plugin", "loaded": false, "error": "Unsupported apiVersion: 2" }
   ]
 }
 ```
@@ -196,7 +196,7 @@ import type {
   ProviderTransportAdapter,
   ProviderPreset,
   ProviderPluginRegistry,
-} from 'openfox-se/provider'
+} from 'openfox/provider'
 
 const auth: ProviderAuthAdapter = {
   id: 'demo-auth',
@@ -258,9 +258,9 @@ export function register(registry: ProviderPluginRegistry) {
 1. Build your plugin package
 2. Copy it to the plugins directory:
    ```bash
-   mkdir -p ~/.config/openfox-se-dev/plugins/my-plugin
-   cp -r dist/* ~/.config/openfox-se-dev/plugins/my-plugin/
+   mkdir -p ~/.config/openfox-dev/plugins/my-plugin
+   cp -r dist/* ~/.config/openfox-dev/plugins/my-plugin/
    ```
-3. Restart OpenFox-se (dev mode picks up `~/.config/openfox-se-dev/`)
+3. Restart OpenFox-se (dev mode picks up `~/.config/openfox-dev/`)
 4. Check `GET /api/plugins` for load status
 5. The preset appears in the "Add Provider" wizard under the available inference engines

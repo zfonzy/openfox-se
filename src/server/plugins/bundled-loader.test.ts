@@ -13,21 +13,21 @@ describe('bundled plugin root', () => {
   })
 
   it('loads a bundled plugin and ignores a later copy with the same name', async () => {
-    tempDir = await mkdtemp(join(tmpdir(), 'openfox-se-bundled-'))
+    tempDir = await mkdtemp(join(tmpdir(), 'openfox-bundled-'))
     const bundled = join(tempDir, 'bundled')
     const user = join(tempDir, 'plugins')
     for (const [root, marker] of [
       [bundled, 'bundled'],
       [user, 'user'],
     ] as const) {
-      const dir = join(root, 'openfox-se-voice')
+      const dir = join(root, 'openfox-voice')
       await mkdir(dir, { recursive: true })
       await writeFile(
         join(dir, 'package.json'),
         JSON.stringify({
-          name: 'openfox-se-voice',
+          name: 'openfox-voice',
           version: '1.0.0',
-          openfoxSe: { apiVersion: 2, entry: 'index.js', displayName: marker },
+          openfox: { apiVersion: 2, entry: 'index.js', displayName: marker },
         }),
       )
       await writeFile(join(dir, 'index.js'), 'export function register() {}')

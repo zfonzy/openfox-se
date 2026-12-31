@@ -66,7 +66,7 @@ export function recognitionOpen(toggles: VoiceToggles): boolean {
 
 export type ServiceAction = 'status' | 'start' | 'stop' | 'restart'
 
-const UNIT = 'openfox-se-voice.service'
+const UNIT = 'openfox-voice.service'
 
 export function isLocalServiceUrl(serviceUrl: string): boolean {
   try {

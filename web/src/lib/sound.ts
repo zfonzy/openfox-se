@@ -56,7 +56,7 @@ function sendBrowserNotification(event: SoundEvent) {
   new Notification(NOTIFICATION_TITLES[event], {
     body: NOTIFICATION_BODIES[event],
     icon: appUrl('/fox.svg'),
-    tag: `openfox-se-${event}`, // Prevents duplicate notifications
+    tag: `openfox-${event}`, // Prevents duplicate notifications
   })
 }
 

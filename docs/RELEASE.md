@@ -155,7 +155,7 @@ git add web/package-lock.json
 git commit -m "chore: sync web lockfile to the released version"
 ```
 
-**Do NOT "fix" the `".."` entry's name.** npm intentionally omits `"name": "openfox-se"` from the `".."` entry when the checkout folder is named `openfox-se` (to prevent churn based on the project's directory name), and adds it back when the folder has any other name. So the committed lockfile is folder-dependent: a workspace or clone named anything other than `openfox-se` will always show a `+ "name": "openfox-se"` diff after `npm install` — that is expected npm behavior, not a regression. Never commit that diff.
+**Do NOT "fix" the `".."` entry's name.** npm intentionally omits `"name": "openfox"` from the `".."` entry when the checkout folder is named `openfox` (to prevent churn based on the project's directory name), and adds it back when the folder has any other name. So the committed lockfile is folder-dependent: a workspace or clone named anything other than `openfox` will always show a `+ "name": "openfox"` diff after `npm install` — that is expected npm behavior, not a regression. Never commit that diff.
 
 ### 9. Publish
 
@@ -165,15 +165,15 @@ npm publish 2>&1 | tail -10
 
 This triggers `prepublishOnly` which builds and runs e2e tests.
 
-**Local model server unavailable?** The prepublish full-stack test normally drives onboarding against the hardcoded local model server. Set `OPENFOX_SE_PUBLISH_E2E_LLM=prod` to instead use the provider configured in your production config (`~/.config/openfox-se/config.json`):
+**Local model server unavailable?** The prepublish full-stack test normally drives onboarding against the hardcoded local model server. Set `OPENFOX_PUBLISH_E2E_LLM=prod` to instead use the provider configured in your production config (`~/.config/openfox/config.json`):
 
 ```bash
-OPENFOX_SE_PUBLISH_E2E_LLM=prod npm publish 2>&1 | tail -10
+OPENFOX_PUBLISH_E2E_LLM=prod npm publish 2>&1 | tail -10
 # or run the test alone:
 npm run test:publish:e2e:prod
 ```
 
-Defaults to `local` (off). Pick a specific provider with `OPENFOX_SE_PUBLISH_E2E_PROVIDER="DeepSeek API"` and override the config path with `OPENFOX_SE_PUBLISH_E2E_PROD_CONFIG`.
+Defaults to `local` (off). Pick a specific provider with `OPENFOX_PUBLISH_E2E_PROVIDER="DeepSeek API"` and override the config path with `OPENFOX_PUBLISH_E2E_PROD_CONFIG`.
 
 ### 10. Push and create GitHub Release
 

@@ -43,13 +43,13 @@ vi.mock('../../../hooks/useResource', () => ({
           data: {
             plugins: [
               {
-                name: 'openfox-se-demo',
+                name: 'openfox-demo',
                 displayName: 'Demo plugin registry entry',
                 description: 'Installed demo plugin',
                 githubUrl: 'https://github.com/user/openfox-demo',
               },
               {
-                name: 'openfox-se-registry-only',
+                name: 'openfox-registry-only',
                 displayName: 'Registry plugin',
                 description: 'Available from the registry',
                 githubUrl: 'https://github.com/user/openfox-registry-only',
@@ -88,7 +88,7 @@ vi.mock('../../../lib/api', () => ({
 
 function makePlugin(overrides: Partial<PluginInfo> = {}): PluginInfo {
   return {
-    id: 'openfox-se-demo',
+    id: 'openfox-demo',
     displayName: 'Demo plugin',
     description: 'A demo plugin',
     version: '1.2.3',
@@ -174,14 +174,14 @@ describe('PluginsTab', () => {
     render(<PluginsTab />)
     const toggle = screen.getByRole('switch')
     await userEvent.setup().click(toggle)
-    await waitFor(() => expect(setPluginEnabled).toHaveBeenCalledWith('openfox-se-demo', false))
+    await waitFor(() => expect(setPluginEnabled).toHaveBeenCalledWith('openfox-demo', false))
     expect(refresh).toHaveBeenCalled()
   })
 
   it('opens the schema-driven settings form when a section is declared', async () => {
     render(<PluginsTab />)
     await userEvent.setup().click(screen.getByRole('button', { name: 'Settings' }))
-    expect(screen.getByText('settings-form:openfox-se-demo')).toBeDefined()
+    expect(screen.getByText('settings-form:openfox-demo')).toBeDefined()
   })
 
   it('uninstalls after confirmation', async () => {
@@ -189,7 +189,7 @@ describe('PluginsTab', () => {
     render(<PluginsTab />)
     await userEvent.setup().click(screen.getByRole('button', { name: 'Remove' }))
     await userEvent.setup().click(screen.getByRole('button', { name: 'Confirm' }))
-    await waitFor(() => expect(uninstallPlugin).toHaveBeenCalledWith('openfox-se-demo'))
+    await waitFor(() => expect(uninstallPlugin).toHaveBeenCalledWith('openfox-demo'))
   })
 
   it('installs a registry plugin', async () => {
@@ -214,7 +214,7 @@ describe('PluginsTab', () => {
 
     const user = userEvent.setup()
     await user.selectOptions(screen.getByLabelText('Install source'), 'path')
-    const input = screen.getByPlaceholderText('/home/user/openfox-se-plugin')
+    const input = screen.getByPlaceholderText('/home/user/openfox-plugin')
     await user.type(input, '/tmp/my-plugin')
     const installButton = input.parentElement!.querySelector('button')!
     await user.click(installButton)
@@ -251,7 +251,7 @@ describe('PluginsTab', () => {
     reinstallPlugin.mockResolvedValue({ ok: true })
     render(<PluginsTab />)
     await userEvent.setup().click(screen.getByRole('button', { name: 'Reinstall' }))
-    await waitFor(() => expect(reinstallPlugin).toHaveBeenCalledWith('openfox-se-demo'))
+    await waitFor(() => expect(reinstallPlugin).toHaveBeenCalledWith('openfox-demo'))
   })
 
   it('omits developer line in installed card when author is not available and not in registry', () => {

@@ -5,7 +5,7 @@ import time
 
 from voice_service.engines import VoiceEngines, encode_wav
 
-TEXT = "Bonjour, ceci est un test de la synthèse vocale locale sur OpenFox-se."
+TEXT = "Bonjour, ceci est un test de la synthèse vocale locale sur OpenFox."
 
 
 def main() -> int:

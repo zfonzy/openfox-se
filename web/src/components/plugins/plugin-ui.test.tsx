@@ -1432,7 +1432,7 @@ describe('PluginZone and DeclarativeRenderer', () => {
       components: [
         {
           id: 'headroom-stats-summary',
-          pluginId: 'openfox-se-headroom',
+          pluginId: 'openfox-headroom',
           zone: 'stats.modal.summary',
           component: {
             type: 'card',
@@ -1443,9 +1443,7 @@ describe('PluginZone and DeclarativeRenderer', () => {
       ],
     }
 
-    usePluginUiStore
-      .getState()
-      .setState('openfox-se-headroom', 'headroom-stats-summary', 'sess-abc:saved', '1,250 tokens')
+    usePluginUiStore.getState().setState('openfox-headroom', 'headroom-stats-summary', 'sess-abc:saved', '1,250 tokens')
 
     render(
       <PluginZone id="stats.modal.summary" context={{ sessionId: 'sess-abc' }}>

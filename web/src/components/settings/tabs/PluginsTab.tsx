@@ -346,8 +346,8 @@ const INSTALL_PLACEHOLDERS: Record<InstallMode, { en: string; fr: string }> = {
     en: 'https://github.com/user/openfox-plugin',
     fr: 'https://github.com/utilisateur/openfox-plugin',
   },
-  npm: { en: 'openfox-se-my-plugin', fr: 'openfox-se-mon-plugin' },
-  path: { en: '/home/user/openfox-se-plugin', fr: '/home/utilisateur/openfox-se-plugin' },
+  npm: { en: 'openfox-my-plugin', fr: 'openfox-mon-plugin' },
+  path: { en: '/home/user/openfox-plugin', fr: '/home/utilisateur/openfox-plugin' },
 }
 
 function InstallFromInput() {

@@ -23,7 +23,7 @@ function getCommandsDir(configDir: string): string {
 }
 
 function getProjectCommandsDir(projectDir: string): string {
-  return join(projectDir, '.openfox-se', 'commands')
+  return join(projectDir, '.openfox', 'commands')
 }
 
 export async function loadDefaultCommands(): Promise<CommandDefinition[]> {

@@ -29,7 +29,7 @@ vi.mock('wouter', () => ({
 
 describe('OpenProjectModal', () => {
   const mockProjects: Project[] = [
-    { id: 'p1', name: 'OpenFox-se Project', workdir: '/home/user/openfox-se', createdAt: '', updatedAt: '' },
+    { id: 'p1', name: 'OpenFox-se Project', workdir: '/home/user/openfox', createdAt: '', updatedAt: '' },
     { id: 'p2', name: 'My Website', workdir: '/home/user/website', createdAt: '', updatedAt: '' },
     { id: 'p3', name: 'Backend API', workdir: '/home/user/backend', createdAt: '', updatedAt: '' },
   ]

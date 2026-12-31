@@ -7,7 +7,7 @@ import { installSkillPackage } from './installer.js'
 let libraryDir: string
 
 beforeEach(async () => {
-  libraryDir = await mkdtemp(join(tmpdir(), 'openfox-se-skill-library-'))
+  libraryDir = await mkdtemp(join(tmpdir(), 'openfox-skill-library-'))
 })
 
 afterEach(async () => {

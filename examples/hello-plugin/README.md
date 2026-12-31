@@ -1,4 +1,4 @@
-# openfox-se-hello-plugin
+# openfox-hello-plugin
 
 Reference OpenFox-se plugin demonstrating every contribution point:
 
@@ -15,7 +15,7 @@ Plain ESM with JSDoc types — the entry point (`src/index.js`) loads as-is, no
 build step required.
 
 ```bash
-# Type-check against the real openfox-se/plugin contract
+# Type-check against the real openfox/plugin contract
 npm run typecheck
 
 # Unit tests (fake registry)
@@ -23,6 +23,6 @@ npm test
 ```
 
 Install it from **Settings → Plugins** with the local path to this directory, or
-copy it into `~/.config/openfox-se/plugins/`.
+copy it into `~/.config/openfox/plugins/`.
 
 Full authoring guide: [`docs/PLUGINS.md`](../../docs/PLUGINS.md).

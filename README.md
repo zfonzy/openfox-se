@@ -16,8 +16,8 @@ _Workflows — Contract-driven execution pipeline_
 ## Quick Start
 
 ```bash
-npm i -g openfox-se
-openfox-se
+npm i -g openfox
+openfox
 ```
 
 On first run, OpenFox-se automatically detects your local LLM backend (vLLM, sglang, ollama, llamacpp) and configures itself.
@@ -39,25 +39,25 @@ Dictation and French speech synthesis are included. They start with OpenFox-se a
 
 ```bash
 # Start server for current project
-openfox-se
+openfox
 
 # Start on custom port
-openfox-se --port 8080
+openfox --port 8080
 
 # Start without opening browser
-openfox-se --no-browser
+openfox --no-browser
 
 # Show current configuration
-openfox-se config
+openfox config
 
 # Manage LLM providers
-openfox-se provider add      # Add new provider
-openfox-se provider list     # List configured providers
-openfox-se provider use      # Switch active provider
-openfox-se provider remove   # Remove provider
+openfox provider add      # Add new provider
+openfox provider list     # List configured providers
+openfox provider use      # Switch active provider
+openfox provider remove   # Remove provider
 
 # Check the included voice service
-openfox-se voice status
+openfox voice status
 ```
 
 ## CLI Options
@@ -95,18 +95,18 @@ You can install a plugin from the UI by curated registry entry, GitHub URL, npm 
 
 Default plugin directories:
 
-- macOS: `~/Library/Application Support/openfox-se/plugins`
-- Linux: `${XDG_CONFIG_HOME:-~/.config}/openfox-se/plugins`
-- Windows: `%APPDATA%\openfox-se\plugins`
+- macOS: `~/Library/Application Support/openfox/plugins`
+- Linux: `${XDG_CONFIG_HOME:-~/.config}/openfox/plugins`
+- Windows: `%APPDATA%\openfox\plugins`
 
 Authoring guide: [docs/PLUGINS.md](docs/PLUGINS.md) — working reference plugin in [examples/hello-plugin](examples/hello-plugin).
 
-- To authenticate with a ChatGPT Plus or Pro account, you can install the [`openfox-se-chatgpt`](https://github.com/arthurlacoste/openfox-chatgpt) plugin.
-- To authenticate with a Github copilot account, you can install the [`openfox-se-github-copilot`](https://github.com/JamesDAdams/openfox-github-copilot) plugin.
-- To authenticate with a Google Antigravity account, you can install the [`openfox-se-google-antigravity`](https://github.com/JamesDAdams/openfox-google-antigravity) plugin.
-- To authenticate with an X (xAI) SuperGrok subscription, you can install the [`openfox-se-xai-supergrok`](https://github.com/Olgean-Group/openfox-xai-supergrok) plugin.
-- To use free OpenRouter models, you can install the [`openfox-se-openrouter-free`](https://github.com/JamesDAdams/openfox-openrouter-free) plugin.
-- To use free OpenCode models, you can install the [`openfox-se-opencode-free`](https://github.com/JamesDAdams/openfox-opencode-free) plugin.
+- To authenticate with a ChatGPT Plus or Pro account, you can install the [`openfox-chatgpt`](https://github.com/arthurlacoste/openfox-chatgpt) plugin.
+- To authenticate with a Github copilot account, you can install the [`openfox-github-copilot`](https://github.com/JamesDAdams/openfox-github-copilot) plugin.
+- To authenticate with a Google Antigravity account, you can install the [`openfox-google-antigravity`](https://github.com/JamesDAdams/openfox-google-antigravity) plugin.
+- To authenticate with an X (xAI) SuperGrok subscription, you can install the [`openfox-xai-supergrok`](https://github.com/Olgean-Group/openfox-xai-supergrok) plugin.
+- To use free OpenRouter models, you can install the [`openfox-openrouter-free`](https://github.com/JamesDAdams/openfox-openrouter-free) plugin.
+- To use free OpenCode models, you can install the [`openfox-opencode-free`](https://github.com/JamesDAdams/openfox-opencode-free) plugin.
 
 ## Screenshots
 
@@ -136,28 +136,28 @@ _Vision Fallback — Image processing configuration_
 
 ## Environment Variables
 
-| Variable                                | Default                    | Description                                                     |
-| --------------------------------------- | -------------------------- | --------------------------------------------------------------- |
-| `OPENFOX_SE_LLM_URL`                    | `http://localhost:8000/v1` | LLM API base URL                                                |
-| `OPENFOX_SE_VLLM_URL`                   | —                          | Deprecated alias for `OPENFOX_SE_LLM_URL`                       |
-| `OPENFOX_SE_BACKEND`                    | `unknown`                  | Backend type: `vllm`, `sglang`, `ollama`, `llamacpp`, `unknown` |
-| `OPENFOX_SE_BASE_PATH`                  | `/`                        | Web app base path for subpath deployments (e.g. `/openfox-se/`) |
-| `OPENFOX_SE_MODEL_NAME`                 | `''`                       | Override default model name                                     |
-| `OPENFOX_SE_MAX_CONTEXT`                | `200000`                   | Max context window in tokens                                    |
-| `OPENFOX_SE_LLM_TIMEOUT`                | `300000`                   | LLM request timeout in ms                                       |
-| `OPENFOX_SE_LLM_IDLE_TIMEOUT`           | `300000`                   | LLM stream idle timeout in ms                                   |
-| `OPENFOX_SE_PORT`                       | `10369`                    | Server listen port                                              |
-| `OPENFOX_SE_HOST`                       | `127.0.0.1`                | Server bind host                                                |
-| `OPENFOX_SE_PUBLIC_URL`                 | —                          | Public origin used to build the MCP OAuth redirect URI          |
-| `OPENFOX_SE_WORKDIR`                    | `cwd`                      | Working directory                                               |
-| `OPENFOX_SE_DB_PATH`                    | `./openfox-se.db`          | SQLite database path                                            |
-| `OPENFOX_SE_LOG_LEVEL`                  | `info`                     | Log level: `debug`, `info`, `warn`, `error`                     |
-| `OPENFOX_SE_REASONING_EFFORT`           | —                          | Reasoning effort (e.g. `none`, `low`, `medium`, `high`)         |
-| `OPENFOX_SE_DEV`                        | `false`                    | Enable dev mode                                                 |
-| `OPENFOX_SE_MODE`                       | `production`               | Force mode: `production`, `development`, `test`                 |
-| `OPENFOX_SERVICE`                       | `false`                    | Run as systemd service (suppresses browser open)                |
-| `OPENFOX_SE_GIT_POLL_INTERVAL`          | `10000`                    | Git status poll interval in ms                                  |
-| `OPENFOX_SE_DISABLE_AUTO_SESSION_TITLE` | `false`                    | Disable automatic session title generation                      |
+| Variable                             | Default                    | Description                                                     |
+| ------------------------------------ | -------------------------- | --------------------------------------------------------------- |
+| `OPENFOX_LLM_URL`                    | `http://localhost:8000/v1` | LLM API base URL                                                |
+| `OPENFOX_VLLM_URL`                   | —                          | Deprecated alias for `OPENFOX_LLM_URL`                          |
+| `OPENFOX_BACKEND`                    | `unknown`                  | Backend type: `vllm`, `sglang`, `ollama`, `llamacpp`, `unknown` |
+| `OPENFOX_BASE_PATH`                  | `/`                        | Web app base path for subpath deployments (e.g. `/openfox/`)    |
+| `OPENFOX_MODEL_NAME`                 | `''`                       | Override default model name                                     |
+| `OPENFOX_MAX_CONTEXT`                | `200000`                   | Max context window in tokens                                    |
+| `OPENFOX_LLM_TIMEOUT`                | `300000`                   | LLM request timeout in ms                                       |
+| `OPENFOX_LLM_IDLE_TIMEOUT`           | `300000`                   | LLM stream idle timeout in ms                                   |
+| `OPENFOX_PORT`                       | `10369`                    | Server listen port                                              |
+| `OPENFOX_HOST`                       | `127.0.0.1`                | Server bind host                                                |
+| `OPENFOX_PUBLIC_URL`                 | —                          | Public origin used to build the MCP OAuth redirect URI          |
+| `OPENFOX_WORKDIR`                    | `cwd`                      | Working directory                                               |
+| `OPENFOX_DB_PATH`                    | `./openfox.db`             | SQLite database path                                            |
+| `OPENFOX_LOG_LEVEL`                  | `info`                     | Log level: `debug`, `info`, `warn`, `error`                     |
+| `OPENFOX_REASONING_EFFORT`           | —                          | Reasoning effort (e.g. `none`, `low`, `medium`, `high`)         |
+| `OPENFOX_DEV`                        | `false`                    | Enable dev mode                                                 |
+| `OPENFOX_MODE`                       | `production`               | Force mode: `production`, `development`, `test`                 |
+| `OPENFOX_SERVICE`                    | `false`                    | Run as systemd service (suppresses browser open)                |
+| `OPENFOX_GIT_POLL_INTERVAL`          | `10000`                    | Git status poll interval in ms                                  |
+| `OPENFOX_DISABLE_AUTO_SESSION_TITLE` | `false`                    | Disable automatic session title generation                      |
 
 ## License
 

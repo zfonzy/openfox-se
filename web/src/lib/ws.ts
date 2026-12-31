@@ -25,7 +25,7 @@ export class WebSocketClient {
   }
 
   private getUrl(): string {
-    const token = localStorage.getItem('openfox-se_token')
+    const token = localStorage.getItem('openfox_token')
     if (token) {
       const separator = this.baseUrl.includes('?') ? '&' : '?'
       return `${this.baseUrl}${separator}token=${encodeURIComponent(token)}`
@@ -34,15 +34,15 @@ export class WebSocketClient {
   }
 
   setToken(token: string): void {
-    localStorage.setItem('openfox-se_token', token)
+    localStorage.setItem('openfox_token', token)
   }
 
   clearToken(): void {
-    localStorage.removeItem('openfox-se_token')
+    localStorage.removeItem('openfox_token')
   }
 
   hasToken(): boolean {
-    return !!localStorage.getItem('openfox-se_token')
+    return !!localStorage.getItem('openfox_token')
   }
 
   getLastCloseCode(): number {

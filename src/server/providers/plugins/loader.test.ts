@@ -11,7 +11,7 @@ describe('loadProviderPlugins', () => {
   let registry: ProviderRegistry
 
   beforeEach(async () => {
-    tempDir = await mkdtemp(join(tmpdir(), 'openfox-se-plugin-test-'))
+    tempDir = await mkdtemp(join(tmpdir(), 'openfox-plugin-test-'))
     pluginDir = join(tempDir, 'plugins')
     registry = new ProviderRegistry({ mode: 'production', configDirectory: tempDir })
   })
@@ -25,7 +25,7 @@ describe('loadProviderPlugins', () => {
     expect(diagnostics).toEqual([])
   })
 
-  it('skips packages without openfox-se.plugin field in package.json', async () => {
+  it('skips packages without openfox.plugin field in package.json', async () => {
     const pkgDir = join(pluginDir, 'some-unrelated-package')
     await mkdir(pkgDir, { recursive: true })
     await writeFile(join(pkgDir, 'package.json'), JSON.stringify({ name: 'some-unrelated-package', version: '1.0.0' }))
@@ -41,7 +41,7 @@ describe('loadProviderPlugins', () => {
       JSON.stringify({
         name: 'bad-version-plugin',
         version: '0.0.1',
-        openfoxSe: { apiVersion: 99, plugin: 'index.js' },
+        openfox: { apiVersion: 99, plugin: 'index.js' },
       }),
     )
     await writeFile(join(pkgDir, 'index.js'), 'export function register() {}')
@@ -59,7 +59,7 @@ describe('loadProviderPlugins', () => {
       JSON.stringify({
         name: 'good-plugin',
         version: '1.2.3',
-        openfoxSe: { apiVersion: 1, plugin: 'index.js' },
+        openfox: { apiVersion: 1, plugin: 'index.js' },
       }),
     )
     await writeFile(
@@ -113,7 +113,7 @@ describe('loadProviderPlugins', () => {
       JSON.stringify({
         name: 'broken-plugin',
         version: '0.1.0',
-        openfoxSe: { apiVersion: 1, plugin: 'index.js' },
+        openfox: { apiVersion: 1, plugin: 'index.js' },
       }),
     )
     await writeFile(join(pkgDir, 'index.js'), `export function register() { throw new Error('Intentional failure'); }`)
@@ -131,7 +131,7 @@ describe('loadProviderPlugins', () => {
       JSON.stringify({
         name: 'no-register-plugin',
         version: '1.0.0',
-        openfoxSe: { apiVersion: 1, plugin: 'index.js' },
+        openfox: { apiVersion: 1, plugin: 'index.js' },
       }),
     )
     await writeFile(join(pkgDir, 'index.js'), `export const foo = 'bar';`)
@@ -150,7 +150,7 @@ describe('loadProviderPlugins', () => {
       JSON.stringify({
         name: 'dup-plugin',
         version: '1.0.0',
-        openfoxSe: { apiVersion: 1, plugin: 'index.js' },
+        openfox: { apiVersion: 1, plugin: 'index.js' },
       }),
     )
     await writeFile(
@@ -174,7 +174,7 @@ describe('loadProviderPlugins', () => {
       JSON.stringify({
         name: 'dup-plugin',
         version: '1.0.0',
-        openfoxSe: { apiVersion: 1, plugin: 'index.js' },
+        openfox: { apiVersion: 1, plugin: 'index.js' },
       }),
     )
     await writeFile(

@@ -3,7 +3,7 @@ import { CheckIcon } from './shared/icons/CheckIcon'
 import { XCloseSmallIcon } from './shared/icons/XCloseIcon'
 import { useT } from '../hooks/useT'
 
-const STORAGE_KEY = 'openfox-se_updated_to'
+const STORAGE_KEY = 'openfox_updated_to'
 const PENDING_KEY = 'update_pending'
 
 export function UpdateBanner() {

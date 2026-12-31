@@ -16,7 +16,7 @@ import {
   type TestProject,
   type TestServerHandle,
 } from './utils/index.js'
-import type { ServerMessage } from '@openfox-se/shared/protocol'
+import type { ServerMessage } from '@openfox/shared/protocol'
 
 describe('Auto Session Name', () => {
   let server: TestServerHandle

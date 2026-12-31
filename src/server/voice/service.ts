@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import { bundledVoiceServiceDir } from './bundled.js'
 
 const HEALTH_URL = 'http://127.0.0.1:8791/health'
-const UNIT = 'openfox-se-voice.service'
+const UNIT = 'openfox-voice.service'
 
 export interface VoiceServiceLogger {
   info: (message: string, meta?: Record<string, unknown>) => void

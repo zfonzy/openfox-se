@@ -45,7 +45,7 @@ export function pluginRoots(configDirectory: string, cwd?: string, bundledPlugin
 }
 
 export function resolvePluginEntry(manifest: PluginManifest): string | undefined {
-  return manifest.openfoxSe.entry ?? manifest.openfoxSe.plugin
+  return manifest.openfox.entry ?? manifest.openfox.plugin
 }
 
 function parseAuthorString(rawPkg: Record<string, unknown>): string | undefined {
@@ -98,23 +98,23 @@ export async function readPluginManifest(packageDir: string): Promise<PluginMani
     if (!parsed.success) return undefined
     const data = parsed.data
     const author =
-      data.openfoxSe.author ??
+      data.openfox.author ??
       (raw && typeof raw === 'object' ? parseAuthorString(raw as Record<string, unknown>) : undefined)
     return {
       name: data.name,
       version: data.version,
       ...(author ? { author } : {}),
-      openfoxSe: {
-        apiVersion: data.openfoxSe.apiVersion,
-        ...(data.openfoxSe.entry ? { entry: data.openfoxSe.entry } : {}),
-        ...(data.openfoxSe.plugin ? { plugin: data.openfoxSe.plugin } : {}),
-        ...(data.openfoxSe.displayName ? { displayName: data.openfoxSe.displayName } : {}),
-        ...(data.openfoxSe.description ? { description: data.openfoxSe.description } : {}),
+      openfox: {
+        apiVersion: data.openfox.apiVersion,
+        ...(data.openfox.entry ? { entry: data.openfox.entry } : {}),
+        ...(data.openfox.plugin ? { plugin: data.openfox.plugin } : {}),
+        ...(data.openfox.displayName ? { displayName: data.openfox.displayName } : {}),
+        ...(data.openfox.description ? { description: data.openfox.description } : {}),
         ...(author ? { author } : {}),
-        ...(data.openfoxSe.icon ? { icon: data.openfoxSe.icon } : {}),
-        ...(data.openfoxSe.logo ? { logo: data.openfoxSe.logo } : {}),
-        ...(data.openfoxSe.capabilities ? { capabilities: data.openfoxSe.capabilities as PluginCapability[] } : {}),
-        ...(data.openfoxSe.timeoutMs ? { timeoutMs: data.openfoxSe.timeoutMs } : {}),
+        ...(data.openfox.icon ? { icon: data.openfox.icon } : {}),
+        ...(data.openfox.logo ? { logo: data.openfox.logo } : {}),
+        ...(data.openfox.capabilities ? { capabilities: data.openfox.capabilities as PluginCapability[] } : {}),
+        ...(data.openfox.timeoutMs ? { timeoutMs: data.openfox.timeoutMs } : {}),
       },
     }
   } catch {
@@ -128,14 +128,14 @@ function baseDiagnostic(manifest: PluginManifest, source: string): PluginDiagnos
     version: manifest.version,
     source,
     loaded: false,
-    apiVersion: manifest.openfoxSe.apiVersion,
-    displayName: manifest.openfoxSe.displayName ?? manifest.name,
-    ...(manifest.openfoxSe.description ? { description: manifest.openfoxSe.description } : {}),
-    ...(manifest.author || manifest.openfoxSe.author ? { author: manifest.author ?? manifest.openfoxSe.author } : {}),
-    ...(manifest.openfoxSe.icon ? { icon: manifest.openfoxSe.icon } : {}),
-    ...(manifest.openfoxSe.logo ? { logo: manifest.openfoxSe.logo } : {}),
-    capabilities: manifest.openfoxSe.capabilities ?? [],
-    ...(manifest.openfoxSe.timeoutMs ? { timeoutMs: manifest.openfoxSe.timeoutMs } : {}),
+    apiVersion: manifest.openfox.apiVersion,
+    displayName: manifest.openfox.displayName ?? manifest.name,
+    ...(manifest.openfox.description ? { description: manifest.openfox.description } : {}),
+    ...(manifest.author || manifest.openfox.author ? { author: manifest.author ?? manifest.openfox.author } : {}),
+    ...(manifest.openfox.icon ? { icon: manifest.openfox.icon } : {}),
+    ...(manifest.openfox.logo ? { logo: manifest.openfox.logo } : {}),
+    capabilities: manifest.openfox.capabilities ?? [],
+    ...(manifest.openfox.timeoutMs ? { timeoutMs: manifest.openfox.timeoutMs } : {}),
     enabled: true,
     authAdapters: [],
     transportAdapters: [],
@@ -155,14 +155,14 @@ export async function loadPluginFromDirectory(options: {
   const { registry, packageDir, manifest } = options
   const diagnostic = baseDiagnostic(manifest, packageDir)
 
-  if (manifest.openfoxSe.apiVersion !== 1 && manifest.openfoxSe.apiVersion !== 2) {
-    diagnostic.error = `Unsupported OpenFox-se plugin API version: ${manifest.openfoxSe.apiVersion}`
+  if (manifest.openfox.apiVersion !== 1 && manifest.openfox.apiVersion !== 2) {
+    diagnostic.error = `Unsupported OpenFox-se plugin API version: ${manifest.openfox.apiVersion}`
     return diagnostic
   }
 
   const entry = resolvePluginEntry(manifest)
   if (!entry) {
-    diagnostic.error = 'Plugin package.json is missing openfox-se.entry'
+    diagnostic.error = 'Plugin package.json is missing openfox.entry'
     return diagnostic
   }
 

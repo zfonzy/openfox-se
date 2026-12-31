@@ -7,8 +7,8 @@ export interface SplitLayout {
 
 export const SPLIT_ROUTE = '/split-view'
 
-const SPLIT_KEY = 'openfox-se:split'
-const LAYOUT_KEY = 'openfox-se:split:layout'
+const SPLIT_KEY = 'openfox:split'
+const LAYOUT_KEY = 'openfox:split:layout'
 
 export type SplitLayoutMode = 'columns' | 'grid'
 

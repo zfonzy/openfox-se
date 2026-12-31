@@ -24,7 +24,7 @@ describe('instructions', () => {
     config.database.path = ':memory:'
     initDatabase(config)
     // Create a unique temp directory for each test
-    testDir = join(tmpdir(), `openfox-se-test-${Date.now()}-${Math.random().toString(36).slice(2)}`)
+    testDir = join(tmpdir(), `openfox-test-${Date.now()}-${Math.random().toString(36).slice(2)}`)
     await mkdir(testDir, { recursive: true })
   })
 

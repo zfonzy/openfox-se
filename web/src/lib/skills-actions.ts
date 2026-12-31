@@ -3,7 +3,7 @@ import { saveEntity, duplicateEntity } from './entity-mutations'
 import { skillsResource, skillResource, scopedUrl } from './resources'
 
 export type SkillSource =
-  'bundled' | 'global-shared' | 'global-openfox-se' | 'selected' | 'project-shared' | 'project-openfox-se'
+  'bundled' | 'global-shared' | 'global-openfox' | 'selected' | 'project-shared' | 'project-openfox'
 
 export interface SelectedSkillDirectory {
   configuredPath: string

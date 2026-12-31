@@ -9,7 +9,7 @@ semantics, template variables, sub-groups, the authoring checklist, worked examp
 and troubleshooting.
 
 Workflow files are plain JSON, one per file named `{id}.workflow.json`, stored in
-project `.openfox-se/workflows/` (committed; recommended for agent-authored workflows) or
+project `.openfox/workflows/` (committed; recommended for agent-authored workflows) or
 user-global `{configDir}/workflows/`, overriding bundled defaults in
 `src/server/workflows/defaults/`. Executor implementation: `src/server/workflows/`
 (`types.ts`, `executor.ts`, `registry.ts`, `parallel.ts`, `template.ts`) and

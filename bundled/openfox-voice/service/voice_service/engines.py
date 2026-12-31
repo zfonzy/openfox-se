@@ -17,13 +17,13 @@ import numpy as np
 from .pocket import generate_pocket_audio
 from .longform import merge_transcripts, split_audio
 
-OFFLINE_MODELS = os.environ.get("OPENFOX_SE_VOICE_ALLOW_DOWNLOADS") != "1"
+OFFLINE_MODELS = os.environ.get("OPENFOX_VOICE_ALLOW_DOWNLOADS") != "1"
 if OFFLINE_MODELS:
     os.environ["HF_HUB_OFFLINE"] = "1"
     os.environ["TRANSFORMERS_OFFLINE"] = "1"
     os.environ["HF_DATASETS_OFFLINE"] = "1"
 
-logger = logging.getLogger("openfox-se_voice.engines")
+logger = logging.getLogger("openfox_voice.engines")
 
 SAMPLE_RATE = 24000
 STT_RATE = 16000
@@ -38,14 +38,14 @@ _REJECTED_SCRIPT = re.compile(
 )
 
 SERVICE_ROOT = Path(__file__).resolve().parent.parent
-PIPER_MODEL = Path(os.environ.get("OPENFOX_SE_VOICE_PIPER_MODEL", SERVICE_ROOT / "models" / "piper" / "fr_FR-siwis-medium.onnx"))
+PIPER_MODEL = Path(os.environ.get("OPENFOX_VOICE_PIPER_MODEL", SERVICE_ROOT / "models" / "piper" / "fr_FR-siwis-medium.onnx"))
 CANORA_REPO = "empiriolabsai/canora-french"
-KYUTAI_TTS_REPO = os.environ.get("OPENFOX_SE_VOICE_KYUTAI_REPO", "kyutai/tts-1.6b-en_fr")
+KYUTAI_TTS_REPO = os.environ.get("OPENFOX_VOICE_KYUTAI_REPO", "kyutai/tts-1.6b-en_fr")
 KYUTAI_VOICE_REPO = "kyutai/tts-voices"
-KYUTAI_VOICE = os.environ.get("OPENFOX_SE_VOICE_KYUTAI_VOICE", "cml-tts/fr/10087_11650_000028-0002_enhanced.wav")
-KYUTAI_N_Q = int(os.environ.get("OPENFOX_SE_VOICE_KYUTAI_NQ", "16"))
-KYUTAI_TEMP = float(os.environ.get("OPENFOX_SE_VOICE_KYUTAI_TEMP", "0.6"))
-KYUTAI_CFG = float(os.environ.get("OPENFOX_SE_VOICE_KYUTAI_CFG", "2.0"))
+KYUTAI_VOICE = os.environ.get("OPENFOX_VOICE_KYUTAI_VOICE", "cml-tts/fr/10087_11650_000028-0002_enhanced.wav")
+KYUTAI_N_Q = int(os.environ.get("OPENFOX_VOICE_KYUTAI_NQ", "16"))
+KYUTAI_TEMP = float(os.environ.get("OPENFOX_VOICE_KYUTAI_TEMP", "0.6"))
+KYUTAI_CFG = float(os.environ.get("OPENFOX_VOICE_KYUTAI_CFG", "2.0"))
 KYUTAI_MAX_CHARS = 280
 
 
@@ -196,15 +196,15 @@ def _resample(samples: np.ndarray, source_rate: int, target_rate: int) -> np.nda
 
 @dataclass
 class EngineConfig:
-    stt_engine: str = os.environ.get("OPENFOX_SE_VOICE_STT_ENGINE", "voxtral")
-    stt_model: str = os.environ.get("OPENFOX_SE_VOICE_STT_MODEL", PARAKEET_MODEL)
-    voxtral_model: str = os.environ.get("OPENFOX_SE_VOICE_VOXTRAL_MODEL", VOXTRAL_MODEL)
-    stt_device: str = os.environ.get("OPENFOX_SE_VOICE_STT_DEVICE", "cuda")
-    stt_compute_type: str = os.environ.get("OPENFOX_SE_VOICE_STT_COMPUTE", "float16")
-    tts_voice: str = os.environ.get("OPENFOX_SE_VOICE_TTS_VOICE", "piper-siwis")
-    tts_lang: str = os.environ.get("OPENFOX_SE_VOICE_TTS_LANG", "fr")
-    tts_device: str = os.environ.get("OPENFOX_SE_VOICE_TTS_DEVICE", "cuda")
-    default_language: str = os.environ.get("OPENFOX_SE_VOICE_LANGUAGE", "fr")
+    stt_engine: str = os.environ.get("OPENFOX_VOICE_STT_ENGINE", "voxtral")
+    stt_model: str = os.environ.get("OPENFOX_VOICE_STT_MODEL", PARAKEET_MODEL)
+    voxtral_model: str = os.environ.get("OPENFOX_VOICE_VOXTRAL_MODEL", VOXTRAL_MODEL)
+    stt_device: str = os.environ.get("OPENFOX_VOICE_STT_DEVICE", "cuda")
+    stt_compute_type: str = os.environ.get("OPENFOX_VOICE_STT_COMPUTE", "float16")
+    tts_voice: str = os.environ.get("OPENFOX_VOICE_TTS_VOICE", "piper-siwis")
+    tts_lang: str = os.environ.get("OPENFOX_VOICE_TTS_LANG", "fr")
+    tts_device: str = os.environ.get("OPENFOX_VOICE_TTS_DEVICE", "cuda")
+    default_language: str = os.environ.get("OPENFOX_VOICE_LANGUAGE", "fr")
 
     def __post_init__(self) -> None:
         self.stt_engine = self.stt_engine.strip().lower()

@@ -22,8 +22,8 @@ describe('db projects', () => {
     const config = loadConfig()
     config.database.path = ':memory:'
     initDatabase(config)
-    workdirA = await mkdtemp(join(tmpdir(), 'openfox-se-project-a-'))
-    workdirB = await mkdtemp(join(tmpdir(), 'openfox-se-project-b-'))
+    workdirA = await mkdtemp(join(tmpdir(), 'openfox-project-a-'))
+    workdirB = await mkdtemp(join(tmpdir(), 'openfox-project-b-'))
   })
 
   afterEach(async () => {
