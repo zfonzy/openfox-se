@@ -5,6 +5,10 @@ import { fileURLToPath } from 'node:url'
 export const VOICE_PLUGIN_NAME = 'openfox-voice'
 export const VOICE_SETTING_KEY = 'features.voice'
 
+function isOpenfoxRoot(dir: string): boolean {
+  return existsSync(join(dir, 'bundled', VOICE_PLUGIN_NAME, 'package.json')) || existsSync(join(dir, 'src', 'cli'))
+}
+
 export function findOpenfoxRoot(start = dirname(fileURLToPath(import.meta.url))): string | undefined {
   let dir = start
   for (let i = 0; i < 8; i++) {
@@ -12,7 +16,9 @@ export function findOpenfoxRoot(start = dirname(fileURLToPath(import.meta.url)))
     if (existsSync(pkgPath)) {
       try {
         const pkg = JSON.parse(readFileSync(pkgPath, 'utf8')) as { name?: string }
-        if (pkg.name === 'openfox') return dir
+        // The production build copies package.json into dist/. That copy is not
+        // the package root: bundled plugins live next to the real package.json.
+        if (pkg.name === 'openfox' && isOpenfoxRoot(dir)) return dir
       } catch {
         // Keep walking.
       }

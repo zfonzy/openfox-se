@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.0.163 - 2026-12-31
+
+### Bug Fixes
+
+- **The packaged app finds its included voice plugin** — the production build no longer mistakes the copied dist package.json for the install root.
+
 ## 2.0.162 - 2026-12-31
 
 ### Features
