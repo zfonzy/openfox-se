@@ -1,10 +1,10 @@
-# OpenFox Codebase Guide
+# OpenFox-se Codebase Guide
 
 > Guidelines for AI coding agents operating in this repository.
 
 ## Project Overview
 
-OpenFox is a local-LLM-first agentic coding assistant. It provides:
+OpenFox-se is a local-LLM-first agentic coding assistant. It provides:
 
 - **Core Functionality**: Autonomous coding agent that plans, implements, and verifies tasks using local LLMs
 - **Dual Modes**: Planner (task breakdown) → Builder (implementation with verification loop)
@@ -219,7 +219,7 @@ component `useEffect` fetch.
 
 ### `.openfox/` Directory Contract
 
-Every file in `.openfox/` must be **committable** and **meaningful in the project context** — it describes how OpenFox interacts with _this repository_ for any contributor.
+Every file in `.openfox/` must be **committable** and **meaningful in the project context** — it describes how OpenFox-se interacts with _this repository_ for any contributor.
 
 **Belongs in `.openfox/`:** `dev.json`, `workspace.json`, `commands/*`, `skills/*`, `workflows/*`, `agents/*` — anything that shapes the project's tooling, automation, or agent behavior.
 

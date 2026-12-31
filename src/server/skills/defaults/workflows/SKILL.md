@@ -1,15 +1,15 @@
 ---
 name: workflows
-description: 'Author and manage OpenFox workflow files (.workflow.json): step types, transition conditions, template variables, and storage locations.'
+description: 'Author and manage OpenFox-se workflow files (.workflow.json): step types, transition conditions, template variables, and storage locations.'
 metadata:
   version: 1.0.0
   openfox:
     displayName: Workflows
 ---
 
-# OpenFox Workflows — Authoring Reference
+# OpenFox-se Workflows — Authoring Reference
 
-Authoritative reference for creating and editing OpenFox workflow files (`.workflow.json`).
+Authoritative reference for creating and editing OpenFox-se workflow files (`.workflow.json`).
 Executor implementation: `src/server/workflows/` (`types.ts`, `executor.ts`, `registry.ts`)
 and `src/server/routes/workflows.ts`.
 

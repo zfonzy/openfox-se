@@ -2,7 +2,7 @@
   "metadata": {
     "id": "review",
     "name": "PR Review",
-    "description": "PR Review + Merge workflow for OpenFox",
+    "description": "PR Review + Merge workflow for OpenFox-se",
     "version": "1.1.0",
     "color": "#10b981",
     "parameters": [

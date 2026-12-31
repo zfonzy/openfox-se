@@ -1,6 +1,6 @@
-# OpenFox Workflows — Spec Pointer
+# OpenFox-se Workflows — Spec Pointer
 
-The canonical specification for authoring OpenFox workflow files (`.workflow.json`)
+The canonical specification for authoring OpenFox-se workflow files (`.workflow.json`)
 lives in the built-in **`workflows` skill** at
 `src/server/skills/defaults/workflows/SKILL.md`. Agents authoring or editing workflows
 load it via `load_skill("workflows")` to get the full reference — step types

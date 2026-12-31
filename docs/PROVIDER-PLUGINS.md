@@ -1,6 +1,6 @@
 # Provider Plugins
 
-OpenFox supports third-party provider plugins that add new authentication methods and API transports. This document explains the plugin system, how to write a plugin, and how it integrates with the runtime.
+OpenFox-se supports third-party provider plugins that add new authentication methods and API transports. This document explains the plugin system, how to write a plugin, and how it integrates with the runtime.
 
 ---
 
@@ -46,7 +46,7 @@ A plugin is an npm package. The runtime discovers plugins in these locations (in
 
 1. `{configDirectory}/plugins/` — primary location for user-installed plugins (`~/.config/openfox/plugins/` in production, `~/.config/openfox-dev/plugins/` in development)
 2. `{cwd}/node_modules/` — for local development
-3. The OpenFox installation's own `node_modules/`
+3. The OpenFox-se installation's own `node_modules/`
 
 ```
 my-provider-plugin/
@@ -157,7 +157,7 @@ interface ProviderRequestContext {
 ## Lifecycle
 
 ```
-OpenFox starts
+OpenFox-se starts
   │
   ├── Scan plugins directory for packages with openfox.plugin field
   ├── Validate apiVersion === 1 (skip with diagnostic if not)
@@ -261,6 +261,6 @@ export function register(registry: ProviderPluginRegistry) {
    mkdir -p ~/.config/openfox-dev/plugins/my-plugin
    cp -r dist/* ~/.config/openfox-dev/plugins/my-plugin/
    ```
-3. Restart OpenFox (dev mode picks up `~/.config/openfox-dev/`)
+3. Restart OpenFox-se (dev mode picks up `~/.config/openfox-dev/`)
 4. Check `GET /api/plugins` for load status
 5. The preset appears in the "Add Provider" wizard under the available inference engines

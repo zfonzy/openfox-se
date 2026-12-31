@@ -881,7 +881,7 @@ export const pluginSettingsResource = resource<PluginSettingsData, [string, Plug
   maxAgeMs: 0,
 })
 
-/** Curated plugin registry shipped with OpenFox (core-controlled). */
+/** Curated plugin registry shipped with OpenFox-se (core-controlled). */
 export const pluginRegistryResource = resource<{ plugins: RegistryPlugin[] }, []>({
   key: () => 'plugins:registry',
   fetch: fetchPluginRegistry,

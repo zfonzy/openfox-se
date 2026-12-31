@@ -2,7 +2,7 @@
   'use strict'
 
   const runtime = window.OpenFoxVoiceRuntime
-  if (!runtime) throw new Error('OpenFox Voice runtime missing')
+  if (!runtime) throw new Error('OpenFox-se Voice runtime missing')
 
   const params = new URLSearchParams(window.location.search)
   const config = {
@@ -564,7 +564,7 @@
     const textarea =
       doc.getElementById('openfox-chat-textarea') || doc.querySelector('[data-testid="chat-input-textarea"]')
     const send = doc.querySelector('[data-testid="chat-send-button"]')
-    if (!textarea || !send) throw new Error('composer OpenFox indisponible')
+    if (!textarea || !send) throw new Error('composer OpenFox-se indisponible')
     const view = doc.defaultView || window
     setNativeValue(textarea, text)
     textarea.dispatchEvent(new view.Event('input', { bubbles: true }))

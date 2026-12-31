@@ -55,7 +55,7 @@ export async function setupMockLLMServer(): Promise<void> {
 
   const verbose = process.env['OPENFOX_TEST_VERBOSE'] === 'true'
   if (verbose) {
-    console.log('\n🚀 Starting OpenFox server with MOCK LLM...')
+    console.log('\n🚀 Starting OpenFox-se server with MOCK LLM...')
     console.log(`   Model: ${MOCK_MODEL}`)
     console.log(`   Backend: ${MOCK_BACKEND}`)
     console.log(`   Port: ${TEST_PORT}`)

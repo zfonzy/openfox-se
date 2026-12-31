@@ -323,7 +323,7 @@ describe('MCP Integration', () => {
     await removeMcpServer('zero-timeout')
   })
 
-  it('bootstraps OpenFox as its own MCP client on startup', async () => {
+  it('bootstraps OpenFox-se as its own MCP client on startup', async () => {
     const port = await getFreePort()
     const selfServer = await createTestServer({
       port,

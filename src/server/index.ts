@@ -296,7 +296,7 @@ export async function createServerHandle(config: Config): Promise<ServerHandle> 
   setMcpOAuthStorePath(config.globalConfigPath ? join(dirname(config.globalConfigPath), 'mcp-auth.json') : undefined)
   const mcpServers = (config.mcpServers ?? {}) as Record<string, import('./mcp/types.js').McpServerConfig>
   // Connect configured MCP servers only once the HTTP server is listening:
-  // a self-referencing server (OpenFox as its own MCP client) would otherwise
+  // a self-referencing server (OpenFox-se as its own MCP client) would otherwise
   // race the listen and land in an error state. Invoked from start() below.
   async function connectMcpServers(): Promise<void> {
     await Promise.all(
@@ -479,7 +479,7 @@ export async function createServerHandle(config: Config): Promise<ServerHandle> 
   })
   setTasksService(tasksService)
   // Periodic tick for scheduled tasks: runs once at boot (catch-up for tasks
-  // missed while OpenFox was off) then every 30s. Stopped in close().
+  // missed while OpenFox-se was off) then every 30s. Stopped in close().
   const { createTaskScheduler } = await import('./tasks/scheduler.js')
   const taskScheduler = createTaskScheduler({ run: () => tasksService.runScheduled() })
   taskScheduler.start()
@@ -3049,7 +3049,7 @@ export async function createServerHandle(config: Config): Promise<ServerHandle> 
 
   /** Rendered on the OAuth callback. The message is always one of ours, never anything the caller sent. */
   function oauthCallbackPage(message: string): string {
-    return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>OpenFox</title></head><body style="font-family:system-ui;padding:2rem"><p>${message}</p><script>try{new BroadcastChannel('openfox-oauth').postMessage({type:'oauth-callback-complete'})}catch{}</script></body></html>`
+    return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>OpenFox-se</title></head><body style="font-family:system-ui;padding:2rem"><p>${message}</p><script>try{new BroadcastChannel('openfox-oauth').postMessage({type:'oauth-callback-complete'})}catch{}</script></body></html>`
   }
 
   /** Accepts the whole callback URL or just its query string. Anything else yields no state and is refused. */
@@ -3160,10 +3160,12 @@ export async function createServerHandle(config: Config): Promise<ServerHandle> 
     }
     try {
       await completeMcpOAuth(pending.name, pending.entry.serverUrl, code)
-      res.type('html').send(oauthCallbackPage('Authorization complete. You can close this tab and go back to OpenFox.'))
+      res
+        .type('html')
+        .send(oauthCallbackPage('Authorization complete. You can close this tab and go back to OpenFox-se.'))
     } catch (error) {
       logger.error('MCP OAuth callback failed', { error: error instanceof Error ? error.message : String(error) })
-      res.status(400).type('html').send(oauthCallbackPage('Authorization failed. See the OpenFox logs for details.'))
+      res.status(400).type('html').send(oauthCallbackPage('Authorization failed. See the OpenFox-se logs for details.'))
     }
   })
 
@@ -3185,7 +3187,7 @@ export async function createServerHandle(config: Config): Promise<ServerHandle> 
     if (!parsed.code || !parsed.state) {
       return res.status(400).json({ error: 'Paste the whole callback URL, both code and state are needed' })
     }
-    // Never optional: the state is what ties this code to the authorization OpenFox actually started.
+    // Never optional: the state is what ties this code to the authorization OpenFox-se actually started.
     const { readMcpOAuthEntry } = await import('./mcp/oauth-store.js')
     const entry = await readMcpOAuthEntry(name, serverUrl)
     if (!entry?.state || entry.state !== parsed.state) {
@@ -3723,7 +3725,7 @@ export async function createServerHandle(config: Config): Promise<ServerHandle> 
           setMcpOAuthServerPort(actualPort)
           mcpActualPort = actualPort
           // The /mcp endpoint is only reachable once we're listening, so start
-          // MCP client connections now — a self-referencing server (OpenFox as
+          // MCP client connections now — a self-referencing server (OpenFox-se as
           // its own MCP client) would otherwise race the listen and fail.
           // The very first requests may arrive before MCP tools register;
           // connectMcpServers settles shortly after, then signals MCP readiness.
@@ -3733,7 +3735,7 @@ export async function createServerHandle(config: Config): Promise<ServerHandle> 
             })
           })
           const client = getLLMClient()
-          logger.info(`OpenFox server running at http://${host}:${actualPort}`)
+          logger.info(`OpenFox-se server running at http://${host}:${actualPort}`)
           logger.info(`WebSocket available at ws://${host}:${actualPort}/ws`)
           logger.info(
             `MCP endpoint available at http://${host}:${actualPort}/mcp — run 'openfox mcp' for a paste-ready client config`,

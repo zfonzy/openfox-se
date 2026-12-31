@@ -39,7 +39,7 @@ export function getLauncherPath(env: InstallEnvironment = {}): string {
   const home = env.home ?? homedir()
   if (platform === 'win32') {
     const base = env.localAppData ?? process.env['LOCALAPPDATA'] ?? join(home, 'AppData', 'Local')
-    return join(base, 'OpenFox', 'bin', 'openfox.cmd')
+    return join(base, 'OpenFox-se', 'bin', 'openfox.cmd')
   }
   return join(home, '.local', 'bin', 'openfox')
 }
@@ -96,7 +96,7 @@ export async function checkInstall(env: InstallEnvironment = {}): Promise<Instal
 }
 
 function printCheck(check: InstallCheck): void {
-  console.log(cliT({ en: 'OpenFox CLI installation:', fr: 'Installation de l’interface OpenFox :' }))
+  console.log(cliT({ en: 'OpenFox-se CLI installation:', fr: 'Installation de l’interface OpenFox-se :' }))
   console.log(
     cliT({
       en: `  Current executable: ${check.currentExecutable}`,
@@ -147,8 +147,8 @@ export async function runInstall(
   if (!cliExecutable) {
     console.error(
       cliT({
-        en: 'Unable to determine the OpenFox CLI executable path.',
-        fr: 'Impossible de déterminer le chemin de l’exécutable CLI d’OpenFox.',
+        en: 'Unable to determine the OpenFox-se CLI executable path.',
+        fr: 'Impossible de déterminer le chemin de l’exécutable CLI d’OpenFox-se.',
       }),
     )
     return 1
@@ -163,8 +163,8 @@ export async function runInstall(
   if (!options.quiet) {
     console.log(
       cliT({
-        en: `Persistent OpenFox launcher installed: ${launcherPath}`,
-        fr: `Lanceur OpenFox persistant installé : ${launcherPath}`,
+        en: `Persistent OpenFox-se launcher installed: ${launcherPath}`,
+        fr: `Lanceur OpenFox-se persistant installé : ${launcherPath}`,
       }),
     )
   }

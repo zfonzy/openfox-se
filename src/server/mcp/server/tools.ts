@@ -188,7 +188,7 @@ export function createOpenFoxMcpTools(deps: OpenFoxMcpToolDeps): OpenFoxMcpTool[
   const tools: OpenFoxMcpTool[] = [
     {
       name: 'openfox_projects',
-      description: 'List all OpenFox projects.',
+      description: 'List all OpenFox-se projects.',
       inputSchema: {},
       handler: async () => {
         const projects: Project[] = deps.listProjects()
@@ -198,7 +198,7 @@ export function createOpenFoxMcpTools(deps: OpenFoxMcpToolDeps): OpenFoxMcpTool[
     {
       name: 'openfox_create_project',
       description:
-        'Create a new OpenFox project at the given directory. Creates the directory and registers the project, initializing git if missing (unless auto git init is disabled in config).',
+        'Create a new OpenFox-se project at the given directory. Creates the directory and registers the project, initializing git if missing (unless auto git init is disabled in config).',
       inputSchema: {
         name: z.string().describe('Project name (letters, numbers, hyphens, underscores, dots, spaces)'),
         workdir: z.string().describe('Absolute path of the project directory'),
@@ -222,7 +222,7 @@ export function createOpenFoxMcpTools(deps: OpenFoxMcpToolDeps): OpenFoxMcpTool[
     },
     {
       name: 'openfox_delete_project',
-      description: 'Delete an OpenFox project and all its sessions by id.',
+      description: 'Delete an OpenFox-se project and all its sessions by id.',
       inputSchema: {
         projectId: z.string().describe('Project id to delete'),
       },
@@ -238,7 +238,7 @@ export function createOpenFoxMcpTools(deps: OpenFoxMcpToolDeps): OpenFoxMcpTool[
     {
       name: 'openfox_create_session',
       description:
-        'Create a new OpenFox session in a project, optionally selecting an agent (e.g. planner or builder) as the session mode.',
+        'Create a new OpenFox-se session in a project, optionally selecting an agent (e.g. planner or builder) as the session mode.',
       inputSchema: {
         projectId: z.string().describe('Project to create the session in'),
         title: z.string().optional().describe('Optional session title'),

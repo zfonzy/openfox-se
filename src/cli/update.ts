@@ -35,15 +35,18 @@ export async function runUpdate(options: { refreshLauncher?: () => Promise<numbe
   if (!isNewerVersion(latest, VERSION)) {
     console.log(
       cliT({
-        en: `OpenFox is already at the latest version: ${VERSION}`,
-        fr: `OpenFox est déjà à la dernière version : ${VERSION}`,
+        en: `OpenFox-se is already at the latest version: ${VERSION}`,
+        fr: `OpenFox-se est déjà à la dernière version : ${VERSION}`,
       }),
     )
     return 0
   }
 
   console.log(
-    cliT({ en: `Updating OpenFox: ${VERSION} -> ${latest}`, fr: `Mise à jour d’OpenFox : ${VERSION} -> ${latest}` }),
+    cliT({
+      en: `Updating OpenFox-se: ${VERSION} -> ${latest}`,
+      fr: `Mise à jour d’OpenFox-se : ${VERSION} -> ${latest}`,
+    }),
   )
   if (!npm(['install', '-g', 'openfox@latest'], true).ok) {
     return 1
@@ -58,8 +61,8 @@ export async function runUpdate(options: { refreshLauncher?: () => Promise<numbe
   if (installCode !== 0) {
     console.error(
       cliT({
-        en: 'OpenFox updated, but the persistent launcher could not be refreshed.',
-        fr: 'OpenFox a été mis à jour, mais le lanceur persistant n’a pas pu être actualisé.',
+        en: 'OpenFox-se updated, but the persistent launcher could not be refreshed.',
+        fr: 'OpenFox-se a été mis à jour, mais le lanceur persistant n’a pas pu être actualisé.',
       }),
     )
     return installCode
@@ -67,8 +70,8 @@ export async function runUpdate(options: { refreshLauncher?: () => Promise<numbe
   console.log(cliT({ en: `Updated: ${latest}`, fr: `Mis à jour : ${latest}` }))
   console.log(
     cliT({
-      en: 'Please restart OpenFox to use the new version.',
-      fr: 'Veuillez redémarrer OpenFox pour utiliser la nouvelle version.',
+      en: 'Please restart OpenFox-se to use the new version.',
+      fr: 'Veuillez redémarrer OpenFox-se pour utiliser la nouvelle version.',
     }),
   )
   return 0

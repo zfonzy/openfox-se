@@ -13,6 +13,8 @@ import { ProgressBar } from '../shared/ProgressBar'
 import { MetadataSectionHeader } from '../shared/MetadataEntries'
 import { MetadataStatusIcon, statusOrder } from '../shared/MetadataStatusIcon'
 import { CriteriaEditor } from './CriteriaEditor'
+import { SidebarSkills } from './SidebarSkills'
+import { SidebarTasks } from './SidebarTasks'
 import { pathBasename } from '../../lib/path'
 import { shouldAutofocus } from '../../lib/device'
 import { DevServerFooter } from './DevServerFooter'
@@ -212,8 +214,8 @@ export function SidebarSummaryHeader({ visible }: SidebarSummaryHeaderProps) {
   /* ---- Metadata ---- */
   const allEntries = session.metadataEntries ?? {}
   const criteriaEntries = allEntries['criteria'] ?? []
-  const knownExtraKeys = ['review_findings', 'todos']
-  const extraKeys = knownExtraKeys.filter((k) => k in allEntries && (allEntries[k]?.length ?? 0) > 0)
+  const knownExtraKeys = ['todos', 'review_findings']
+  const extraKeys = knownExtraKeys.filter((k) => k === 'todos' || (k in allEntries && (allEntries[k]?.length ?? 0) > 0))
   const customKeys = Object.keys(allEntries)
     .filter((k) => k !== 'criteria' && !knownExtraKeys.includes(k))
     .filter((k) => (allEntries[k]?.length ?? 0) > 0)
@@ -308,8 +310,9 @@ export function SidebarSummaryHeader({ visible }: SidebarSummaryHeaderProps) {
                 </button>
                 <CriteriaEditor entries={criteriaEntries} sessionId={session.id} />
               </div>
+              <SidebarSkills workdir={workdir} />
               {[...extraKeys, ...customKeys].map((key) => {
-                const entries = allEntries[key]!
+                const entries = allEntries[key] ?? []
                 return (
                   <div key={key}>
                     <button
@@ -321,7 +324,7 @@ export function SidebarSummaryHeader({ visible }: SidebarSummaryHeaderProps) {
                     >
                       <MetadataSectionHeader entries={entries} title={formatMetadataKeyLabel(key)} />
                     </button>
-                    <MetadataEntries entries={entries} />
+                    {key === 'todos' ? <SidebarTasks entries={entries} /> : <MetadataEntries entries={entries} />}
                   </div>
                 )
               })}

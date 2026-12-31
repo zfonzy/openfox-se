@@ -186,7 +186,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git@github.com:co-l/openfox.git"
+    "url": "git@github.com:zfonzy/openfox-se.git"
   },
   "overrides": {
     "mysql2": "3.22.3",

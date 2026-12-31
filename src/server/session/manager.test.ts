@@ -96,7 +96,7 @@ describe('SessionManager', () => {
     initEventStore(getDatabase())
 
     workdir = await mkdtemp(join(tmpdir(), 'openfox-session-manager-'))
-    projectId = createProject('OpenFox', workdir).id
+    projectId = createProject('OpenFox-se', workdir).id
     manager = new SessionManager(mockProviderManager as any)
     getLspManagerMock.mockClear()
     shutdownLspManagerMock.mockClear()

@@ -43,7 +43,7 @@
   overlay.id = '__fox-overlay'
   overlay.innerHTML =
     '<div id="__fox-widget">' +
-    '<span class="__fox-label">OpenFox</span>' +
+    '<span class="__fox-label">OpenFox-se</span>' +
     '<button id="__fox-toggle">Send feedback</button>' +
     '</div>'
 

@@ -240,11 +240,11 @@ describe('PluginsTab', () => {
     expect(screen.getByText('Intentional failure')).toBeDefined()
   })
 
-  it('hides Remove for plugins managed outside OpenFox', () => {
+  it('hides Remove for plugins managed outside OpenFox-se', () => {
     pluginsRef.current = [makePlugin({ removable: false })]
     render(<PluginsTab />)
     expect(screen.queryByRole('button', { name: 'Remove' })).toBeNull()
-    expect(screen.getByText('Managed outside OpenFox')).toBeDefined()
+    expect(screen.getByText('Managed outside OpenFox-se')).toBeDefined()
   })
 
   it('reinstalls an installed plugin via reinstallPlugin', async () => {

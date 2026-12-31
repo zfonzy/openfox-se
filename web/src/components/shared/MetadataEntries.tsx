@@ -8,6 +8,8 @@ interface MetadataEntriesProps {
   entries: MetadataEntry[]
   title?: string
   onClearAll?: () => Promise<void> | void
+  minSlots?: number
+  emptyLabel?: string
 }
 
 export function MetadataSectionHeader({ entries, title }: { entries: MetadataEntry[]; title: string }) {
@@ -39,7 +41,13 @@ export function MetadataSectionHeader({ entries, title }: { entries: MetadataEnt
   )
 }
 
-export const MetadataEntries = memo(function MetadataEntries({ entries, title, onClearAll }: MetadataEntriesProps) {
+export const MetadataEntries = memo(function MetadataEntries({
+  entries,
+  title,
+  onClearAll,
+  minSlots = 0,
+  emptyLabel,
+}: MetadataEntriesProps) {
   const t = useT()
   const [clearConfirm, setClearConfirm] = useState(false)
 
@@ -48,7 +56,8 @@ export const MetadataEntries = memo(function MetadataEntries({ entries, title, o
     onClearAll?.()
   }, [onClearAll])
 
-  if (entries.length === 0) return null
+  const emptyCount = Math.max(0, minSlots - entries.length)
+  if (entries.length === 0 && emptyCount === 0) return null
 
   return (
     <div className="my-1 rounded border border-border bg-secondary overflow-hidden">
@@ -69,6 +78,19 @@ export const MetadataEntries = memo(function MetadataEntries({ entries, title, o
             </div>
           </div>
         ))}
+        {Array.from({ length: emptyCount }, (_, idx) => {
+          const slot = entries.length + idx + 1
+          return (
+            <div
+              key={`empty-${slot}`}
+              data-empty-task={slot}
+              className={`flex items-start gap-1 px-1.5 py-1 ${entries.length + idx > 0 ? 'border-t border-border' : ''}`}
+            >
+              <span className="text-text-muted text-xs leading-tight">○</span>
+              <div className="flex-1 min-w-0 text-xs truncate text-text-muted italic">{emptyLabel}</div>
+            </div>
+          )
+        })}
       </div>
       {onClearAll && (
         <>

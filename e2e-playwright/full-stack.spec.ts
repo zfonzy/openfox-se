@@ -62,7 +62,7 @@ async function setupTestEnvironment(): Promise<TestContext> {
   const serverUrl = `http://localhost:${port}`
 
   // Spawn server with isolated config dir so we don't pick up user config with network auth
-  // No LLM env vars — simulates a real user discovering OpenFox with zero config.
+  // No LLM env vars — simulates a real user discovering OpenFox-se with zero config.
   // The provider URL is entered manually in the UI during onboarding.
   const serverEnv = {
     ...process.env,

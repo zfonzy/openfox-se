@@ -8,8 +8,8 @@ export async function runVoiceCommand(_mode: unknown, subcommand: string | undef
     const ready = await voiceServiceHealthy()
     console.log(
       cliT({
-        en: `Voice: ${bundled ? 'included' : 'missing from this OpenFox install'}\nService: ${ready ? 'ready on 127.0.0.1:8791' : 'stopped'}`,
-        fr: `Voix : ${bundled ? 'incluse' : 'absente de cette installation OpenFox'}\nService : ${ready ? 'prêt sur 127.0.0.1:8791' : 'arrêté'}`,
+        en: `Voice: ${bundled ? 'included' : 'missing from this OpenFox-se install'}\nService: ${ready ? 'ready on 127.0.0.1:8791' : 'stopped'}`,
+        fr: `Voix : ${bundled ? 'incluse' : 'absente de cette installation OpenFox-se'}\nService : ${ready ? 'prêt sur 127.0.0.1:8791' : 'arrêté'}`,
       }),
     )
     if (!subcommand || subcommand === 'status') return bundled && ready ? 0 : 1
@@ -24,8 +24,8 @@ export async function runVoiceCommand(_mode: unknown, subcommand: string | undef
   if (!bundledVoiceServiceDir()) {
     console.error(
       cliT({
-        en: 'This OpenFox install does not include the voice service.',
-        fr: 'Cette installation OpenFox n’inclut pas le service vocal.',
+        en: 'This OpenFox-se install does not include the voice service.',
+        fr: 'Cette installation OpenFox-se n’inclut pas le service vocal.',
       }),
     )
     return 1

@@ -37,8 +37,8 @@ export function ProjectsFolderStep({ onNext }: ProjectsFolderStepProps) {
       </h2>
       <p className="text-text-secondary mb-8">
         {t({
-          en: 'Where should OpenFox create project folders?',
-          fr: 'Où OpenFox doit-il créer les dossiers de projets ?',
+          en: 'Where should OpenFox-se create project folders?',
+          fr: 'Où OpenFox-se doit-il créer les dossiers de projets ?',
         })}
       </p>
 

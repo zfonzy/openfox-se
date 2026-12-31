@@ -48,7 +48,7 @@ describe('loadProviderPlugins', () => {
     const diagnostics = await loadProviderPlugins({ registry, configDirectory: tempDir, cwd: '/nonexistent' })
     expect(diagnostics).toHaveLength(1)
     expect(diagnostics[0]!.loaded).toBe(false)
-    expect(diagnostics[0]!.error).toContain('Unsupported OpenFox plugin API version: 99')
+    expect(diagnostics[0]!.error).toContain('Unsupported OpenFox-se plugin API version: 99')
   })
 
   it('loads a plugin that exports register()', async () => {

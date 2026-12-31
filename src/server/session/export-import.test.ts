@@ -99,8 +99,8 @@ function tool(name: string, description = `desc ${name}`): LLMToolDefinition {
 
 const CACHED_TOOL = tool('cached-tool')
 const liveTool = tool('live-tool')
-const OLD_SYSTEM_PROMPT = 'You are OpenFox in the source environment. Working directory: /src/original.'
-const NEW_SYSTEM_PROMPT = 'You are OpenFox in the target environment. Working directory: /target/other.'
+const OLD_SYSTEM_PROMPT = 'You are OpenFox-se in the source environment. Working directory: /src/original.'
+const NEW_SYSTEM_PROMPT = 'You are OpenFox-se in the target environment. Working directory: /target/other.'
 
 const mockProviderManager = {
   getCurrentModelContext: vi.fn(() => 200000),

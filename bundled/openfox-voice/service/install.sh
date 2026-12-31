@@ -32,7 +32,7 @@ echo "==> Unité systemd utilisateur"
 mkdir -p "$UNIT_DIR"
 cat > "$UNIT_FILE" <<EOF
 [Unit]
-Description=OpenFox Voice Service (STT/TTS local GPU)
+Description=OpenFox-se Voice Service (STT/TTS local GPU)
 After=graphical-session.target
 Wants=graphical-session.target
 

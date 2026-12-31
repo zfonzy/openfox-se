@@ -47,6 +47,8 @@ vi.mock('../shared/icons', () => ({
 }))
 
 vi.mock('./CriteriaEditor', () => ({ CriteriaEditor: () => null }))
+vi.mock('./SidebarSkills', () => ({ SidebarSkills: () => null }))
+vi.mock('./SidebarTasks', () => ({ SidebarTasks: () => null }))
 vi.mock('./DiffViewer', () => ({ DiffViewer: () => '[DiffViewer]' }))
 vi.mock('./DevServerFooter', () => ({ DevServerFooter: () => '[DevServerFooter]' }))
 vi.mock('./BranchModal', () => ({ BranchModal: () => null }))

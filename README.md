@@ -1,4 +1,4 @@
-# OpenFox
+# OpenFox-se
 
 **Local-LLM-first agentic coding assistant**
 
@@ -20,9 +20,9 @@ npm i -g openfox
 openfox
 ```
 
-On first run, OpenFox automatically detects your local LLM backend (vLLM, sglang, ollama, llamacpp) and configures itself.
+On first run, OpenFox-se automatically detects your local LLM backend (vLLM, sglang, ollama, llamacpp) and configures itself.
 
-Dictation and French speech synthesis are included. They start with OpenFox and can be turned off in Settings, under Voice.
+Dictation and French speech synthesis are included. They start with OpenFox-se and can be turned off in Settings, under Voice.
 
 ## What's New in 2.0
 
@@ -89,9 +89,9 @@ openfox voice status
 
 ## Plugins
 
-OpenFox supports plugins loaded from the `plugins` directory inside its configuration folder. A plugin can contribute LLM providers (auth, transport, presets), model metadata, tools, slash commands, skills, workflow transitions, schema-driven settings, notifications, and declarative UI (header/message/composer actions, session badges, panels).
+OpenFox-se supports plugins loaded from the `plugins` directory inside its configuration folder. A plugin can contribute LLM providers (auth, transport, presets), model metadata, tools, slash commands, skills, workflow transitions, schema-driven settings, notifications, and declarative UI (header/message/composer actions, session badges, panels).
 
-You can install a plugin from the UI by curated registry entry, GitHub URL, npm package name, or local path — then enable, disable, configure, or remove it without restarting OpenFox.
+You can install a plugin from the UI by curated registry entry, GitHub URL, npm package name, or local path — then enable, disable, configure, or remove it without restarting OpenFox-se.
 
 Default plugin directories:
 

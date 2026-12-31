@@ -66,7 +66,7 @@
   {
     "name": "openfox-headroom",
     "displayName": "Headroom Compression",
-    "description": "Native context compression for OpenFox using Headroom proxy to optimize tokens and reduce costs without breaking prefix caching.",
+    "description": "Native context compression for OpenFox-se using Headroom proxy to optimize tokens and reduce costs without breaking prefix caching.",
     "githubUrl": "https://github.com/JamesDAdams/openfox-headroom",
     "author": "James Adams",
     "icon": "https://avatars.githubusercontent.com/u/294291659?s=60&v=4"
@@ -74,7 +74,7 @@
   {
     "name": "openfox-omniroute-quota",
     "displayName": "OmniRoute Quota",
-    "description": "Reports OmniRoute usage and quotas to OpenFox via the quota plugin.",
+    "description": "Reports OmniRoute usage and quotas to OpenFox-se via the quota plugin.",
     "githubUrl": "https://github.com/JamesDAdams/openfox-omniroute-quota",
     "author": "James Adams",
     "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#8B5CF6\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><polygon points=\"16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76\"/></svg>"
@@ -82,7 +82,7 @@
   {
     "name": "openfox-quota",
     "displayName": "Usage & Quotas",
-    "description": "Usage and quota tracking plugin for OpenFox with generic providers and custom component overrides.",
+    "description": "Usage and quota tracking plugin for OpenFox-se with generic providers and custom component overrides.",
     "githubUrl": "https://github.com/JamesDAdams/openfox-quota",
     "author": "James Adams",
     "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#3B82F6\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48 2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48 2.83-2.83\"/><circle cx=\"12\" cy=\"12\" r=\"4\"/></svg>"
@@ -90,7 +90,7 @@
   {
     "name": "openfox-model-pricing",
     "displayName": "Model Pricing",
-    "description": "Comprehensive model pricing, discount badges, dynamic rates, and real-time session cost tracking plugin for OpenFox.",
+    "description": "Comprehensive model pricing, discount badges, dynamic rates, and real-time session cost tracking plugin for OpenFox-se.",
     "githubUrl": "https://github.com/JamesDAdams/openfox-model-pricing",
     "author": "James Adams",
     "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#10B981\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><line x1=\"12\" y1=\"1\" x2=\"12\" y2=\"23\"></line><path d=\"M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6\"></path></svg>"
@@ -106,7 +106,7 @@
   {
     "name": "openfox-community-hub",
     "displayName": "Community Hub",
-    "description": "Share, export, import, and install OpenFox workflows, agents, sub-agents, MCP servers, skills, and commands via static Git/CDN registries.",
+    "description": "Share, export, import, and install OpenFox-se workflows, agents, sub-agents, MCP servers, skills, and commands via static Git/CDN registries.",
     "githubUrl": "https://github.com/JamesDAdams/openfox-community-hub",
     "author": "James Adams",
     "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"9\"></circle><path d=\"M3.3 9h17.4\"></path><path d=\"M3.3 15h17.4\"></path><path d=\"M12 3c2.4 2.5 3.7 5.6 3.7 9S14.4 18.5 12 21c-2.4-2.5-3.7-5.6-3.7-9S9.6 5.5 12 3z\"></path></svg>"
@@ -130,7 +130,7 @@
   {
     "name": "openfox-pareto-line",
     "displayName": "Pareto Line",
-    "description": "Intelligence Index vs Cost Pareto line comparison based on Artificial Analysis for available OpenFox models.",
+    "description": "Intelligence Index vs Cost Pareto line comparison based on Artificial Analysis for available OpenFox-se models.",
     "githubUrl": "https://github.com/JamesDAdams/openfox-pareto-line",
     "author": "James Adams",
     "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#10b981\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"6\" cy=\"18\" r=\"2\"/><circle cx=\"12\" cy=\"12\" r=\"2\"/><circle cx=\"19\" cy=\"7\" r=\"2\"/><path d=\"M6 18c3-4 7-6 13-11\" stroke-dasharray=\"2 2\"/></svg>"
@@ -138,7 +138,7 @@
   {
     "name": "openfox-multirepo-plugin",
     "displayName": "Multi-Repo & Multi-DevServer",
-    "description": "Multi-repository Git support and multi-devserver orchestration plugin for OpenFox.",
+    "description": "Multi-repository Git support and multi-devserver orchestration plugin for OpenFox-se.",
     "githubUrl": "https://github.com/JamesDAdams/openfox-multi-rep",
     "author": "James Adams",
     "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#3b82f6\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><line x1=\"6\" y1=\"3\" x2=\"6\" y2=\"15\"/><circle cx=\"18\" cy=\"6\" r=\"3\"/><circle cx=\"6\" cy=\"18\" r=\"3\"/><path d=\"M18 9a9 9 0 0 1-9 9\"/></svg>"

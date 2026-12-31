@@ -15,6 +15,8 @@ import { StatsModal } from './StatsModal'
 import { MetadataEntries, MetadataSectionHeader } from '../shared/MetadataEntries'
 import { MetadataModal } from '../shared/MetadataModal'
 import { CriteriaEditor } from './CriteriaEditor'
+import { SidebarSkills } from './SidebarSkills'
+import { SidebarTasks } from './SidebarTasks'
 import { DevServerFooter } from './DevServerFooter'
 import { BackgroundProcesses } from './BackgroundProcesses'
 import { ReloadIcon } from '../shared/icons'
@@ -119,38 +121,46 @@ export function SessionSidebar({ workdir }: SessionSidebarProps) {
           {session && <CriteriaEditor entries={session?.metadataEntries?.['criteria'] ?? []} sessionId={session.id} />}
           {session &&
             (() => {
-              const knownOrder = ['review_findings', 'todos']
+              const knownOrder = ['todos', 'review_findings']
               const all = session.metadataEntries ?? {}
-              const known = knownOrder.filter((k) => k in all)
+              const known = knownOrder.filter((k) => k === 'todos' || k in all)
               const unknown = Object.keys(all)
                 .filter((k) => k !== 'criteria' && !knownOrder.includes(k))
                 .sort()
               return [...known, ...unknown]
-                .filter((key) => (all[key]?.length ?? 0) > 0)
-                .map((key) => (
-                  <div key={key} className="mt-6">
-                    <button
-                      onClick={() => setActiveMetadataKey(key)}
-                      className="w-full text-left cursor-pointer hover:[&_h3]:text-accent-primary transition-colors"
-                    >
-                      <MetadataSectionHeader entries={all[key]!} title={formatMetadataKeyLabel(key)} />
-                    </button>
-                    <MetadataEntries
-                      entries={all[key]!}
-                      onClearAll={async () => {
-                        try {
-                          await authFetch(`/api/sessions/${session.id}/metadata/${key}`, {
-                            method: 'PUT',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify({ entries: [] }),
-                          })
-                        } catch (e) {
-                          console.error(`Failed to clear ${key}:`, e)
-                        }
-                      }}
-                    />
-                  </div>
-                ))
+                .filter((key) => key === 'todos' || (all[key]?.length ?? 0) > 0)
+                .flatMap((key) => {
+                  const entries = all[key] ?? []
+                  const clearEntries = async () => {
+                    try {
+                      await authFetch(`/api/sessions/${session.id}/metadata/${key}`, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ entries: [] }),
+                      })
+                    } catch (e) {
+                      console.error(`Failed to clear ${key}:`, e)
+                    }
+                  }
+                  const section = (
+                    <div key={key} className="mt-6">
+                      <button
+                        onClick={() => setActiveMetadataKey(key)}
+                        className="w-full text-left cursor-pointer hover:[&_h3]:text-accent-primary transition-colors"
+                      >
+                        <MetadataSectionHeader entries={entries} title={formatMetadataKeyLabel(key)} />
+                      </button>
+                      {key === 'todos' ? (
+                        <SidebarTasks entries={entries} onClearAll={clearEntries} />
+                      ) : (
+                        <MetadataEntries entries={entries} onClearAll={clearEntries} />
+                      )}
+                    </div>
+                  )
+                  return key === 'todos'
+                    ? [section, <SidebarSkills key="skills" workdir={workdir ?? session.workdir} />]
+                    : [section]
+                })
             })()}
         </div>
       </div>
@@ -193,12 +203,12 @@ export function SessionSidebar({ workdir }: SessionSidebarProps) {
           <div className="mt-4 pt-4 border-t border-border text-center text-xs text-text-muted">
             <div className="flex items-center justify-center gap-1">
               <a
-                href="https://github.com/co-l/openfox"
+                href="https://github.com/zfonzy/openfox-se"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="hover:text-accent-primary transition-colors"
               >
-                OpenFox
+                OpenFox-se
               </a>
               {' - '}
               <span className="font-mono">{`v${version}`}</span>
@@ -216,7 +226,7 @@ export function SessionSidebar({ workdir }: SessionSidebarProps) {
             </div>
             {updateStatus === 'available' && (
               <button onClick={() => setShowUpdateModal(true)} className="text-accent-primary hover:underline mt-1">
-                {t({ en: 'Update OpenFox →', fr: 'Mettre à jour OpenFox →' })}
+                {t({ en: 'Update OpenFox-se →', fr: 'Mettre à jour OpenFox-se →' })}
               </button>
             )}
             {manuallyChecked && updateStatus === 'upToDate' && (

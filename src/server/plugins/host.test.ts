@@ -304,7 +304,7 @@ describe('PluginHost', () => {
     const info = host.getPlugins().find((plugin) => plugin.id === 'external-plugin')
     expect(info).toBeDefined()
     expect(info!.removable).toBe(false)
-    await expect(host.uninstall('external-plugin')).rejects.toThrow('cannot be removed by OpenFox')
+    await expect(host.uninstall('external-plugin')).rejects.toThrow('cannot be removed by OpenFox-se')
     expect(host.getPlugins().some((plugin) => plugin.id === 'external-plugin')).toBe(true)
   })
 

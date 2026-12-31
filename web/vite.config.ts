@@ -16,8 +16,8 @@ const baseConfig = defineConfig({
       },
       includeAssets: ['assets/openfox-192.png', 'assets/openfox-512.png'],
       manifest: {
-        name: 'OpenFox',
-        short_name: 'OpenFox',
+        name: 'OpenFox-se',
+        short_name: 'OpenFox-se',
         description: 'Local-LLM-first agentic coding assistant',
         theme_color: '#0d1117',
         background_color: '#0d1117',

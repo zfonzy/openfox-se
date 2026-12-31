@@ -32,7 +32,7 @@ export function portCandidates(preferred: number, fallback: number): number[] {
 }
 
 /**
- * Return the first port where the OpenFox /api/health endpoint responds, or
+ * Return the first port where the OpenFox-se /api/health endpoint responds, or
  * null when no server is found on any candidate.
  */
 export async function findLivePort(host: string, candidates: number[]): Promise<number | null> {
@@ -41,7 +41,7 @@ export async function findLivePort(host: string, candidates: number[]): Promise<
       const res = await fetch(`http://${host}:${port}/api/health`, { signal: AbortSignal.timeout(400) })
       if (res.ok) return port
     } catch {
-      // Port is not serving OpenFox — keep probing
+      // Port is not serving OpenFox-se — keep probing
     }
   }
   return null
@@ -107,8 +107,8 @@ export async function runMcpCommand(mode: Mode, options: { password?: string; po
   if (!livePort) {
     console.warn(
       cliT({
-        en: `\n⚠ No running OpenFox server detected near port ${requestedPort} — the config below assumes it will start there.`,
-        fr: `\n⚠ Aucun serveur OpenFox en cours détecté près du port ${requestedPort} — la configuration ci-dessous suppose qu’il démarrera là.`,
+        en: `\n⚠ No running OpenFox-se server detected near port ${requestedPort} — the config below assumes it will start there.`,
+        fr: `\n⚠ Aucun serveur OpenFox-se en cours détecté près du port ${requestedPort} — la configuration ci-dessous suppose qu’il démarrera là.`,
       }),
     )
   }
@@ -122,7 +122,7 @@ export async function runMcpCommand(mode: Mode, options: { password?: string; po
 
     let entered = options.password
     if (entered == null) {
-      const pwd = await password({ message: cliT({ en: 'OpenFox password:', fr: 'Mot de passe OpenFox :' }) })
+      const pwd = await password({ message: cliT({ en: 'OpenFox-se password:', fr: 'Mot de passe OpenFox-se :' }) })
       if (isCancel(pwd)) {
         cancel()
         process.exit(1)
@@ -139,7 +139,7 @@ export async function runMcpCommand(mode: Mode, options: { password?: string; po
 
   const bootstrap = buildOpenFoxMcpBootstrap({ host, port, authRequired, sessionToken })
 
-  console.log(cliT({ en: 'OpenFox MCP client config', fr: 'Configuration client MCP OpenFox' }))
+  console.log(cliT({ en: 'OpenFox-se MCP client config', fr: 'Configuration client MCP OpenFox-se' }))
   console.log(cliT({ en: '=========================', fr: '=========================' }))
   console.log()
   console.log(cliT({ en: `Endpoint: ${bootstrap.url}`, fr: `Point de terminaison : ${bootstrap.url}` }))

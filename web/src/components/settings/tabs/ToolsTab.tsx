@@ -899,8 +899,8 @@ export function ToolsTab() {
         </div>
         <p className="text-sm text-text-muted mb-3">
           {t({
-            en: "MCP servers provide external tools that extend OpenFox's capabilities.",
-            fr: 'Les serveurs MCP fournissent des outils externes qui étendent les capacités d’OpenFox.',
+            en: "MCP servers provide external tools that extend OpenFox-se's capabilities.",
+            fr: 'Les serveurs MCP fournissent des outils externes qui étendent les capacités d’OpenFox-se.',
           })}
         </p>
         <div className="flex items-center justify-between py-2">

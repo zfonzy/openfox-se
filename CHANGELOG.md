@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.0.165 - 2026-12-31
+
+### Features
+
+- **The app is named OpenFox-se** — the window, menus, and messages use the fork name.
+- **Tasks always appear in the right column** — an empty session still shows 10 empty task rows.
+- **Skills always appear in the right column** — the skills for the current project are listed under Tasks.
+
 ## 2.0.164 - 2026-12-31
 
 ### Bug Fixes

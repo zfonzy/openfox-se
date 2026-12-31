@@ -146,7 +146,7 @@ async function createSystemdService(headless: boolean): Promise<void> {
 
   const servicePath = expandPath(SERVICE_PATH)
   const serviceContent = `[Unit]
-Description=OpenFox Agentic Coding Assistant
+Description=OpenFox-se Agentic Coding Assistant
 After=${target}${wants}
 
 [Service]
@@ -231,7 +231,7 @@ function printServiceHelp(): void {
   console.log(
     cliT({
       en: `
-OpenFox Service Management
+OpenFox-se Service Management
 
 Usage:
   openfox service <command>
@@ -248,7 +248,7 @@ Commands:
   uninstall  Disable and remove the service files
 `,
       fr: `
-Gestion du service OpenFox
+Gestion du service OpenFox-se
 
 Utilisation :
   openfox service <commande>
@@ -274,15 +274,15 @@ async function serviceInstall(headlessOverride?: boolean): Promise<void> {
   if (headless) {
     console.log(
       cliT({
-        en: 'Installing OpenFox service (headless mode)...\n',
-        fr: 'Installation du service OpenFox (mode sans affichage)...\n',
+        en: 'Installing OpenFox-se service (headless mode)...\n',
+        fr: 'Installation du service OpenFox-se (mode sans affichage)...\n',
       }),
     )
   } else {
     console.log(
       cliT({
-        en: 'Installing OpenFox service (desktop mode)...\n',
-        fr: 'Installation du service OpenFox (mode bureau)...\n',
+        en: 'Installing OpenFox-se service (desktop mode)...\n',
+        fr: 'Installation du service OpenFox-se (mode bureau)...\n',
       }),
     )
     console.log(
@@ -409,7 +409,7 @@ async function serviceLogs(args: string[]): Promise<void> {
 }
 
 async function serviceUninstall(): Promise<void> {
-  console.log(cliT({ en: 'Uninstalling OpenFox service...\n', fr: 'Désinstallation du service OpenFox...\n' }))
+  console.log(cliT({ en: 'Uninstalling OpenFox-se service...\n', fr: 'Désinstallation du service OpenFox-se...\n' }))
 
   const installed = await pathExists(SERVICE_PATH)
   if (!installed) {

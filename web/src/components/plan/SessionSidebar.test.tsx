@@ -44,9 +44,11 @@ vi.mock('../../hooks/useGitStatus', () => ({
 
 vi.mock('./StatsModal', () => ({ StatsModal: () => null }))
 vi.mock('./CriteriaEditor', () => ({ CriteriaEditor: () => null }))
+vi.mock('./SidebarSkills', () => ({ SidebarSkills: () => 'Skills' }))
+vi.mock('./SidebarTasks', () => ({ SidebarTasks: () => 'Empty task' }))
 vi.mock('../shared/MetadataEntries', () => ({
   MetadataEntries: () => null,
-  MetadataSectionHeader: ({ title: _title }: { title: string }) => null,
+  MetadataSectionHeader: ({ title }: { title: string }) => title,
 }))
 vi.mock('../shared/MetadataModal', () => ({ MetadataModal: () => null }))
 vi.mock('./DevServerFooter', () => ({ DevServerFooter: () => null }))
@@ -74,6 +76,18 @@ beforeEach(() => {
 
   mockConfigStore.mockReturnValue({ version: '1.0.0' })
   mockUpdateStore.mockReturnValue({ status: 'idle', check: vi.fn() })
+})
+
+describe('SessionSidebar — tasks column', () => {
+  it('always shows the Tasks section on the right column', () => {
+    mockUseGitStatus.mockReturnValue({ branch: 'main', diff: { files: [], loading: false, error: null } })
+
+    const html = renderToStaticMarkup(<SessionSidebar />)
+
+    expect(html).toContain('Tasks')
+    expect(html).toContain('Empty task')
+    expect(html).toContain('Skills')
+  })
 })
 
 describe('SessionSidebar — git repo guards', () => {

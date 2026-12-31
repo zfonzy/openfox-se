@@ -1,6 +1,6 @@
 # PR Review Workflow
 
-> How to review, fix, and merge pull requests in OpenFox — agent-assisted.
+> How to review, fix, and merge pull requests in OpenFox-se — agent-assisted.
 
 ## Overview
 

@@ -1,7 +1,7 @@
 /**
  * Session Manager – Workspace Switch & Execution Context Integrity Tests
  *
- * Cache discipline: the cached system prompt is SACRED for local LLMs — OpenFox
+ * Cache discipline: the cached system prompt is SACRED for local LLMs — OpenFox-se
  * never invalidates it on workspace or branch mutation. Those tests pin that
  * switchWorkspace:
  *   - MUST preserve the cached prompt untouched after a workspace/branch switch,
@@ -248,7 +248,7 @@ describe('SessionManager.switchWorkspace – execution context integrity (issue 
     initEventStore(getDatabase())
 
     workdir = await mkdtemp(join(tmpdir(), 'openfox-manager-exec-ctx-'))
-    projectId = createProject('OpenFox', workdir).id
+    projectId = createProject('OpenFox-se', workdir).id
     manager = new SessionManager(mockProviderManager as any)
 
     mockGetGitBranch.mockClear()
@@ -357,7 +357,7 @@ describe('SessionManager.switchWorkspace – execution context integrity (issue 
 
       await manager.switchWorkspace(session.id, 'brand-new-ws')
 
-      expect(mockEnsureWorkspace).toHaveBeenCalledWith(workdir, 'brand-new-ws', 'OpenFox', 'feat-x', undefined)
+      expect(mockEnsureWorkspace).toHaveBeenCalledWith(workdir, 'brand-new-ws', 'OpenFox-se', 'feat-x', undefined)
     })
 
     it('does not force a branch checkout into an existing workspace when no branch is given', async () => {

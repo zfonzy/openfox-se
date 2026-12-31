@@ -1,6 +1,6 @@
 # Session Debugging Guide
 
-> How to inspect and debug OpenFox sessions directly in the database.
+> How to inspect and debug OpenFox-se sessions directly in the database.
 
 ## Database Locations
 
@@ -142,7 +142,7 @@ This is the single source of truth. All session state derives from events.
 
 ## The Snapshot Mechanism (Key Concept)
 
-OpenFox uses **event sourcing** with **snapshots** for efficiency:
+OpenFox-se uses **event sourcing** with **snapshots** for efficiency:
 
 1. **At turn end**, agent emits a `turn.snapshot` event
 2. Snapshot contains **complete state**: all messages with tool results attached, criteria, todos, context state

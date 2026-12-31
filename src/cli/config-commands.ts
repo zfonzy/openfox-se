@@ -3,7 +3,7 @@ import { getDefaultModel } from './config.js'
 
 export function printHelp(): void {
   console.log(`
-OpenFox - Local LLM coding assistant
+OpenFox-se - Local LLM coding assistant
 
 Usage:
   openfox [command] [options]

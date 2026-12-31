@@ -1,6 +1,6 @@
 # openfox-hello-plugin
 
-Reference OpenFox plugin demonstrating every contribution point:
+Reference OpenFox-se plugin demonstrating every contribution point:
 
 - a tool (`hello_plugin_greet`)
 - a slash command (`hello-plugin`)

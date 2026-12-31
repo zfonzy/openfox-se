@@ -340,8 +340,8 @@ export function register(registry: PluginRegistry): void {
         tone: 'info',
         title: { en: 'Local speech engine', fr: 'Moteur vocal local' },
         text: {
-          en: 'The local speech service is included with OpenFox. Turn voice off in settings to stop it.',
-          fr: 'Le service vocal local est inclus dans OpenFox. Désactive la voix dans les réglages pour l’arrêter.',
+          en: 'The local speech service is included with OpenFox-se. Turn voice off in settings to stop it.',
+          fr: 'Le service vocal local est inclus dans OpenFox-se. Désactive la voix dans les réglages pour l’arrêter.',
         },
       },
       {

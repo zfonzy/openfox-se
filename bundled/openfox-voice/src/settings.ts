@@ -82,8 +82,8 @@ export const settingsSchema: PluginSettingsSchema = {
       type: 'text',
       label: { en: 'Voice service URL', fr: 'URL du service vocal' },
       description: {
-        en: 'Local HTTP endpoint of the OpenFox Voice service (Python).',
-        fr: 'Adresse HTTP locale du service OpenFox Voice (Python).',
+        en: 'Local HTTP endpoint of the OpenFox-se Voice service (Python).',
+        fr: 'Adresse HTTP locale du service OpenFox-se Voice (Python).',
       },
       default: DEFAULT_SETTINGS.serviceUrl,
       placeholder: 'http://127.0.0.1:8791',

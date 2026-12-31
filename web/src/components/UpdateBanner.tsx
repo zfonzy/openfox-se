@@ -42,7 +42,7 @@ export function UpdateBanner() {
       </div>
       <div className="flex flex-col">
         <span className="text-sm font-medium text-text-primary">
-          {t({ en: 'OpenFox updated successfully', fr: 'OpenFox mis à jour avec succès' })}
+          {t({ en: 'OpenFox-se updated successfully', fr: 'OpenFox-se mis à jour avec succès' })}
         </span>
         <span className="text-xs text-text-muted">
           {t({ en: 'Now running {{version}}', fr: 'Version {{version}} active' }, { version })}

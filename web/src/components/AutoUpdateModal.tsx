@@ -128,7 +128,7 @@ export function AutoUpdateModal({ isOpen, onClose, versionInfo }: AutoUpdateModa
   }, [])
 
   // Shared restart + confirmation routine used by both the manual
-  // "Restart OpenFox now" button and the auto-restart checkbox path.
+  // "Restart OpenFox-se now" button and the auto-restart checkbox path.
   const restartAndPoll = useCallback(
     async (installedVersion: string) => {
       setState('restarting')
@@ -157,8 +157,8 @@ export function AutoUpdateModal({ isOpen, onClose, versionInfo }: AutoUpdateModa
           clearPoll()
           enterRestartFailed(
             t({
-              en: 'OpenFox could not be reached after restart within 30 seconds. Please restart OpenFox manually.',
-              fr: 'OpenFox est resté injoignable pendant 30 secondes après le redémarrage. Veuillez redémarrer OpenFox manuellement.',
+              en: 'OpenFox-se could not be reached after restart within 30 seconds. Please restart OpenFox-se manually.',
+              fr: 'OpenFox-se est resté injoignable pendant 30 secondes après le redémarrage. Veuillez redémarrer OpenFox-se manuellement.',
             }),
           )
           return
@@ -287,8 +287,8 @@ export function AutoUpdateModal({ isOpen, onClose, versionInfo }: AutoUpdateModa
           : state === 'restartFailed'
             ? t({ en: 'Restart Not Confirmed', fr: 'Redémarrage non confirmé' })
             : isDev
-              ? t({ en: 'New OpenFox (dev) version available', fr: 'Nouvelle version OpenFox (dev) disponible' })
-              : t({ en: 'New OpenFox version available', fr: 'Nouvelle version d’OpenFox disponible' })
+              ? t({ en: 'New OpenFox-se (dev) version available', fr: 'Nouvelle version OpenFox-se (dev) disponible' })
+              : t({ en: 'New OpenFox-se version available', fr: 'Nouvelle version d’OpenFox-se disponible' })
 
   return (
     <Modal
@@ -305,7 +305,7 @@ export function AutoUpdateModal({ isOpen, onClose, versionInfo }: AutoUpdateModa
               onClick={handleUpdate}
               className="w-full px-3 py-2 text-sm rounded bg-accent-primary hover:brightness-110 transition-all text-white font-medium"
             >
-              {t({ en: 'Update OpenFox', fr: 'Mettre à jour OpenFox' })}
+              {t({ en: 'Update OpenFox-se', fr: 'Mettre à jour OpenFox-se' })}
             </button>
           )}
 
@@ -327,7 +327,7 @@ export function AutoUpdateModal({ isOpen, onClose, versionInfo }: AutoUpdateModa
                 onClick={handleRestartNow}
                 className="w-full px-3 py-2 text-sm rounded bg-accent-primary hover:brightness-110 transition-all text-white font-medium"
               >
-                {t({ en: 'Restart OpenFox now', fr: 'Redémarrer OpenFox maintenant' })}
+                {t({ en: 'Restart OpenFox-se now', fr: 'Redémarrer OpenFox-se maintenant' })}
               </button>
               <button
                 onClick={onClose}
@@ -391,19 +391,19 @@ export function AutoUpdateModal({ isOpen, onClose, versionInfo }: AutoUpdateModa
             <div className="bg-bg-tertiary rounded px-3 py-2 text-xs text-text-secondary">
               {t(
                 {
-                  en: 'OpenFox has been updated to v{{version}}.',
-                  fr: 'OpenFox a été mis à jour vers la v{{version}}.',
+                  en: 'OpenFox-se has been updated to v{{version}}.',
+                  fr: 'OpenFox-se a été mis à jour vers la v{{version}}.',
                 },
                 { version: updatedVersion ?? modalVersionInfo?.latest ?? '' },
               )}{' '}
               {restartAvailable
                 ? t({
-                    en: 'Click "Restart OpenFox now" to apply the update.',
-                    fr: 'Cliquez sur « Redémarrer OpenFox maintenant » pour appliquer la mise à jour.',
+                    en: 'Click "Restart OpenFox-se now" to apply the update.',
+                    fr: 'Cliquez sur « Redémarrer OpenFox-se maintenant » pour appliquer la mise à jour.',
                   })
                 : t({
-                    en: 'Please restart OpenFox to use the new version.',
-                    fr: 'Veuillez redémarrer OpenFox pour utiliser la nouvelle version.',
+                    en: 'Please restart OpenFox-se to use the new version.',
+                    fr: 'Veuillez redémarrer OpenFox-se pour utiliser la nouvelle version.',
                   })}
             </div>
           </div>
@@ -425,8 +425,8 @@ export function AutoUpdateModal({ isOpen, onClose, versionInfo }: AutoUpdateModa
             message={errorMessage}
             command="openfox service restart"
             hint={{
-              en: 'Run this command in your terminal to restart OpenFox.',
-              fr: 'Exécutez cette commande dans votre terminal pour redémarrer OpenFox.',
+              en: 'Run this command in your terminal to restart OpenFox-se.',
+              fr: 'Exécutez cette commande dans votre terminal pour redémarrer OpenFox-se.',
             }}
           />
         )}

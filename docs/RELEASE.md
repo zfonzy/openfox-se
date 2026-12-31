@@ -1,11 +1,11 @@
 # Release Process
 
-> Playbook for AI agents publishing OpenFox releases.
+> Playbook for AI agents publishing OpenFox-se releases.
 > Read this before every release to ensure CHANGELOG.md stays accurate and useful.
 
 ## Overview
 
-OpenFox ships frequently — 2–3 patch versions per day.
+OpenFox-se ships frequently — 2–3 patch versions per day.
 Each release gets its own section in CHANGELOG.md with three categories:
 
 | Category         | What goes here                                           |
@@ -34,7 +34,7 @@ If the last tag is `v2.0.87` and you're releasing `v2.0.88`, the range is `v2.0.
 Call the **explorer** sub-agent with this prompt (replace the tag range):
 
 ```
-Analyze OpenFox commits between v2.0.87..HEAD and produce a changelog for version 2.0.88.
+Analyze OpenFox-se commits between v2.0.87..HEAD and produce a changelog for version 2.0.88.
 
 For each commit:
 1. `git show <sha>` — examine the diff

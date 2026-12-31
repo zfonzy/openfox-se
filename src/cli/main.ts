@@ -10,7 +10,7 @@ export function printHelp(): void {
   console.log(
     cliT({
       en: `
-OpenFox - Local LLM coding assistant
+OpenFox-se - Local LLM coding assistant
 
 Usage:
   openfox [command] [options]
@@ -25,9 +25,9 @@ Commands:
   service          Manage the systemd service (install, start, stop, status, logs, uninstall)
   pwa              Manage the PWA installation (install, uninstall, launch, update, status)
   mcp              Print a paste-ready MCP client config for this server (asks for the password if set)
-  install          Install a persistent OpenFox launcher (use --check to inspect)
+  install          Install a persistent OpenFox-se launcher (use --check to inspect)
   voice            Check the included dictation and speech synthesis
-  update           Update OpenFox to the latest version
+  update           Update OpenFox-se to the latest version
 
 Options:
   -p, --port <number>     Specify port (default: 10369 for prod, 10469 for dev)
@@ -36,7 +36,7 @@ Options:
   -v, --version           Show version number
 `,
       fr: `
-OpenFox - Assistant de codage LLM local
+OpenFox-se - Assistant de codage LLM local
 
 Utilisation :
   openfox [commande] [options]
@@ -51,9 +51,9 @@ Commandes :
   service         Gérer le service systemd (install, start, stop, status, logs, uninstall)
   pwa             Gérer l’installation PWA (install, uninstall, launch, update, status)
   mcp             Afficher une configuration MCP prête à coller pour ce serveur (demande le mot de passe s’il est défini)
-  install         Installer un lanceur OpenFox persistant (utiliser --check pour inspecter)
+  install         Installer un lanceur OpenFox-se persistant (utiliser --check pour inspecter)
   voice           Vérifier la dictée et la synthèse vocale incluses
-  update          Mettre OpenFox à jour vers la dernière version
+  update          Mettre OpenFox-se à jour vers la dernière version
 
 Options :
   -p, --port <nombre>    Spécifier le port (défaut : 10369 pour prod, 10469 pour dev)
@@ -75,10 +75,10 @@ async function runNetworkSetup(mode: Mode): Promise<void> {
     return
   }
 
-  console.log(cliT({ en: '\nOpenFox Setup\n', fr: '\nConfiguration d’OpenFox\n' }))
+  console.log(cliT({ en: '\nOpenFox-se Setup\n', fr: '\nConfiguration d’OpenFox-se\n' }))
 
   const networkChoice = await select({
-    message: cliT({ en: 'How should OpenFox be accessible?', fr: 'Comment OpenFox doit-il être accessible ?' }),
+    message: cliT({ en: 'How should OpenFox-se be accessible?', fr: 'Comment OpenFox-se doit-il être accessible ?' }),
     options: [
       { value: 'localhost', label: cliT({ en: 'Secure (localhost only)', fr: 'Sécurisé (localhost uniquement)' }) },
       {

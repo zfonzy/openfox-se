@@ -96,7 +96,7 @@ export function setMcpOAuthServerPort(port: number): void {
  *
  * The loopback default is what makes this work with no configuration: the browser and the server sit
  * on the same machine for most installs, and authorization servers treat loopback redirects leniently
- * because native apps rely on them. When OpenFox is reached through a tunnel, the loopback URL is not
+ * because native apps rely on them. When OpenFox-se is reached through a tunnel, the loopback URL is not
  * reachable from the browser, so either point OPENFOX_PUBLIC_URL at the public origin and allow that
  * redirect URI at the provider, or paste the callback URL back by hand.
  */
@@ -151,7 +151,7 @@ export class McpOAuthProvider implements OAuthClientProvider {
   get clientMetadata(): OAuthClientMetadata {
     // No token_endpoint_auth_method on purpose: the SDK picks one from what the server advertises.
     return {
-      client_name: 'OpenFox',
+      client_name: 'OpenFox-se',
       redirect_uris: [this.redirectUri],
       grant_types: ['authorization_code', 'refresh_token'],
       response_types: ['code'],

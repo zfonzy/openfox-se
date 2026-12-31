@@ -1,7 +1,7 @@
 /**
  * Global setup for E2E tests.
  *
- * Starts OpenFox server with mock LLM for fast deterministic testing.
+ * Starts OpenFox-se server with mock LLM for fast deterministic testing.
  */
 
 import { spawn, execSync, type ChildProcess } from 'node:child_process'
@@ -49,7 +49,7 @@ export async function setup(): Promise<void> {
 
   const verbose = process.env['OPENFOX_TEST_VERBOSE'] === 'true'
   if (verbose) {
-    console.log('\n🚀 Starting OpenFox with Mock LLM...')
+    console.log('\n🚀 Starting OpenFox-se with Mock LLM...')
   }
 
   // Spawn with completely isolated stdio to avoid vitest conflicts

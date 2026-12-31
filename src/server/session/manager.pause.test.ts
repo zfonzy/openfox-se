@@ -58,7 +58,7 @@ describe('SessionManager pause state', () => {
     initEventStore(getDatabase())
 
     workdir = await mkdtemp(join(tmpdir(), 'openfox-session-pause-'))
-    projectId = createProject('OpenFox', workdir).id
+    projectId = createProject('OpenFox-se', workdir).id
     manager = new SessionManager(mockProviderManager as any)
     mockGetGitBranch.mockResolvedValue(null)
 

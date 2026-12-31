@@ -90,7 +90,7 @@ export default tseslint.config(
           '|',
           '+',
           '#',
-          'OpenFox',
+          'OpenFox-se',
           'OpenAI',
           'GitHub',
           '/home/user/projects',

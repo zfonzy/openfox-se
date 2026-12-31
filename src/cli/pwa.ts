@@ -139,10 +139,10 @@ export function printPwaHelp(): void {
 PWA Commands (via Firefox PWAsForFirefox):
 
   openfox pwa           Start the PWA install walkthrough
-  openfox pwa install   Install OpenFox as a desktop PWA
-  openfox pwa uninstall Remove the OpenFox PWA from your system
-  openfox pwa launch    Launch the OpenFox PWA
-  openfox pwa update    Re-register the PWA (use after upgrading OpenFox)
+  openfox pwa install   Install OpenFox-se as a desktop PWA
+  openfox pwa uninstall Remove the OpenFox-se PWA from your system
+  openfox pwa launch    Launch the OpenFox-se PWA
+  openfox pwa update    Re-register the PWA (use after upgrading OpenFox-se)
   openfox pwa status    Check if the PWA is installed
 
 Requirements:
@@ -152,10 +152,10 @@ Requirements:
 Commandes PWA (via Firefox PWAsForFirefox) :
 
   openfox pwa           Démarrer l’assistant d’installation PWA
-  openfox pwa install   Installer OpenFox comme PWA de bureau
-  openfox pwa uninstall Supprimer la PWA OpenFox de votre système
-  openfox pwa launch    Lancer la PWA OpenFox
-  openfox pwa update    Réenregistrer la PWA (après une mise à jour d’OpenFox)
+  openfox pwa install   Installer OpenFox-se comme PWA de bureau
+  openfox pwa uninstall Supprimer la PWA OpenFox-se de votre système
+  openfox pwa launch    Lancer la PWA OpenFox-se
+  openfox pwa update    Réenregistrer la PWA (après une mise à jour d’OpenFox-se)
   openfox pwa status    Vérifier si la PWA est installée
 
 Prérequis :
@@ -243,12 +243,12 @@ async function pwaInstall(mode: Mode): Promise<void> {
   if (!(await isServerReachable(port))) {
     log.error(
       cliT({
-        en: `OpenFox server is not reachable on port ${port}.`,
-        fr: `Le serveur OpenFox est injoignable sur le port ${port}.`,
+        en: `OpenFox-se server is not reachable on port ${port}.`,
+        fr: `Le serveur OpenFox-se est injoignable sur le port ${port}.`,
       }),
     )
     console.log(
-      cliT({ en: `\nStart OpenFox first:\n\n  openfox\n`, fr: `\nDémarrez d’abord OpenFox :\n\n  openfox\n` }),
+      cliT({ en: `\nStart OpenFox-se first:\n\n  openfox\n`, fr: `\nDémarrez d’abord OpenFox-se :\n\n  openfox\n` }),
     )
     process.exit(1)
   }
@@ -257,7 +257,7 @@ async function pwaInstall(mode: Mode): Promise<void> {
   if (existing) {
     const installed = probeInstalledApp(manifestUrl)
     if (installed) {
-      log.info(cliT({ en: 'OpenFox PWA is already installed.', fr: 'La PWA OpenFox est déjà installée.' }))
+      log.info(cliT({ en: 'OpenFox-se PWA is already installed.', fr: 'La PWA OpenFox-se est déjà installée.' }))
       console.log(cliT({ en: `  App ID:    ${installed.appId}`, fr: `  ID de l’app :    ${installed.appId}` }))
       console.log(cliT({ en: `  Profile:   ${installed.profileId}`, fr: `  Profil :   ${installed.profileId}` }))
       console.log(cliT({ en: `  URL:       ${manifestUrl}`, fr: `  URL :       ${manifestUrl}` }))
@@ -275,7 +275,7 @@ async function pwaInstall(mode: Mode): Promise<void> {
     await removePwaConfig(mode)
   }
 
-  log.info(cliT({ en: 'Installing OpenFox PWA...', fr: 'Installation de la PWA OpenFox...' }))
+  log.info(cliT({ en: 'Installing OpenFox-se PWA...', fr: 'Installation de la PWA OpenFox-se...' }))
 
   let appId = ''
   let profileId = '00000000000000000000000000'
@@ -289,8 +289,8 @@ async function pwaInstall(mode: Mode): Promise<void> {
   } catch {
     log.error(
       cliT({
-        en: 'Failed to install PWA. Ensure OpenFox is running and try again.',
-        fr: 'Échec de l’installation de la PWA. Assurez-vous qu’OpenFox tourne et réessayez.',
+        en: 'Failed to install PWA. Ensure OpenFox-se is running and try again.',
+        fr: 'Échec de l’installation de la PWA. Assurez-vous qu’OpenFox-se tourne et réessayez.',
       }),
     )
     process.exit(1)
@@ -310,7 +310,7 @@ async function pwaInstall(mode: Mode): Promise<void> {
   const pwaConfig: PwaConfig = { appId, profileId, manifestUrl, installedAt: new Date().toISOString() }
   await savePwaConfig(mode, pwaConfig)
 
-  log.info(cliT({ en: 'OpenFox PWA installed successfully!', fr: 'PWA OpenFox installée avec succès !' }))
+  log.info(cliT({ en: 'OpenFox-se PWA installed successfully!', fr: 'PWA OpenFox-se installée avec succès !' }))
   console.log(cliT({ en: `\n  App ID:  ${appId}`, fr: `\n  ID de l’app :  ${appId}` }))
   console.log(cliT({ en: `  Profile: ${profileId}`, fr: `  Profil : ${profileId}` }))
   console.log(cliT({ en: `\nLaunch it with: openfox pwa launch`, fr: `\nLancez-la avec : openfox pwa launch` }))
@@ -337,11 +337,11 @@ async function pwaUninstall(mode: Mode): Promise<void> {
   }
 
   if (!appId) {
-    log.info(cliT({ en: 'OpenFox PWA is not installed.', fr: 'La PWA OpenFox n’est pas installée.' }))
+    log.info(cliT({ en: 'OpenFox-se PWA is not installed.', fr: 'La PWA OpenFox-se n’est pas installée.' }))
     return
   }
 
-  log.info(cliT({ en: 'Removing OpenFox PWA...', fr: 'Suppression de la PWA OpenFox...' }))
+  log.info(cliT({ en: 'Removing OpenFox-se PWA...', fr: 'Suppression de la PWA OpenFox-se...' }))
   try {
     spawnSyncOrThrow('firefoxpwa', ['site', 'uninstall', appId, '--quiet'])
   } catch {
@@ -355,7 +355,7 @@ async function pwaUninstall(mode: Mode): Promise<void> {
   }
 
   await removePwaConfig(mode)
-  log.info(cliT({ en: 'OpenFox PWA removed from your system.', fr: 'PWA OpenFox supprimée de votre système.' }))
+  log.info(cliT({ en: 'OpenFox-se PWA removed from your system.', fr: 'PWA OpenFox-se supprimée de votre système.' }))
   console.log(
     cliT({
       en: '\nNote: The Firefox PWA runtime is still installed.',
@@ -388,14 +388,14 @@ async function pwaLaunch(mode: Mode): Promise<void> {
   }
 
   if (!appId) {
-    log.info(cliT({ en: 'OpenFox PWA is not installed.', fr: 'La PWA OpenFox n’est pas installée.' }))
+    log.info(cliT({ en: 'OpenFox-se PWA is not installed.', fr: 'La PWA OpenFox-se n’est pas installée.' }))
     console.log(
       cliT({ en: '\nInstall it first: openfox pwa install', fr: '\nInstallez-la d’abord : openfox pwa install' }),
     )
     return
   }
 
-  log.info(cliT({ en: 'Launching OpenFox PWA...', fr: 'Lancement de la PWA OpenFox...' }))
+  log.info(cliT({ en: 'Launching OpenFox-se PWA...', fr: 'Lancement de la PWA OpenFox-se...' }))
   spawn('firefoxpwa', ['site', 'launch', appId], { stdio: 'inherit', windowsHide: true })
 }
 
@@ -420,7 +420,7 @@ async function pwaUpdate(mode: Mode): Promise<void> {
   }
 
   if (!appId) {
-    log.info(cliT({ en: 'OpenFox PWA is not installed.', fr: 'La PWA OpenFox n’est pas installée.' }))
+    log.info(cliT({ en: 'OpenFox-se PWA is not installed.', fr: 'La PWA OpenFox-se n’est pas installée.' }))
     console.log(
       cliT({ en: '\nInstall it first: openfox pwa install', fr: '\nInstallez-la d’abord : openfox pwa install' }),
     )
@@ -434,7 +434,7 @@ async function pwaUpdate(mode: Mode): Promise<void> {
     process.exit(1)
   }
 
-  log.info(cliT({ en: 'OpenFox PWA metadata updated.', fr: 'Métadonnées PWA OpenFox mises à jour.' }))
+  log.info(cliT({ en: 'OpenFox-se PWA metadata updated.', fr: 'Métadonnées PWA OpenFox-se mises à jour.' }))
   console.log(
     cliT({
       en: `\nThe manifest is re-fetched automatically on each launch.`,
@@ -443,8 +443,8 @@ async function pwaUpdate(mode: Mode): Promise<void> {
   )
   console.log(
     cliT({
-      en: `Launch to pick up OpenFox changes:\n\n  openfox pwa launch`,
-      fr: `Lancez la PWA pour appliquer les changements d’OpenFox :\n\n  openfox pwa launch`,
+      en: `Launch to pick up OpenFox-se changes:\n\n  openfox pwa launch`,
+      fr: `Lancez la PWA pour appliquer les changements d’OpenFox-se :\n\n  openfox pwa launch`,
     }),
   )
 }
@@ -482,12 +482,12 @@ async function pwaStatus(mode: Mode): Promise<void> {
   }
 
   if (!appId) {
-    log.info(cliT({ en: 'OpenFox PWA is not installed.', fr: 'La PWA OpenFox n’est pas installée.' }))
+    log.info(cliT({ en: 'OpenFox-se PWA is not installed.', fr: 'La PWA OpenFox-se n’est pas installée.' }))
     console.log(cliT({ en: '\nInstall it: openfox pwa install', fr: '\nInstallez-la : openfox pwa install' }))
     return
   }
 
-  log.info(cliT({ en: 'OpenFox PWA is installed.', fr: 'La PWA OpenFox est installée.' }))
+  log.info(cliT({ en: 'OpenFox-se PWA is installed.', fr: 'La PWA OpenFox-se est installée.' }))
   console.log(cliT({ en: `\n  App ID:      ${appId}`, fr: `\n  ID de l’app :      ${appId}` }))
   console.log(
     cliT({
