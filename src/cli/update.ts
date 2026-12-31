@@ -1,5 +1,6 @@
 import { spawnSync } from 'node:child_process'
 import { VERSION } from '../constants.js'
+import { isNewerVersion } from '../server/utils/version-compare.js'
 import { cliT } from './i18n.js'
 
 /**
@@ -31,7 +32,7 @@ export async function runUpdate(options: { refreshLauncher?: () => Promise<numbe
   }
   const latest = view.stdout
 
-  if (VERSION === latest) {
+  if (!isNewerVersion(latest, VERSION)) {
     console.log(
       cliT({
         en: `OpenFox is already at the latest version: ${VERSION}`,

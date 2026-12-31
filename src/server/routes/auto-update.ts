@@ -3,6 +3,7 @@ import type { Request, Response } from 'express'
 import { spawn } from 'node:child_process'
 import { VERSION } from '../../constants.js'
 import { logger } from '../utils/logger.js'
+import { isNewerVersion } from '../utils/version-compare.js'
 import { serverT } from '../i18n.js'
 
 export interface AutoUpdateRoutesOptions {
@@ -192,7 +193,7 @@ export function createAutoUpdateRoutes(options: AutoUpdateRoutesOptions = {}): R
 
       const currentVersion = isDev ? current.replace(/-dev$/, '') : current
       const latestVersion = latest.replace(/^v/, '')
-      const isUpdateAvailable = currentVersion !== latestVersion
+      const isUpdateAvailable = isNewerVersion(latestVersion, currentVersion)
 
       // Cache the result (use latestVersion without 'v' prefix for consistency)
       const now = Date.now()

@@ -49,6 +49,14 @@ describe('runUpdate', () => {
     expect(mockSpawnSync).toHaveBeenCalledTimes(1)
   })
 
+  it('does not install an older registry version', async () => {
+    mockSpawnSync.mockReturnValue(spawnResult(0, '0.9.0\n'))
+    const { runUpdate } = await import('./update.js')
+
+    expect(await runUpdate()).toBe(0)
+    expect(mockSpawnSync).toHaveBeenCalledTimes(1)
+  })
+
   it('installs the latest version and reports it', async () => {
     mockSpawnSync.mockReturnValueOnce(spawnResult(0, '2.0.0\n')).mockReturnValueOnce(spawnResult(0))
     const { runUpdate } = await import('./update.js')

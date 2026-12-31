@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.0.164 - 2026-12-31
+
+### Bug Fixes
+
+- **An older registry version is no longer offered as an update** — OpenFox only proposes an update when the published version is newer than the installed one.
+
 ## 2.0.163 - 2026-12-31
 
 ### Bug Fixes

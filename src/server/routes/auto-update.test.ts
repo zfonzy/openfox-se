@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { EventEmitter } from 'node:events'
 import express from 'express'
 import { createAutoUpdateRoutes, resetUpdateInProgress, resetVersionCache } from './auto-update.js'
+import { isNewerVersion } from '../utils/version-compare.js'
 
 function makeMockChild(opts: { stdout?: string; stderr?: string; exitCode?: number }) {
   const child = new EventEmitter() as any
@@ -83,11 +84,11 @@ describe('Auto Update Routes', () => {
       expect(typeof body.isService).toBe('boolean')
     })
 
-    it('returns isUpdateAvailable false when current matches latest', async () => {
+    it('offers an update only when the registry version is newer', async () => {
       const res = await fetch(`${baseUrl}/api/auto-update/check`)
       expect(res.status).toBe(200)
       const body = (await res.json()) as { current: string; latest: string; isUpdateAvailable: boolean }
-      expect(body.isUpdateAvailable).toBe(body.current !== body.latest)
+      expect(body.isUpdateAvailable).toBe(isNewerVersion(body.latest, body.current))
     })
 
     it('returns cached result on subsequent requests', async () => {
