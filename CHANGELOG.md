@@ -1,5 +1,21 @@
 # Changelog
 
+## 2.0.162 - 2026-12-31
+
+### Features
+
+- **Voice dictation and speech ship with OpenFox** — French dictation and speech synthesis are included and can be turned off in Settings, under Voice.
+
+### Bug Fixes
+
+- **Provider API keys stay off API responses** — config and provider payloads report whether a key is set, without returning the key.
+- **Cross-site browser calls are rejected** — the local server closes CORS and checks Host and Origin before serving the API or the WebSocket.
+- **Web fetch and the plugin proxy block private hops** — outbound requests pin DNS, refuse private addresses, and do not follow redirects automatically.
+- **Workspace setup waits for a local approval** — setup commands from a project run only after they have been approved on this machine.
+- **Plugin HTML and highlighted code are sanitized** — plugin descriptions, SVG icons, and highlighted markdown are cleaned before they are displayed.
+- **File search stays inside the requested folder** — a relative path can no longer walk out of the workdir.
+- **A network bind requires a password** — OpenFox refuses to listen outside loopback when no password is set.
+
 ## 2.0.161 - 2026-10-05
 
 ### Features

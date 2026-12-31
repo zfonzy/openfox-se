@@ -558,6 +558,7 @@ export async function setSetting(key: string, value: string): Promise<void> {
   if (!res.ok) return
   const data = (await res.json()) as { value?: string | null }
   settingResource.write(data.value ?? value, key)
+  if (key === SETTINGS_KEYS.FEATURES_VOICE) void pluginListResource.refresh()
 }
 
 /** In-flight batched settings request, keyed by the joined key list so two
@@ -645,6 +646,7 @@ export const SETTINGS_KEYS = {
   TOOLS_SHELL: 'tools.shell',
   CONFIRM_ON_WORKSPACE_ACTIONS: 'tools.confirmOnWorkspaceActions',
   FEATURES_PER_SESSION_MCP: 'features.perSessionMcp',
+  FEATURES_VOICE: 'features.voice',
   PROXY_URL: 'network.proxyUrl',
   DEFAULT_AGENT: 'agent.defaultAgent',
   VSCODE_REMOTE_PREFIX: 'editor.vscodeRemotePrefix',

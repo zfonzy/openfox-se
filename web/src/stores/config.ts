@@ -26,6 +26,7 @@ interface Provider {
   url: string
   backend: Backend
   apiKey?: string
+  apiKeySet?: boolean
   models: ModelConfig[]
   isActive: boolean
   createdAt: string

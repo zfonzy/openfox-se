@@ -332,17 +332,20 @@ export function ToolsTab() {
   const t = useT()
   const searchEngineSetting = useSetting(SETTINGS_KEYS.SEARCH_ENGINE).value
   const tavilyKeySetting = useSetting(SETTINGS_KEYS.SEARCH_TAVILY_API_KEY).value
+  const tavilyKeySaved = tavilyKeySetting === '__OPENFOX_SECRET_SET__'
   const searxngUrlSetting = useSetting(SETTINGS_KEYS.SEARCH_SEARXNG_URL).value
   const searxngKeySetting = useSetting(SETTINGS_KEYS.SEARCH_SEARXNG_API_KEY).value
+  const searxngKeySaved = searxngKeySetting === '__OPENFOX_SECRET_SET__'
   const confirmWorkspaceSetting = useSetting(SETTINGS_KEYS.CONFIRM_ON_WORKSPACE_ACTIONS).value
   const shellSetting = useSetting(SETTINGS_KEYS.TOOLS_SHELL).value
   const perSessionMcpSetting = useSetting(SETTINGS_KEYS.FEATURES_PER_SESSION_MCP).value
+  const voiceSetting = useSetting(SETTINGS_KEYS.FEATURES_VOICE, 'true').value
 
   // ── Search Engine state ──
   const [searchEngine, setSearchEngine] = useState(searchEngineSetting)
-  const [tavilyKey, setTavilyKey] = useState(tavilyKeySetting)
+  const [tavilyKey, setTavilyKey] = useState(tavilyKeySetting === '__OPENFOX_SECRET_SET__' ? '' : tavilyKeySetting)
   const [searxngUrl, setSearxngUrl] = useState(searxngUrlSetting)
-  const [searxngKey, setSearxngKey] = useState(searxngKeySetting)
+  const [searxngKey, setSearxngKey] = useState(searxngKeySetting === '__OPENFOX_SECRET_SET__' ? '' : searxngKeySetting)
 
   useDebouncedSave(tavilyKey, SETTINGS_KEYS.SEARCH_TAVILY_API_KEY, setSetting)
   useDebouncedSave(searxngUrl, SETTINGS_KEYS.SEARCH_SEARXNG_URL, setSetting)
@@ -356,7 +359,7 @@ export function ToolsTab() {
   }, [searchEngineSetting])
 
   useEffect(() => {
-    setTavilyKey(tavilyKeySetting)
+    setTavilyKey(tavilyKeySetting === '__OPENFOX_SECRET_SET__' ? '' : tavilyKeySetting)
   }, [tavilyKeySetting])
 
   useEffect(() => {
@@ -364,7 +367,7 @@ export function ToolsTab() {
   }, [searxngUrlSetting])
 
   useEffect(() => {
-    setSearxngKey(searxngKeySetting)
+    setSearxngKey(searxngKeySetting === '__OPENFOX_SECRET_SET__' ? '' : searxngKeySetting)
   }, [searxngKeySetting])
 
   function handleEngineChange(engine: string) {
@@ -702,7 +705,14 @@ export function ToolsTab() {
                   type="password"
                   value={tavilyKey}
                   onChange={(e) => setTavilyKey(e.target.value)}
-                  placeholder="tvly-..."
+                  placeholder={
+                    tavilyKeySaved
+                      ? t({
+                          en: 'Leave blank to keep the saved key',
+                          fr: 'Laisser vide pour conserver la clé enregistrée',
+                        })
+                      : 'tvly-...'
+                  }
                   className="flex-1"
                 />
                 <Button
@@ -750,7 +760,14 @@ export function ToolsTab() {
                   type="password"
                   value={searxngKey}
                   onChange={(e) => setSearxngKey(e.target.value)}
-                  placeholder={t({ en: 'Optional API key', fr: 'Clé API facultative' })}
+                  placeholder={
+                    searxngKeySaved
+                      ? t({
+                          en: 'Leave blank to keep the saved key',
+                          fr: 'Laisser vide pour conserver la clé enregistrée',
+                        })
+                      : t({ en: 'Optional API key', fr: 'Clé API facultative' })
+                  }
                   className="w-full"
                 />
               </div>
@@ -813,6 +830,29 @@ export function ToolsTab() {
           </div>
         </>
       )}
+
+      <hr className="border-border" />
+
+      <div>
+        <h3 className="text-sm font-medium text-text-primary mb-3">{t({ en: 'Voice', fr: 'Voix' })}</h3>
+        <p className="text-sm text-text-muted mb-3">
+          {t({
+            en: 'Local dictation and speech synthesis are included. Turn this off to hide the voice controls and stop the speech service.',
+            fr: 'La dictée et la synthèse vocale locales sont incluses. Désactivez cette option pour masquer les commandes vocales et arrêter le service.',
+          })}
+        </p>
+        <div className="flex items-center justify-between py-2">
+          <div className="flex-1">
+            <span className="text-sm text-text-primary">
+              {t({ en: 'Dictation and speech synthesis', fr: 'Dictée et synthèse vocale' })}
+            </span>
+          </div>
+          <Toggle
+            enabled={voiceSetting !== 'false'}
+            onClick={() => void setSetting(SETTINGS_KEYS.FEATURES_VOICE, voiceSetting !== 'false' ? 'false' : 'true')}
+          />
+        </div>
+      </div>
 
       <hr className="border-border" />
 

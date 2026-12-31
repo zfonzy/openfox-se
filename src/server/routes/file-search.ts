@@ -1,6 +1,14 @@
 import { Router } from 'express'
 import fg from 'fast-glob'
+import { isAbsolute, resolve, sep } from 'node:path'
 import { serverT } from '../i18n.js'
+
+function staysInsideWorkdir(workdir: string, relativePath: string): boolean {
+  if (!relativePath || isAbsolute(relativePath)) return relativePath.length === 0
+  const root = resolve(workdir)
+  const target = resolve(root, relativePath)
+  return target === root || target.startsWith(root + sep)
+}
 
 const IGNORED_PATTERNS = [
   '**/node_modules/**',
@@ -81,6 +89,7 @@ async function searchFiles(query: string, workdir: string): Promise<FileSuggesti
 
 async function listDirectoryContents(query: string, workdir: string): Promise<FileSuggestion[]> {
   const dirPath = query.slice(0, -1).replace(/\/+/g, '/')
+  if (!staysInsideWorkdir(workdir, dirPath)) return []
   const pattern = dirPath ? `${dirPath}/*` : '*'
 
   const entries = await fg([pattern], {

@@ -32,6 +32,7 @@
     "CHANGELOG.md",
     "package.json",
     "plugins-registry.json",
+    "bundled",
     "scripts/postinstall.mjs"
   ],
   "scripts": {

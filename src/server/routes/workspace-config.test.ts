@@ -4,6 +4,7 @@ import { mkdir, rm, writeFile, stat, readFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { tmpdir } from 'node:os'
 import { createWorkspaceConfigRoutes } from './workspace-config.js'
+import { setWorkspaceSetupApprovalPath } from '../git/workspace-config.js'
 import Database from 'better-sqlite3'
 
 /**
@@ -55,6 +56,7 @@ vi.mock('../db/projects.js', () => ({
 beforeEach(() => {
   mockProjectById.clear()
   mockProjectRecords.clear()
+  setWorkspaceSetupApprovalPath(join(tmpdir(), `openfox-setup-approvals-${process.pid}.json`))
 })
 
 const IS_WIN32 = process.platform === 'win32'

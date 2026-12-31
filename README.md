@@ -22,6 +22,8 @@ openfox
 
 On first run, OpenFox automatically detects your local LLM backend (vLLM, sglang, ollama, llamacpp) and configures itself.
 
+Dictation and French speech synthesis are included. They start with OpenFox and can be turned off in Settings, under Voice.
+
 ## What's New in 2.0
 
 - **Multi-Turn Agent Engine** — Completely rewritten agent loop with EventStore as single source of truth. All modes (builder, planner, verifier, sub-agents, compaction) run through the same unified loop.
@@ -53,6 +55,9 @@ openfox provider add      # Add new provider
 openfox provider list     # List configured providers
 openfox provider use      # Switch active provider
 openfox provider remove   # Remove provider
+
+# Check the included voice service
+openfox voice status
 ```
 
 ## CLI Options

@@ -34,6 +34,7 @@ import type {
 import { PluginRegistry } from './registry.js'
 import { HookBus, type HookLogger } from './hooks.js'
 import { NotificationService } from './notifications.js'
+import { VOICE_PLUGIN_NAME } from '../voice/bundled.js'
 import { loadPluginFromDirectory, loadPlugins, readPluginManifest, type PluginDiagnostic } from './loader.js'
 import {
   buildIfNeeded,
@@ -63,6 +64,7 @@ export interface PluginHostOptions {
   mode: 'production' | 'development'
   logger: HookLogger
   cwd?: string
+  bundledPluginsDirectory?: string
   rpcTimeoutMs?: number
   registry?: PluginRegistry
 }
@@ -99,21 +101,29 @@ export class PluginHost {
   }
 
   async start(): Promise<PluginDiagnostic[]> {
+    const { ensureVoiceSetting } = await import('../voice/runtime.js')
+    const voiceOn = ensureVoiceSetting()
     const disabled = this.readDisabled()
     this.registry.setReservedToolNames(getBuiltInToolNames())
     const diagnostics = await loadPlugins({
       registry: this.registry,
       configDirectory: this.options.configDirectory,
       ...(this.options.cwd ? { cwd: this.options.cwd } : {}),
+      ...(this.options.bundledPluginsDirectory
+        ? { bundledPluginsDirectory: this.options.bundledPluginsDirectory }
+        : {}),
       createContext: (manifest, source) => this.createContext(manifest, source),
       onModule: (packageName, module) => this.captureModule(packageName, module),
-      shouldLoad: (packageName) => !disabled.includes(packageName),
+      shouldLoad: (packageName) => {
+        if (packageName === VOICE_PLUGIN_NAME) return voiceOn
+        return !disabled.includes(packageName)
+      },
     })
     for (const diagnostic of diagnostics) {
       this.records.set(diagnostic.packageName, {
         diagnostic,
         context: this.contextFor(diagnostic),
-        enabled: !disabled.includes(diagnostic.packageName),
+        enabled: diagnostic.packageName === VOICE_PLUGIN_NAME ? voiceOn : !disabled.includes(diagnostic.packageName),
         ...(this.pendingDeactivates.has(diagnostic.packageName)
           ? { deactivate: this.pendingDeactivates.get(diagnostic.packageName)! }
           : {}),

@@ -69,6 +69,15 @@ import { PluginHost } from './plugins/host.js'
 import { createPluginRoutes } from './routes/plugins.js'
 import { createNotificationRoutes } from './routes/notifications.js'
 import { pluginAssetToken } from './plugins/asset-auth.js'
+import { createBrowserGuard } from './utils/request-guard.js'
+import { redactProvider, redactProviders } from './utils/provider-redact.js'
+import {
+  mergeProxyUrl,
+  mergeSecretMap,
+  redactMcpServer,
+  redactSettingValue,
+  shouldKeepExistingSecret,
+} from './utils/secret-settings.js'
 import { registerSessionFavoriteRoute } from './routes/session-favorite.js'
 import { logger, setLogLevel } from './utils/logger.js'
 import { VERSION } from '../constants.js'
@@ -136,23 +145,34 @@ export async function createServerHandle(config: Config): Promise<ServerHandle> 
 
   // Get config directory for loading user items
   const configDir = getGlobalConfigDir(config.mode ?? 'production')
+  const { setWorkspaceSetupApprovalPath } = await import('./git/workspace-config.js')
+  setWorkspaceSetupApprovalPath(join(configDir, 'workspace-setup-approvals.json'))
 
   // Discover provider plugins before creating transport-aware clients.
   const providerAdapters = new ProviderRegistry({
     mode: config.mode === 'development' ? 'development' : 'production',
     configDirectory: configDir,
   })
+  const { bundledPluginsDirectory } = await import('./voice/bundled.js')
+  const bundledDir = bundledPluginsDirectory()
   const pluginHost = new PluginHost({
     configDirectory: configDir,
     mode: config.mode === 'development' ? 'development' : 'production',
     logger,
     registry: providerAdapters,
+    ...(bundledDir ? { bundledPluginsDirectory: bundledDir } : {}),
   })
   const pluginDiagnostics = await pluginHost.start()
   for (const diagnostic of pluginDiagnostics) {
     if (!diagnostic.loaded) logger.warn('Plugin failed to load', { ...diagnostic })
   }
   pluginHost.attachEventStore(getEventStore())
+  if (config.mode !== 'test' && !process.env['VITEST']) {
+    const { syncVoiceRuntime } = await import('./voice/runtime.js')
+    void syncVoiceRuntime(pluginHost, logger).catch((error: unknown) => {
+      logger.error('Voice runtime sync failed', { error: error instanceof Error ? error.message : String(error) })
+    })
+  }
 
   // Hydrate concise preset-backed provider entries after plugins are loaded.
   config.providers = providerAdapters.resolveProviders(config.providers ?? [])
@@ -301,7 +321,8 @@ export async function createServerHandle(config: Config): Promise<ServerHandle> 
   // Middleware: auth FIRST (checks headers only, no body needed),
   // then body parser (only after auth passes).
   // This prevents unauthenticated DoS via large payloads.
-  app.use(cors())
+  app.use(cors({ origin: false }))
+  app.use(createBrowserGuard(config.server.host ?? '127.0.0.1'))
 
   // Auth middleware for all /api routes (except /api/health and /api/auth/login)
   const authMiddleware = async (req: express.Request, res: express.Response, next: express.NextFunction) => {
@@ -389,10 +410,18 @@ export async function createServerHandle(config: Config): Promise<ServerHandle> 
   })
 
   // Login endpoint - exchange password for session token
+  const loginAttempts = new Map<string, { count: number; resetAt: number }>()
   app.post('/api/auth/login', async (req, res) => {
     const authConfig = getAuthConfig()
     if (authConfig?.strategy !== 'network' || !authConfig.encryptedPassword) {
       res.status(400).json({ error: 'Auth not configured' })
+      return
+    }
+    const ip = req.socket.remoteAddress ?? 'unknown'
+    const now = Date.now()
+    const attempt = loginAttempts.get(ip)
+    if (attempt && attempt.resetAt > now && attempt.count >= 8) {
+      res.status(429).json({ error: 'Too many login attempts' })
       return
     }
     const password = req.body.password
@@ -401,9 +430,13 @@ export async function createServerHandle(config: Config): Promise<ServerHandle> 
       return
     }
     if (!(await verifyPassword(password))) {
+      const current = attempt && attempt.resetAt > now ? attempt : { count: 0, resetAt: now + 15 * 60 * 1000 }
+      current.count += 1
+      loginAttempts.set(ip, current)
       res.status(401).json({ error: 'Invalid password' })
       return
     }
+    loginAttempts.delete(ip)
     const token = await tokenFromPassword(password)
     res.json({ token })
   })
@@ -1708,7 +1741,7 @@ export async function createServerHandle(config: Config): Promise<ServerHandle> 
     const keys = keysParam.split(',').map((k) => k.trim())
     const result: Record<string, string> = {}
     for (const key of keys) {
-      result[key] = getSetting(key) ?? SETTINGS_DEFAULTS[key] ?? ''
+      result[key] = redactSettingValue(key, getSetting(key) ?? SETTINGS_DEFAULTS[key] ?? '') ?? ''
     }
     res.json(result)
   })
@@ -1716,26 +1749,29 @@ export async function createServerHandle(config: Config): Promise<ServerHandle> 
   app.get('/api/settings/:key', async (req, res) => {
     const { getSetting, SETTINGS_DEFAULTS } = await import('./db/settings.js')
     const key = req.params.key
-    const value = getSetting(key) ?? SETTINGS_DEFAULTS[key] ?? null
-    res.json({ key, value })
-  })
-
-  app.get('/api/settings/:key', async (req, res) => {
-    const { getSetting, SETTINGS_DEFAULTS } = await import('./db/settings.js')
-    const key = req.params.key
-    const value = getSetting(key) ?? SETTINGS_DEFAULTS[key] ?? null
+    const value = redactSettingValue(key, getSetting(key) ?? SETTINGS_DEFAULTS[key] ?? null)
     res.json({ key, value })
   })
 
   app.put('/api/settings/:key', async (req, res) => {
-    const { setSetting } = await import('./db/settings.js')
+    const { getSetting, setSetting } = await import('./db/settings.js')
     const key = req.params.key
     const { value } = req.body
     if (value === undefined) {
       return res.status(400).json({ error: 'value is required' })
     }
-    setSetting(key, value)
-    res.json({ key, value })
+    if (typeof value === 'string' && shouldKeepExistingSecret(key, value)) {
+      res.json({ key, value: redactSettingValue(key, getSetting(key)) })
+      return
+    }
+    const stored =
+      key === 'network.proxyUrl' && typeof value === 'string' ? mergeProxyUrl(value, getSetting(key)) : value
+    setSetting(key, stored)
+    if (key === 'features.voice' && typeof stored === 'string') {
+      const { applyVoiceOption } = await import('./voice/runtime.js')
+      await applyVoiceOption(pluginHost, stored !== 'false', logger)
+    }
+    res.json({ key, value: typeof stored === 'string' ? redactSettingValue(key, stored) : stored })
   })
 
   // Shells available for the tools.shell setting (Windows only; empty elsewhere)
@@ -1787,7 +1823,7 @@ export async function createServerHandle(config: Config): Promise<ServerHandle> 
       llmStatus: getLlmStatus(),
       backend: llmClient.getBackend(),
       workdir: globalWorkdir ?? config.workdir,
-      providers: providerManager.getProviders(),
+      providers: redactProviders(providerManager.getProviders()),
       activeProviderId: providerManager.getActiveProviderId(),
       defaultModelSelection: config.defaultModelSelection,
       visionFallback,
@@ -1918,7 +1954,8 @@ export async function createServerHandle(config: Config): Promise<ServerHandle> 
 
     try {
       if (engine === 'tavily') {
-        const key = tavilyApiKey || process.env['TAVILY_API_KEY']
+        const { getSetting, SETTINGS_KEYS } = await import('./db/settings.js')
+        const key = tavilyApiKey || process.env['TAVILY_API_KEY'] || getSetting(SETTINGS_KEYS.SEARCH_TAVILY_API_KEY)
         if (!key) {
           return res.status(400).json({ success: false, error: 'Tavily API key is required' })
         }
@@ -1936,14 +1973,19 @@ export async function createServerHandle(config: Config): Promise<ServerHandle> 
       }
 
       if (engine === 'searxng') {
-        const url = searxngUrl || process.env['SEARXNG_URL']
+        const { getSetting, SETTINGS_KEYS } = await import('./db/settings.js')
+        const url = searxngUrl || process.env['SEARXNG_URL'] || getSetting(SETTINGS_KEYS.SEARCH_SEARXNG_URL)
         if (!url) {
           return res.status(400).json({ success: false, error: 'SearXNG URL is required' })
         }
         const searchUrl = new URL(`${url.replace(/\/+$/, '')}/search`)
         searchUrl.searchParams.set('format', 'json')
         searchUrl.searchParams.set('q', 'test')
-        const apiKey = searxngApiKey || process.env['SEARXNG_API_KEY'] || undefined
+        const apiKey =
+          searxngApiKey ||
+          process.env['SEARXNG_API_KEY'] ||
+          getSetting(SETTINGS_KEYS.SEARCH_SEARXNG_API_KEY) ||
+          undefined
         const headers: Record<string, string> = {}
         if (apiKey) headers['Authorization'] = `Bearer ${apiKey}`
 
@@ -1995,7 +2037,11 @@ export async function createServerHandle(config: Config): Promise<ServerHandle> 
   // Onboarding: fetch models by URL (before provider is saved)
   app.get('/api/providers/models', async (req, res) => {
     const url = req.query['url'] as string | undefined
-    const apiKey = req.query['apiKey'] as string | undefined
+    const providerId = req.query['providerId'] as string | undefined
+    let apiKey = req.query['apiKey'] as string | undefined
+    if (!apiKey && providerId) {
+      apiKey = providerManager.getProviders().find((provider) => provider.id === providerId)?.apiKey
+    }
     const backend = req.query['backend'] as string | undefined
     if (!url) return res.status(400).json({ error: 'url is required' })
     try {
@@ -2054,10 +2100,15 @@ export async function createServerHandle(config: Config): Promise<ServerHandle> 
     if (!models?.length) return res.status(400).json({ error: 'models is required' })
 
     try {
+      const providerId = (req.body as { providerId?: string }).providerId
+      const storedKey = providerId
+        ? providerManager.getProviders().find((provider) => provider.id === providerId)?.apiKey
+        : undefined
+      const effectiveKey = apiKey || storedKey
       const { autoConfig } = await import('./providers/auto-config.js')
       const result = await autoConfig({
         url,
-        ...(apiKey ? { apiKey } : {}),
+        ...(effectiveKey ? { apiKey: effectiveKey } : {}),
         backend: backend || 'unknown',
         models,
       })
@@ -2164,9 +2215,12 @@ export async function createServerHandle(config: Config): Promise<ServerHandle> 
         ...(thinkingField ? { thinkingField } : {}),
       })
 
+      const storedKey = providerId
+        ? providerManager.getProviders().find((provider) => provider.id === providerId)?.apiKey
+        : undefined
       const httpClient = new OpenAIHttpClient({
         baseURL: ensureVersionPrefix(url),
-        apiKey: apiKey ?? 'not-needed',
+        apiKey: apiKey || storedKey || 'not-needed',
       })
 
       const response = await httpClient.createChatCompletion(params, { signal: AbortSignal.timeout(15000) }, true)
@@ -2269,7 +2323,7 @@ export async function createServerHandle(config: Config): Promise<ServerHandle> 
 
       res.status(201).json({
         success: true,
-        provider: newProvider,
+        provider: newProvider ? redactProvider(newProvider) : newProvider,
       })
     } catch (error) {
       res.status(500).json({
@@ -2443,7 +2497,7 @@ export async function createServerHandle(config: Config): Promise<ServerHandle> 
   app.get('/api/providers', async (_req, res) => {
     const { enrichProvidersWithPluginMetadata } = await import('./plugins/model-metadata.js')
     const enriched = await enrichProvidersWithPluginMetadata(providerManager.getProviders())
-    const providers = enriched.map((p) => ({
+    const providers = redactProviders(enriched).map((p) => ({
       ...p,
       status: providerManager.getProviderStatus(p.id),
     }))
@@ -2533,7 +2587,8 @@ export async function createServerHandle(config: Config): Promise<ServerHandle> 
       await saveGlobalConfig(config.mode ?? 'production', updatedConfig, config.globalConfigPath)
       providerManager.setProviders(updatedConfig.providers, updatedConfig.defaultModelSelection ?? undefined)
       config.defaultModelSelection = updatedConfig.defaultModelSelection
-      res.json({ success: true, provider: updatedConfig.providers.find((p) => p.id === id) })
+      const updatedProvider = updatedConfig.providers.find((p) => p.id === id)
+      res.json({ success: true, provider: updatedProvider ? redactProvider(updatedProvider) : updatedProvider })
     } catch (error) {
       res.status(500).json({ error: error instanceof Error ? error.message : 'Failed to update provider' })
     }
@@ -2599,7 +2654,8 @@ export async function createServerHandle(config: Config): Promise<ServerHandle> 
       const { pruneFavoriteModels } = await import('./db/settings.js')
       pruneFavoriteModels(updatedConfig.providers)
 
-      res.json({ success: true, provider: updatedConfig.providers.find((p) => p.id === id) })
+      const updatedProvider = updatedConfig.providers.find((p) => p.id === id)
+      res.json({ success: true, provider: updatedProvider ? redactProvider(updatedProvider) : updatedProvider })
     } catch (error) {
       res.status(500).json({ error: error instanceof Error ? error.message : 'Failed to update provider' })
     }
@@ -2708,7 +2764,7 @@ export async function createServerHandle(config: Config): Promise<ServerHandle> 
   }
 
   app.get('/api/mcp/servers', (_req, res) => {
-    const servers = mcpManager.getAllServers()
+    const servers = mcpManager.getAllServers().map(redactMcpServer)
     res.json({ servers })
   })
 
@@ -2826,10 +2882,10 @@ export async function createServerHandle(config: Config): Promise<ServerHandle> 
         )
       }
 
-      const allServers = mcpManager.getAllServers()
+      const allServers = mcpManager.getAllServers().map(redactMcpServer)
       wssExports.broadcastAll(createServerMessage('mcp.servers.changed', { servers: allServers }))
 
-      res.status(201).json({ server })
+      res.status(201).json({ server: server ? redactMcpServer(server) : server })
     } catch (error) {
       res.status(400).json({ error: error instanceof Error ? error.message : String(error) })
     }
@@ -2899,9 +2955,13 @@ export async function createServerHandle(config: Config): Promise<ServerHandle> 
         ...(rawTransport !== undefined ? { transport: rawTransport as 'stdio' | 'http' } : {}),
         ...(command !== undefined ? { command: command as string } : {}),
         ...(args !== undefined ? { args: args as string[] } : {}),
-        ...(env !== undefined ? { env: env as Record<string, string> } : {}),
+        ...(env !== undefined
+          ? { env: mergeSecretMap(env as Record<string, string>, mcpServers[name]?.env) ?? {} }
+          : {}),
         ...(url !== undefined ? { url: url as string } : {}),
-        ...(headers !== undefined ? { headers: headers as Record<string, string> } : {}),
+        ...(headers !== undefined
+          ? { headers: mergeSecretMap(headers as Record<string, string>, mcpServers[name]?.headers) ?? {} }
+          : {}),
         ...(oauth !== undefined ? { oauth: oauth as boolean } : {}),
         ...(timeout !== undefined ? { timeout: timeout as number } : {}),
         ...(disabled !== undefined ? { disabled: disabled as boolean } : {}),
@@ -2932,8 +2992,11 @@ export async function createServerHandle(config: Config): Promise<ServerHandle> 
         sessionManager,
         sessions.map((s) => s.id),
       )
-      wssExports.broadcastAll(createServerMessage('mcp.servers.changed', { servers: mcpManager.getAllServers() }))
-      res.json({ server: mcpManager.getServer(name) })
+      wssExports.broadcastAll(
+        createServerMessage('mcp.servers.changed', { servers: mcpManager.getAllServers().map(redactMcpServer) }),
+      )
+      const updated = mcpManager.getServer(name)
+      res.json({ server: updated ? redactMcpServer(updated) : updated })
     } catch (error) {
       res.status(400).json({ error: error instanceof Error ? error.message : String(error) })
     }
@@ -2977,7 +3040,9 @@ export async function createServerHandle(config: Config): Promise<ServerHandle> 
       sessions.map((s) => s.id),
     )
 
-    wssExports.broadcastAll(createServerMessage('mcp.servers.changed', { servers: mcpManager.getAllServers() }))
+    wssExports.broadcastAll(
+      createServerMessage('mcp.servers.changed', { servers: mcpManager.getAllServers().map(redactMcpServer) }),
+    )
 
     res.json({ success: true })
   })
@@ -3012,7 +3077,9 @@ export async function createServerHandle(config: Config): Promise<ServerHandle> 
       sessionManager,
       sessions.map((s) => s.id),
     )
-    wssExports.broadcastAll(createServerMessage('mcp.servers.changed', { servers: mcpManager.getAllServers() }))
+    wssExports.broadcastAll(
+      createServerMessage('mcp.servers.changed', { servers: mcpManager.getAllServers().map(redactMcpServer) }),
+    )
   }
 
   async function completeMcpOAuth(name: string, serverUrl: string, code: string): Promise<void> {
@@ -3126,7 +3193,8 @@ export async function createServerHandle(config: Config): Promise<ServerHandle> 
     }
     try {
       await completeMcpOAuth(name, serverUrl, parsed.code)
-      res.json({ server: mcpManager.getServer(name) })
+      const updated = mcpManager.getServer(name)
+      res.json({ server: updated ? redactMcpServer(updated) : updated })
     } catch (error) {
       res.status(400).json({ error: error instanceof Error ? error.message : String(error) })
     }
@@ -3186,7 +3254,9 @@ export async function createServerHandle(config: Config): Promise<ServerHandle> 
         sessions.map((s) => s.id),
       )
 
-      wssExports.broadcastAll(createServerMessage('mcp.servers.changed', { servers: mcpManager.getAllServers() }))
+      wssExports.broadcastAll(
+        createServerMessage('mcp.servers.changed', { servers: mcpManager.getAllServers().map(redactMcpServer) }),
+      )
 
       res.json({ success: true })
     } catch (error) {
@@ -3436,7 +3506,7 @@ export async function createServerHandle(config: Config): Promise<ServerHandle> 
     () => providerManager.getActiveProvider(),
     sessionManager,
     providerManager,
-    () => mcpManager.getAllServers(),
+    () => mcpManager.getAllServers().map(redactMcpServer),
   )
   const wss = wssExports.wss
 
@@ -3500,7 +3570,7 @@ export async function createServerHandle(config: Config): Promise<ServerHandle> 
 
   // Wire MCP config tool to broadcast changes to all connected UIs
   setNotifyMcpServersChanged((sessionId: string) => {
-    const servers = mcpManager.getAllServers()
+    const servers = mcpManager.getAllServers().map(redactMcpServer)
     wssExports.broadcastAll(createServerMessage('mcp.servers.changed', { servers }))
     const state = sessionManager.getContextState(sessionId)
     wssExports.broadcastForSession(sessionId, createContextStateMessage(state))
@@ -3639,7 +3709,13 @@ export async function createServerHandle(config: Config): Promise<ServerHandle> 
     start: (port?: number) =>
       new Promise((resolve, reject) => {
         const listenPort = port ?? config.server.port
-        const host = config.server.host
+        const host = config.server.host ?? '127.0.0.1'
+        const loopbackBind = host === '127.0.0.1' || host === 'localhost' || host === '::1'
+        const authConfig = getAuthConfig()
+        if (!loopbackBind && !authConfig?.encryptedPassword) {
+          reject(new Error('Refusing to listen on a non-loopback address without a password'))
+          return
+        }
 
         httpServer.listen(listenPort, host, () => {
           const addr = httpServer.address()

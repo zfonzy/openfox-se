@@ -10,7 +10,9 @@ export function parseGithubUrl(githubUrl: string): { owner: string; repo: string
   if (!parsed) throw new Error('Invalid GitHub URL')
   const owner = parsed[1]!
   const repo = parsed[2]!.replace(/\.git$/, '')
-  if (!/^[a-zA-Z0-9_.-]+$/.test(repo)) throw new Error('Invalid repository name')
+  if (!/^[a-zA-Z0-9_.-]+$/.test(owner) || !/^[a-zA-Z0-9_.-]+$/.test(repo)) {
+    throw new Error('Invalid repository name')
+  }
   return { owner, repo, cloneUrl: `https://github.com/${owner}/${repo}.git` }
 }
 
@@ -48,8 +50,11 @@ export async function installPluginFromGithub(githubUrl: string, pluginsDir: str
 }
 
 export async function installPluginFromNpm(packageName: string, pluginsDir: string): Promise<string> {
+  if (!/^(@[a-zA-Z0-9-~][a-zA-Z0-9._~-]*\/)?[a-zA-Z0-9-~][a-zA-Z0-9._~-]*$/.test(packageName)) {
+    throw new Error('Invalid npm package name')
+  }
   await mkdir(pluginsDir, { recursive: true })
-  await execFileP('npm', ['install', '--no-audit', '--no-fund', '--prefix', pluginsDir, packageName], {
+  await execFileP('npm', ['install', '--no-audit', '--no-fund', '--prefix', pluginsDir, '--', packageName], {
     timeout: 180000,
   })
   await removeNpmArtifacts(pluginsDir)

@@ -3,12 +3,14 @@ import { createTool, buildSignal } from './tool-helpers.js'
 import { OUTPUT_LIMITS } from './types.js'
 import { isPdfBuffer, extractPdfText, processPdfContent, formatPdfErrorMessage } from './pdf-utils.js'
 import { validatePublicUrl } from '../utils/url-security.js'
+import { safeFetch } from '../utils/safe-fetch.js'
 
 const MAX_RESPONSE_SIZE = 5 * 1024 * 1024 // 5MB
 const DEFAULT_TIMEOUT_MS = 30_000
 
 const USER_AGENT =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36'
+const MAX_REDIRECTS = 5
 
 interface WebFetchArgs {
   url: string
@@ -27,6 +29,41 @@ function buildAcceptHeader(format: string): string {
     default:
       return 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8'
   }
+}
+
+async function fetchPublicUrl(
+  url: string,
+  init: { signal: AbortSignal; headers: Record<string, string> },
+): Promise<{ response: Response } | { error: string }> {
+  let current = url
+  for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
+    const check = await validatePublicUrl(current)
+    if (!check.valid) {
+      return { error: check.error ?? 'URL blocked by security policy' }
+    }
+
+    let response: Response
+    try {
+      response = await safeFetch(current, init)
+    } catch (err) {
+      return { error: err instanceof Error ? err.message : 'Request failed' }
+    }
+    const redirected = response.status >= 300 && response.status < 400
+    if (!redirected) {
+      return { response }
+    }
+
+    const location = response.headers.get('location')
+    if (!location) {
+      return { error: 'Redirect without Location header' }
+    }
+    try {
+      current = new URL(location, current).toString()
+    } catch {
+      return { error: 'Invalid redirect Location' }
+    }
+  }
+  return { error: 'Too many redirects' }
 }
 
 function convertHTMLToMarkdown(html: string): string {
@@ -107,28 +144,35 @@ export const webFetchTool = createTool<WebFetchArgs>(
       'Accept-Language': 'en-US,en;q=0.9',
     }
 
-    const initial = await fetch(url, { signal, headers })
-
-    const response =
-      initial.status === 403 && initial.headers.get('cf-mitigated') === 'challenge'
-        ? await fetch(url, { signal, headers: { ...headers, 'User-Agent': 'openfox' } })
-        : initial
-
-    if (!response.ok) {
-      return helpers.error(`Request failed with status code: ${response.status}`)
+    const fetched = await fetchPublicUrl(url, { signal, headers })
+    if ('error' in fetched) {
+      return helpers.error(fetched.error)
     }
 
-    const contentLength = response.headers.get('content-length')
+    let finalResponse = fetched.response
+    if (finalResponse.status === 403 && finalResponse.headers.get('cf-mitigated') === 'challenge') {
+      const retried = await fetchPublicUrl(url, { signal, headers: { ...headers, 'User-Agent': 'openfox' } })
+      if ('error' in retried) {
+        return helpers.error(retried.error)
+      }
+      finalResponse = retried.response
+    }
+
+    if (!finalResponse.ok) {
+      return helpers.error(`Request failed with status code: ${finalResponse.status}`)
+    }
+
+    const contentLength = finalResponse.headers.get('content-length')
     if (contentLength && parseInt(contentLength) > MAX_RESPONSE_SIZE) {
       return helpers.error('Response too large (exceeds 5MB limit)')
     }
 
-    const arrayBuffer = await response.arrayBuffer()
+    const arrayBuffer = await finalResponse.arrayBuffer()
     if (arrayBuffer.byteLength > MAX_RESPONSE_SIZE) {
       return helpers.error('Response too large (exceeds 5MB limit)')
     }
 
-    const contentType = response.headers.get('content-type') || ''
+    const contentType = finalResponse.headers.get('content-type') || ''
     const mime = contentType.split(';')[0]?.trim().toLowerCase() || ''
 
     const isImage = mime.startsWith('image/') && mime !== 'image/svg+xml' && mime !== 'image/vnd.fastbidsheet'

@@ -42,6 +42,18 @@ export function sanitizeHtml(html: string): string {
   return DOMPurify.sanitize(html, HTML_CONFIG)
 }
 
+const HIGHLIGHT_CONFIG: Config = {
+  ALLOWED_TAGS: ['pre', 'code', 'span', 'div'],
+  ALLOWED_ATTR: ['class', 'style', 'data-line', 'data-testid', 'tabindex'],
+  ALLOW_DATA_ATTR: true,
+  RETURN_TRUSTED_TYPE: false,
+}
+
+export function sanitizeHighlightedHtml(html: string): string {
+  if (!html || typeof html !== 'string') return ''
+  return DOMPurify.sanitize(html, HIGHLIGHT_CONFIG)
+}
+
 const DANGEROUS_SVG_PATTERNS = [
   /<script/i,
   /\son\w+\s*=/i,

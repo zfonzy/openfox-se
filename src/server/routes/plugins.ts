@@ -9,6 +9,9 @@ import { openFolder } from '../utils/openFolder.js'
 import { getGlobalConfigDir } from '../../cli/paths.js'
 import { PluginHost } from '../plugins/host.js'
 import { parseGithubUrl } from '../plugins/install.js'
+import { safeFetch } from '../utils/safe-fetch.js'
+import { isLoopbackAddress } from '../utils/url-security.js'
+import { lookup } from 'node:dns/promises'
 
 interface Logger {
   debug: (message: string, context?: Record<string, unknown>) => void
@@ -163,14 +166,24 @@ export function createPluginRoutes(options: PluginRoutesOptions): Router {
 
   router.post('/:id/enable', (req, res) => {
     void runForPluginId(req, res, async (id) => {
-      await host.enable(id)
+      if (id === 'openfox-voice') {
+        const { applyVoiceOption } = await import('../voice/runtime.js')
+        await applyVoiceOption(host, true, logger)
+      } else {
+        await host.enable(id)
+      }
       return { success: true, plugins: host.getPlugins() }
     })
   })
 
   router.post('/:id/disable', (req, res) => {
     void runForPluginId(req, res, async (id) => {
-      await host.disable(id)
+      if (id === 'openfox-voice') {
+        const { applyVoiceOption } = await import('../voice/runtime.js')
+        await applyVoiceOption(host, false, logger)
+      } else {
+        await host.disable(id)
+      }
       return { success: true, plugins: host.getPlugins() }
     })
   })
@@ -263,13 +276,28 @@ export function createPluginRoutes(options: PluginRoutesOptions): Router {
     }
 
     try {
-      const parsed = new URL(targetUrl)
-      if (
-        parsed.hostname !== 'localhost' &&
-        parsed.hostname !== '127.0.0.1' &&
-        parsed.hostname !== '::1' &&
-        !parsed.hostname.endsWith('.localhost')
-      ) {
+      const assertLoopbackTarget = async (raw: string): Promise<URL> => {
+        const candidate = new URL(raw)
+        if (candidate.protocol !== 'http:' && candidate.protocol !== 'https:') {
+          throw new Error('Only http(s) loopback URLs can be proxied')
+        }
+        const host = candidate.hostname.replace(/^\[|\]$/g, '')
+        const namedLoopback =
+          host === 'localhost' || host === '127.0.0.1' || host === '::1' || host.endsWith('.localhost')
+        if (!namedLoopback) {
+          throw new Error('Only loopback URLs can be proxied')
+        }
+        const addresses = await lookup(host, { all: true })
+        if (addresses.length === 0 || addresses.some((entry) => !isLoopbackAddress(entry.address))) {
+          throw new Error('Only loopback URLs can be proxied')
+        }
+        return candidate
+      }
+
+      let parsed: URL
+      try {
+        parsed = await assertLoopbackTarget(targetUrl)
+      } catch {
         return res.status(403).json({
           error: serverT({
             en: 'Only loopback URLs can be proxied',
@@ -286,12 +314,27 @@ export function createPluginRoutes(options: PluginRoutesOptions): Router {
       }
 
       const hasBody = req.method !== 'GET' && req.method !== 'HEAD' && req.body
-      const response = await fetch(targetUrl, {
-        method: req.method,
-        headers: forwardHeaders,
-        signal: AbortSignal.timeout(10_000),
-        ...(hasBody ? { body: typeof req.body === 'string' ? req.body : JSON.stringify(req.body) } : {}),
-      })
+      let currentUrl = parsed.toString()
+      let response: Response | undefined
+      for (let hop = 0; hop < 5; hop++) {
+        response = await safeFetch(currentUrl, {
+          method: req.method,
+          headers: forwardHeaders,
+          signal: AbortSignal.timeout(10_000),
+          policy: 'loopback',
+          ...(hasBody ? { body: typeof req.body === 'string' ? req.body : JSON.stringify(req.body) } : {}),
+        })
+        if (response.status < 300 || response.status >= 400) break
+        const location = response.headers.get('location')
+        if (!location) break
+        const next = new URL(location, currentUrl)
+        await assertLoopbackTarget(next.toString())
+        currentUrl = next.toString()
+        response = undefined
+      }
+      if (!response) {
+        return res.status(502).json({ error: serverT({ en: 'Too many redirects', fr: 'Trop de redirections' }) })
+      }
 
       const contentType = response.headers.get('content-type') ?? 'text/html'
       res.status(response.status)
@@ -366,7 +409,8 @@ export function createPluginRoutes(options: PluginRoutesOptions): Router {
       return res.status(404).json({ error: serverT({ en: 'Asset not found', fr: 'Ressource introuvable' }) })
     }
     const absolute = normalize(join(record.source, assetPath))
-    if (!absolute.startsWith(normalize(record.source))) {
+    const sourceRoot = normalize(record.source)
+    if (absolute !== sourceRoot && !absolute.startsWith(sourceRoot + sep)) {
       return res.status(400).json({ error: serverT({ en: 'Invalid asset path', fr: 'Chemin de ressource invalide' }) })
     }
     try {

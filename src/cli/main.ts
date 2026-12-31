@@ -26,6 +26,7 @@ Commands:
   pwa              Manage the PWA installation (install, uninstall, launch, update, status)
   mcp              Print a paste-ready MCP client config for this server (asks for the password if set)
   install          Install a persistent OpenFox launcher (use --check to inspect)
+  voice            Check the included dictation and speech synthesis
   update           Update OpenFox to the latest version
 
 Options:
@@ -51,6 +52,7 @@ Commandes :
   pwa             Gérer l’installation PWA (install, uninstall, launch, update, status)
   mcp             Afficher une configuration MCP prête à coller pour ce serveur (demande le mot de passe s’il est défini)
   install         Installer un lanceur OpenFox persistant (utiliser --check pour inspecter)
+  voice           Vérifier la dictée et la synthèse vocale incluses
   update          Mettre OpenFox à jour vers la dernière version
 
 Options :
@@ -99,8 +101,8 @@ async function runNetworkSetup(mode: Mode): Promise<void> {
   if (isNetwork) {
     const pwd = await password({
       message: cliT({
-        en: 'Set a password? (optional, press Enter to skip)',
-        fr: 'Définir un mot de passe ? (facultatif, Entrée pour ignorer)',
+        en: 'Set a password (required for network access)',
+        fr: 'Définir un mot de passe (obligatoire pour l’accès réseau)',
       }),
     })
 
@@ -110,6 +112,15 @@ async function runNetworkSetup(mode: Mode): Promise<void> {
     }
 
     passwordValue = typeof pwd === 'string' ? pwd : undefined
+    if (!passwordValue) {
+      cancel(
+        cliT({
+          en: 'A password is required for network access.',
+          fr: 'Un mot de passe est obligatoire pour l’accès réseau.',
+        }),
+      )
+      process.exit(1)
+    }
   }
 
   if (passwordValue && passwordValue.length > 0) {
@@ -151,6 +162,12 @@ async function runNetworkSetup(mode: Mode): Promise<void> {
   })
 
   console.log(cliT({ en: '✓ Configuration saved!\n', fr: '✓ Configuration enregistrée !\n' }))
+  console.log(
+    cliT({
+      en: 'Dictation and speech synthesis are included. Turn them off in Settings, Voice.\n',
+      fr: 'La dictée et la synthèse vocale sont incluses. Désactivez-les dans Réglages, Voix.\n',
+    }),
+  )
 }
 
 export async function runConfig(mode: Mode): Promise<void> {
@@ -200,6 +217,7 @@ export async function runCli(options: { mode: Mode }): Promise<void> {
       service: { type: 'boolean' },
       follow: { type: 'boolean', short: 'f' },
       check: { type: 'boolean' },
+      from: { type: 'string' },
     },
     allowPositionals: true,
     strict: true,
@@ -272,6 +290,13 @@ export async function runCli(options: { mode: Mode }): Promise<void> {
       if (code !== 0) {
         process.exit(code)
       }
+      break
+    }
+    case 'voice': {
+      const { runVoiceCommand } = await import('./voice.js')
+      const [, subcommand] = positionals
+      const code = await runVoiceCommand(mode, subcommand, values.from)
+      if (code !== 0) process.exit(code)
       break
     }
     case 'update': {

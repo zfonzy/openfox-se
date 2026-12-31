@@ -2,7 +2,7 @@ import { Router } from 'express'
 import { stat, mkdir, readdir, access } from 'node:fs/promises'
 import { constants } from 'node:fs'
 import { resolve, isAbsolute, join, win32 } from 'node:path'
-import { loadWorkspaceConfig, saveWorkspaceConfig } from '../git/workspace-config.js'
+import { approveWorkspaceSetup, loadWorkspaceConfig, saveWorkspaceConfig } from '../git/workspace-config.js'
 import { getGlobalDataDir } from '../git/workspace.js'
 import { isDirectoryEntry } from '../utils/fs.js'
 import { getProjectByWorkdir, updateProject } from '../db/projects.js'
@@ -140,7 +140,7 @@ export function createWorkspaceConfigRoutes(sessionManager: SessionManager): Rou
         }),
       })
     }
-    if (setup !== undefined && !Array.isArray(setup)) {
+    if (setup !== undefined && (!Array.isArray(setup) || setup.some((item: unknown) => typeof item !== 'string'))) {
       return res.status(400).json({
         error: serverT({ en: 'setup must be an array of strings', fr: 'setup doit être un tableau de chaînes' }),
       })
@@ -184,6 +184,10 @@ export function createWorkspaceConfigRoutes(sessionManager: SessionManager): Rou
     }
     try {
       await saveWorkspaceConfig(workdir, config)
+      if (Array.isArray(setup)) {
+        const approved = setup.filter((item: unknown): item is string => typeof item === 'string')
+        await approveWorkspaceSetup(workdir, approved)
+      }
       if (savedRootDir !== undefined) {
         const project = getProjectByWorkdir(workdir)
         if (project) {

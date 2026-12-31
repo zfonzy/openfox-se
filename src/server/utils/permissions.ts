@@ -129,7 +129,7 @@ export async function fixPermissions(targetPath: string, action: string) {
             'You are not in the group that owns this directory. Use "Join group & extend group permissions" instead.',
         }
       }
-      runSync('sudo', ['chmod', 'g+w', info.resolvedPath])
+      runSync('sudo', ['chmod', 'g+w', '--', info.resolvedPath])
       return { success: true, sudoAvailable: info.sudoAvailable, method: 'group' }
     }
 
@@ -145,14 +145,14 @@ export async function fixPermissions(targetPath: string, action: string) {
       if (!info.groupName) {
         return { success: false, sudoAvailable: info.sudoAvailable, error: 'Could not determine group name' }
       }
-      runSync('sudo', ['chmod', 'g+w', info.resolvedPath])
+      runSync('sudo', ['chmod', 'g+w', '--', info.resolvedPath])
       addUserToGroup(info.groupName)
       return { success: true, sudoAvailable: info.sudoAvailable, method: 'join_group_and_group' }
     }
 
     // ownership action
     const ownerUser = runSync('id', ['-un']).trim()
-    runSync('sudo', ['chown', '-R', sanitizeShellArg(ownerUser), info.resolvedPath])
+    runSync('sudo', ['chown', '-R', '--', sanitizeShellArg(ownerUser), info.resolvedPath])
     return { success: true, sudoAvailable: info.sudoAvailable, method: 'ownership' }
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Unknown error'

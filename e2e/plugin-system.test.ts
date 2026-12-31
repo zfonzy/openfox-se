@@ -150,8 +150,8 @@ describe('Plugin system', () => {
     expect(plugin!.contributions['tools']).toBe(1)
     expect(plugin!.contributions['rpcMethods']).toBe(2)
     expect(plugin!.contributions['settingsFields']).toBe(2)
-    expect(list.contributions.actions[0]!.pluginId).toBe(PLUGIN_NAME)
-    expect(list.contributions.panels[0]!.pluginId).toBe(PLUGIN_NAME)
+    expect(list.contributions.actions.some((action) => action.pluginId === PLUGIN_NAME)).toBe(true)
+    expect(list.contributions.panels.some((panel) => panel.pluginId === PLUGIN_NAME)).toBe(true)
   })
 
   it('merges plugin commands and skills into the agent-facing registries', async () => {
@@ -248,14 +248,16 @@ describe('Plugin system', () => {
     await post(`${server.url}/api/plugins/${PLUGIN_NAME}/disable`)
     const disabled = await fetchJson<{
       plugins: { id: string; enabled: boolean }[]
-      contributions: { actions: unknown[] }
+      contributions: { actions: { pluginId: string }[] }
     }>(`${server.url}/api/plugins/list`)
     expect(disabled.plugins.find((p) => p.id === PLUGIN_NAME)!.enabled).toBe(false)
-    expect(disabled.contributions.actions).toHaveLength(0)
+    expect(disabled.contributions.actions.filter((action) => action.pluginId === PLUGIN_NAME)).toHaveLength(0)
 
     await post(`${server.url}/api/plugins/${PLUGIN_NAME}/enable`)
-    const enabled = await fetchJson<{ contributions: { actions: unknown[] } }>(`${server.url}/api/plugins/list`)
-    expect(enabled.contributions.actions).toHaveLength(1)
+    const enabled = await fetchJson<{ contributions: { actions: { pluginId: string }[] } }>(
+      `${server.url}/api/plugins/list`,
+    )
+    expect(enabled.contributions.actions.filter((action) => action.pluginId === PLUGIN_NAME)).toHaveLength(1)
 
     await post(`${server.url}/api/plugins/${PLUGIN_NAME}/uninstall`)
     const gone = await fetchJson<{ plugins: { id: string }[] }>(`${server.url}/api/plugins/list`)

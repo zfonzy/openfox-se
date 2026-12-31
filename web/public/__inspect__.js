@@ -80,6 +80,15 @@
     return '/' + parts.join('/')
   }
 
+  function escapeHtml(value) {
+    return String(value)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;')
+  }
+
   function stripSvgAndGetText(el) {
     try {
       var clone = el.cloneNode(true)
@@ -147,15 +156,15 @@
     for (var i = 0; i < window.__foxSessions.length; i++) {
       var s = window.__foxSessions[i]
       var sel = s.id === window.__foxSelectedSessionId ? ' selected' : ''
-      sessionOpts += '<option value="' + s.id + '"' + sel + '>' + (s.title || s.id) + '</option>'
+      sessionOpts += '<option value="' + escapeHtml(s.id) + '"' + sel + '>' + escapeHtml(s.title || s.id) + '</option>'
     }
 
     popup.innerHTML =
       '<div class="__fox-tag">Element: <span>' +
-      tagDisplay +
+      escapeHtml(tagDisplay) +
       '</span></div>' +
       '<div class="__fox-selector">' +
-      data.xpath +
+      escapeHtml(data.xpath) +
       '</div>' +
       '<textarea placeholder="What\'s wrong with this element?" id="__fox-feedback-textarea"></textarea>' +
       '<div class="__fox-session-row">' +

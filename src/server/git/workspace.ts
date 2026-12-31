@@ -5,7 +5,7 @@ import { homedir, platform } from 'node:os'
 import { logger } from '../utils/logger.js'
 import { isDirectoryEntry } from '../utils/fs.js'
 import { gitSpawnEnv } from './env.js'
-import { loadWorkspaceConfig } from './workspace-config.js'
+import { isWorkspaceSetupApproved, loadWorkspaceConfig } from './workspace-config.js'
 import { getProjectByWorkdir } from '../db/projects.js'
 
 function captureStdout(cwd: string, args: string[]): Promise<string | null> {
@@ -233,6 +233,7 @@ export interface WorkspaceInfo {
 }
 
 export async function workspaceExists(projectName: string, name: string, projectDir: string): Promise<boolean> {
+  validateWorkspaceName(name)
   const dir = await getWorkspacesDir(projectName, projectDir)
   const wsPath = resolve(dir, name)
   const st = await statSafe(wsPath)
@@ -273,6 +274,7 @@ export async function ensureWorkspace(
   branch?: string,
   sourceBranch?: string,
 ): Promise<WorkspaceResult> {
+  validateWorkspaceName(name)
   const workspacesDir = await getWorkspacesDir(projectName, projectDir)
   const wsPath = resolve(workspacesDir, name)
 
@@ -316,10 +318,18 @@ export async function ensureWorkspace(
 
   const config = await loadWorkspaceConfig(projectDir)
   if (config?.setup && config.setup.length > 0) {
-    for (const cmd of config.setup) {
+    const approved = await isWorkspaceSetupApproved(projectDir, config.setup)
+    if (!approved) {
+      logger.warn('Skipping workspace setup commands that were not approved locally', { cwd: projectDir })
+    }
+    for (const cmd of approved ? config.setup : []) {
+      if (!cmd.trim() || cmd.length > 2000) {
+        logger.warn('Skipping invalid workspace setup command', { cwd: wsPath })
+        continue
+      }
       logger.info('Running workspace setup command', { command: cmd, cwd: wsPath })
       try {
-        execSync(cmd, { cwd: wsPath, stdio: 'inherit', env: { ...process.env } })
+        execSync(cmd, { cwd: wsPath, stdio: 'inherit', env: { ...process.env }, timeout: 120_000 })
       } catch (err) {
         logger.warn('Workspace setup command failed', { command: cmd, error: String(err) })
       }
@@ -330,6 +340,7 @@ export async function ensureWorkspace(
 }
 
 export async function deleteWorkspace(projectName: string, name: string, projectDir: string): Promise<void> {
+  validateWorkspaceName(name)
   const dir = await getWorkspacesDir(projectName, projectDir)
   const wsPath = resolve(dir, name)
   const st = await statSafe(wsPath)

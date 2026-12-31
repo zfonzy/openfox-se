@@ -226,12 +226,12 @@ describe('ToolsTab Search Engine settings', () => {
     cleanup()
   })
 
-  it('loads Tavily API key from settings even if search engine is not selected', async () => {
-    mockSettings['search.tavilyApiKey'] = 'tvly-saved-key-123'
+  it('does not refill a saved Tavily API key into the form', async () => {
+    mockSettings['search.tavilyApiKey'] = '__OPENFOX_SECRET_SET__'
     mockSettings['search.engine'] = 'tavily'
     render(<ToolsTab />)
-    const input = screen.getByPlaceholderText('tvly-...') as HTMLInputElement
-    expect(input.value).toBe('tvly-saved-key-123')
+    const input = screen.getByPlaceholderText('Leave blank to keep the saved key') as HTMLInputElement
+    expect(input.value).toBe('')
   })
 
   it('persists typed Tavily API key via debounced save', async () => {

@@ -1,4 +1,4 @@
-import { execSync, spawn, spawnSync } from 'node:child_process'
+import { spawn, spawnSync } from 'node:child_process'
 import { join } from 'node:path'
 import { readFile, writeFile, access, mkdir } from 'node:fs/promises'
 import { platform } from 'node:os'
@@ -16,21 +16,15 @@ type PwaConfig = {
   installedAt: string
 }
 
-function execSyncSilent(cmd: string): string {
-  try {
-    return execSync(cmd, { encoding: 'utf-8', stdio: ['pipe', 'pipe', 'pipe'], windowsHide: true }) as string
-  } catch {
-    return ''
-  }
+function runSilent(command: string, args: string[]): string {
+  const result = spawnSync(command, args, { encoding: 'utf-8', stdio: ['pipe', 'pipe', 'pipe'], windowsHide: true })
+  if (result.error || result.status !== 0) return ''
+  return result.stdout ?? ''
 }
 
-function execSyncOk(cmd: string): boolean {
-  try {
-    execSync(cmd, { encoding: 'utf-8', stdio: ['pipe', 'pipe', 'pipe'], windowsHide: true })
-    return true
-  } catch {
-    return false
-  }
+function runOk(command: string, args: string[]): boolean {
+  const result = spawnSync(command, args, { encoding: 'utf-8', stdio: ['pipe', 'pipe', 'pipe'], windowsHide: true })
+  return !result.error && result.status === 0
 }
 
 function spawnSyncOrThrow(command: string, args: string[]): void {
@@ -43,13 +37,13 @@ function spawnSyncOrThrow(command: string, args: string[]): void {
 
 function isFirefoxPwaAvailable(): boolean {
   if (platform() === 'win32') {
-    return execSyncOk('where firefoxpwa')
+    return runOk('where', ['firefoxpwa'])
   }
-  return execSyncOk('which firefoxpwa')
+  return runOk('which', ['firefoxpwa'])
 }
 
 function isRuntimeInstalled(): boolean {
-  const out = execSyncSilent('firefoxpwa runtime --help')
+  const out = runSilent('firefoxpwa', ['runtime', '--help'])
   return out.includes('uninstall')
 }
 
@@ -94,9 +88,9 @@ function getFirefoxPwaInstallHint(): string {
     case 'win32':
       return 'scoop install extras/firefoxpwa   # or: choco install firefoxpwa   # or: winget install filips.FirefoxPWA'
     case 'linux':
-      if (execSyncOk('which apt-get')) return 'apt install firefoxpwa        # Debian/Ubuntu'
-      if (execSyncOk('which dnf')) return 'dnf install firefoxpwa        # Fedora/RHEL'
-      if (execSyncOk('which pacman')) return 'pacman -S firefoxpwa          # Arch'
+      if (runOk('which', ['apt-get'])) return 'apt install firefoxpwa        # Debian/Ubuntu'
+      if (runOk('which', ['dnf'])) return 'dnf install firefoxpwa        # Fedora/RHEL'
+      if (runOk('which', ['pacman'])) return 'pacman -S firefoxpwa          # Arch'
       return 'See: https://pwasforfirefox.filips.si/installation/'
     default:
       return 'See: https://pwasforfirefox.filips.si/installation/'
@@ -105,7 +99,7 @@ function getFirefoxPwaInstallHint(): string {
 
 function probeInstalledApp(manifestUrl: string): { appId: string; profileId: string } | null {
   try {
-    const out = execSync('firefoxpwa profile list', { encoding: 'utf-8', windowsHide: true }) as string
+    const out = runSilent('firefoxpwa', ['profile', 'list'])
     const lines = out.split('\n')
     let currentProfile = ''
     for (const line of lines) {

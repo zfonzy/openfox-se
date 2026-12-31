@@ -1,6 +1,6 @@
 import { readFile, writeFile, mkdir } from 'node:fs/promises'
 import { join, dirname, basename } from 'node:path'
-import { createHash, privateDecrypt, createPublicKey, constants } from 'node:crypto'
+import { createHash, privateDecrypt, createPublicKey, constants, timingSafeEqual } from 'node:crypto'
 import { getRuntimeConfig } from './runtime-config.js'
 import type { Mode } from '../cli/main.js'
 
@@ -141,7 +141,11 @@ export async function verifyPassword(password: string): Promise<boolean> {
   const privateKey = await loadPrivateKey()
 
   const decrypted = decryptPassword(privateKey, encryptedPassword)
-  return decrypted?.toString() === password
+  if (!decrypted) return false
+  const expected = Buffer.from(decrypted.toString())
+  const actual = Buffer.from(password)
+  if (expected.length !== actual.length) return false
+  return timingSafeEqual(expected, actual)
 }
 
 export async function tokenFromPassword(password: string): Promise<string> {

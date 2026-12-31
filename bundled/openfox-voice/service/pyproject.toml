@@ -1,0 +1,52 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["voice_service"]
+
+[project]
+name = "openfox-voice-service"
+version = "1.0.0"
+description = "Local GPU speech-to-text and text-to-speech service for the OpenFox voice plugin"
+requires-python = ">=3.10,<3.13"
+dependencies = [
+  "fastapi>=0.115",
+  "uvicorn[standard]>=0.30",
+  "python-multipart>=0.0.9",
+  "numpy>=1.26",
+  "soundfile>=0.12",
+  "faster-whisper>=1.1",
+  "nemo-toolkit[asr]>=3.1",
+  "kokoro>=0.9.4",
+  "piper-tts>=1.9",
+  "pocket-tts>=4.0",
+  "tokenizers>=0.21,<1",
+  "torch>=2.4",
+  "psutil>=5.9",
+  "nvidia-cublas-cu12>=12.4",
+  "nvidia-cudnn-cu12>=9.1",
+]
+
+[project.optional-dependencies]
+voxtral = [
+  "accelerate>=1.0",
+  "mistral-common[audio]>=1.9,<2",
+  "transformers>=5.2",
+  "numpy>=1.26,<2.4",
+]
+kyutai = [
+  "moshi==0.2.11",
+  "sphn>=0.1.4,<0.2",
+]
+
+[dependency-groups]
+dev = [
+  "pytest>=8.0",
+  "httpx>=0.27",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+filterwarnings = ["ignore::DeprecationWarning"]

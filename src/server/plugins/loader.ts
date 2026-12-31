@@ -32,14 +32,16 @@ export interface LoadPluginsOptions {
   registry: PluginRegistry
   configDirectory: string
   cwd?: string
+  bundledPluginsDirectory?: string
   createContext?: (manifest: PluginManifest, source: string) => PluginContext
   onModule?: (packageName: string, module: Partial<PluginDefinition>) => void
   shouldLoad?: (packageName: string) => boolean
 }
 
-export function pluginRoots(configDirectory: string, cwd?: string): string[] {
+export function pluginRoots(configDirectory: string, cwd?: string, bundledPluginsDirectory?: string): string[] {
   const pluginsDir = join(configDirectory, 'plugins')
-  return [pluginsDir, join(pluginsDir, 'node_modules'), join(cwd ?? process.cwd(), 'node_modules')]
+  const roots = [pluginsDir, join(pluginsDir, 'node_modules'), join(cwd ?? process.cwd(), 'node_modules')]
+  return bundledPluginsDirectory ? [bundledPluginsDirectory, ...roots] : roots
 }
 
 export function resolvePluginEntry(manifest: PluginManifest): string | undefined {
@@ -251,7 +253,7 @@ export async function loadPlugins(options: LoadPluginsOptions): Promise<PluginDi
   const seen = new Set<string>()
   const diagnostics: PluginDiagnostic[] = []
 
-  for (const root of pluginRoots(options.configDirectory, options.cwd)) {
+  for (const root of pluginRoots(options.configDirectory, options.cwd, options.bundledPluginsDirectory)) {
     for (const packageDir of await packageDirectories(root)) {
       const manifest = await readPluginManifest(packageDir)
       if (!manifest) continue

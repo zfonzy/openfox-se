@@ -223,9 +223,9 @@ export function createAutoUpdateRoutes(options: AutoUpdateRoutesOptions = {}): R
       const isService = isRunningAsService()
       // Single command string through the shell: resolves openfox on PATH on
       // every platform (was hardcoded `bash -c`, broken on Windows).
-      const child = spawn('openfox update', {
+      const child = spawn(process.platform === 'win32' ? 'openfox.cmd' : 'openfox', ['update'], {
         stdio: ['ignore', 'pipe', 'pipe'],
-        shell: true,
+        shell: false,
         windowsHide: true,
       })
 
@@ -276,10 +276,10 @@ export function createAutoUpdateRoutes(options: AutoUpdateRoutesOptions = {}): R
     if (!(await requireAuth(req, res, options))) return
 
     try {
-      const child = spawn('openfox service restart', {
+      const child = spawn(process.platform === 'win32' ? 'openfox.cmd' : 'openfox', ['service', 'restart'], {
         detached: true,
         stdio: 'ignore',
-        shell: true,
+        shell: false,
         windowsHide: true,
       })
       child.unref()

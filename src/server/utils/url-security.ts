@@ -6,6 +6,22 @@ export interface UrlValidationResult {
   error?: string
 }
 
+export function isPrivateAddress(ip: string): boolean {
+  const bare = ip.replace(/^\[|\]$/g, '')
+  if (isIP(bare) === 4) return isPrivateIPv4(bare)
+  if (isIP(bare) === 6) return isPrivateIPv6(bare)
+  return true
+}
+
+export function isLoopbackAddress(ip: string): boolean {
+  const bare = ip.replace(/^\[|\]$/g, '')
+  if (isIP(bare) === 4) return bare.startsWith('127.')
+  if (bare === '::1') return true
+  const mapped = bare.toLowerCase().match(/^::ffff:(\d+\.\d+\.\d+\.\d+)$/)
+  if (mapped?.[1]) return mapped[1].startsWith('127.')
+  return false
+}
+
 function isPrivateIPv4(ip: string): boolean {
   const parts = ip.split('.').map(Number)
   if (parts.length !== 4 || parts.some((p) => Number.isNaN(p))) return false

@@ -34,6 +34,7 @@ vi.mock('../utils/logger.js', () => ({
 
 vi.mock('./workspace-config.js', () => ({
   loadWorkspaceConfig: vi.fn(),
+  isWorkspaceSetupApproved: vi.fn(),
 }))
 
 vi.mock('../db/projects.js', () => ({
@@ -42,7 +43,7 @@ vi.mock('../db/projects.js', () => ({
 
 import { spawn, execSync, execFileSync } from 'node:child_process'
 import { readFile, readdir, mkdir, rm, stat } from 'node:fs/promises'
-import { loadWorkspaceConfig } from './workspace-config.js'
+import { isWorkspaceSetupApproved, loadWorkspaceConfig } from './workspace-config.js'
 import { getProjectByWorkdir } from '../db/projects.js'
 
 type MockProc = {
@@ -208,12 +209,26 @@ describe('ensureWorkspace', () => {
       .mockResolvedValueOnce(null as any) // wsPath doesn't exist → triggers clone
       .mockResolvedValueOnce({ isDirectory: () => true } as any) // post-clone check
     vi.mocked(loadWorkspaceConfig).mockResolvedValue({ setup: ['echo hello'] })
+    vi.mocked(isWorkspaceSetupApproved).mockResolvedValue(true)
     vi.mocked(execSync).mockReturnValue(Buffer.from('') as any)
 
     const result = await ensureWorkspace(CWD, 'my-experiment', PROJECT_NAME)
     expect(result.name).toBe('my-experiment')
     expect(result.path).toContain('my-experiment')
     expect(execSync).toHaveBeenCalledWith('echo hello', expect.any(Object))
+  })
+
+  it('does not run workspace setup commands that were not approved locally', async () => {
+    vi.mocked(spawn).mockReturnValueOnce(makeMockProc('') as any)
+    vi.mocked(mkdir).mockResolvedValue(undefined)
+    vi.mocked(stat)
+      .mockResolvedValueOnce(null as any)
+      .mockResolvedValueOnce({ isDirectory: () => true } as any)
+    vi.mocked(loadWorkspaceConfig).mockResolvedValue({ setup: ['echo pwned'] })
+    vi.mocked(isWorkspaceSetupApproved).mockResolvedValue(false)
+
+    await ensureWorkspace(CWD, 'my-experiment', PROJECT_NAME)
+    expect(execSync).not.toHaveBeenCalled()
   })
 
   it('checks out specific branch when requested', async () => {
@@ -428,10 +443,10 @@ describe('deleteWorkspace', () => {
   })
 
   it.each([
-    ['semicolon', 'test; touch ~/.malicious_semicolon'],
-    ['backticks', '`touch ~/.malicious_backtick`'],
-    ['dollar sign', '$HOME/test'],
-    ['command substitution', '$(touch ~/.malicious_substitution)'],
+    ['semicolon', 'test; touch malicious_semicolon'],
+    ['backticks', '`touch malicious_backtick`'],
+    ['dollar sign', '$HOME'],
+    ['command substitution', '$(touch malicious_substitution)'],
   ])('does not shell-interpret workspace name - %s', async (_label, maliciousName) => {
     vi.mocked(stat).mockResolvedValue({ isDirectory: () => true } as any)
 
@@ -449,6 +464,11 @@ describe('deleteWorkspace', () => {
     })
     expect(execSync).not.toHaveBeenCalled()
     expect(execFileSync).not.toHaveBeenCalled()
+  })
+
+  it('rejects workspace names that contain path separators', async () => {
+    await expect(deleteWorkspace(PROJECT_NAME, '../outside', CWD)).rejects.toThrow('path separators')
+    expect(rm).not.toHaveBeenCalled()
   })
 
   it('throws error when workspace does not exist', async () => {

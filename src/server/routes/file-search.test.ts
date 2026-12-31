@@ -168,4 +168,20 @@ describe('GET /api/files', () => {
     const nodeModulePaths = results.filter((r) => r.path.includes('node_modules'))
     expect(nodeModulePaths.length).toBe(0)
   })
+
+  it('does not list directories outside the requested workdir', async () => {
+    const outside = join(testDir, '..', `openfox-file-search-outside-${Date.now()}`)
+    await mkdir(outside, { recursive: true })
+    await writeFile(join(outside, 'leaked.txt'), 'secret')
+    try {
+      const res = await fetch(
+        `${baseUrl}/api/files?q=${encodeURIComponent('../' + outside.split('/').pop() + '/')}&workdir=${encodeURIComponent(testDir)}`,
+      )
+      expect(res.status).toBe(200)
+      const results = (await res.json()) as Array<{ name: string }>
+      expect(results.some((entry) => entry.name === 'leaked.txt')).toBe(false)
+    } finally {
+      await rm(outside, { recursive: true, force: true })
+    }
+  })
 })

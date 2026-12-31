@@ -1,5 +1,6 @@
 import { memo, useEffect, useState, useRef } from 'react'
 import { highlightCode, useShikiTheme } from '../../lib/syntax-highlighter'
+import { sanitizeHighlightedHtml } from '../../lib/sanitize'
 import { useDisplaySettings } from '../../hooks/useDisplaySettings'
 
 interface CodeHighlightProps {
@@ -36,7 +37,7 @@ export const CodeHighlight = memo(function CodeHighlight({
     latestCodeRef.current = code
     highlightCode(code, language, shikiTheme).then((result) => {
       if (latestCodeRef.current === code) {
-        setHtml(result)
+        setHtml(sanitizeHighlightedHtml(result))
       }
     })
   }, [code, language, shikiTheme, showSyntaxHighlighting])

@@ -3,10 +3,23 @@ import { OptionalScrollArea } from './OptionalScrollArea'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { highlightCode, useShikiTheme } from '../../lib/syntax-highlighter'
+import { sanitizeHighlightedHtml } from '../../lib/sanitize'
 import { useDisplaySettings } from '../../hooks/useDisplaySettings'
 import { useCopyToClipboard } from '../../hooks/useCopyToClipboard'
 import { CheckIcon, CopyIcon } from './icons'
 import { useT } from '../../hooks/useT'
+
+function safeMarkdownHref(href: string | undefined): string | undefined {
+  if (!href) return undefined
+  if (href.startsWith('#') || (href.startsWith('/') && !href.startsWith('//'))) return href
+  try {
+    const parsed = new URL(href)
+    if (parsed.protocol === 'http:' || parsed.protocol === 'https:' || parsed.protocol === 'mailto:') return href
+  } catch {
+    return undefined
+  }
+  return undefined
+}
 
 interface MarkdownProps {
   content: string
@@ -82,7 +95,7 @@ const CodeBlock = memo(function CodeBlock({
     latestCodeRef.current = codeString
     highlightCode(codeString, language, shikiTheme).then((result) => {
       if (latestCodeRef.current === codeString) {
-        setHtml(result)
+        setHtml(sanitizeHighlightedHtml(result))
       }
     })
   }, [codeString, language, shikiTheme, showSyntaxHighlighting, deferHighlight, skipHighlight])
@@ -196,7 +209,12 @@ function createMarkdownComponents(muted: boolean, showSyntaxHighlighting: boolea
 
     a({ href, children }: { href?: string; children?: React.ReactNode }) {
       return (
-        <a href={href} className="text-text-link hover:underline text-sm" target="_blank" rel="noopener noreferrer">
+        <a
+          href={safeMarkdownHref(href)}
+          className="text-text-link hover:underline text-sm"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
           {children}
         </a>
       )
@@ -298,7 +316,13 @@ function linkifyBareUrls(text: string): React.ReactNode {
   if (parts.length === 1) return text
   return parts.map((part, i) =>
     /^https?:\/\//.test(part) ? (
-      <a key={i} href={part} className="text-text-link hover:underline" target="_blank" rel="noopener noreferrer">
+      <a
+        key={i}
+        href={safeMarkdownHref(part)}
+        className="text-text-link hover:underline"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
         {part}
       </a>
     ) : (

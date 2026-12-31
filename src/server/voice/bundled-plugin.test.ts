@@ -1,0 +1,76 @@
+import { mkdtemp, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { closeDatabase, initDatabase } from '../db/index.js'
+import { loadConfig } from '../config.js'
+import { setSetting } from '../db/settings.js'
+import { PluginHost } from '../plugins/host.js'
+import { bundledPluginsDirectory } from './bundled.js'
+
+const logger = { debug: vi.fn(), info: vi.fn(), warn: vi.fn(), error: vi.fn() }
+
+describe('bundled voice plugin', () => {
+  let configDirectory: string
+
+  beforeEach(async () => {
+    closeDatabase()
+    const config = loadConfig()
+    config.database.path = ':memory:'
+    initDatabase(config)
+    configDirectory = await mkdtemp(join(tmpdir(), 'openfox-voice-host-'))
+  })
+
+  afterEach(async () => {
+    await rm(configDirectory, { recursive: true, force: true })
+    closeDatabase()
+  })
+
+  it('loads the included voice plugin by default', async () => {
+    const bundled = bundledPluginsDirectory()
+    expect(bundled).toBeTruthy()
+    const host = new PluginHost({
+      configDirectory,
+      mode: 'production',
+      logger,
+      cwd: join(configDirectory, 'none'),
+      bundledPluginsDirectory: bundled!,
+    })
+    await host.start()
+    const voice = host.getPlugins().find((plugin) => plugin.id === 'openfox-voice')
+    expect(voice?.loaded).toBe(true)
+    expect(voice?.enabled).toBe(true)
+    expect(host.getUiContributions().components.some((component) => component.id === 'voice-bar')).toBe(true)
+  })
+
+  it('keeps a previously disabled voice plugin off until the option is turned on', async () => {
+    setSetting('plugin.disabled', JSON.stringify(['openfox-voice']))
+    const host = new PluginHost({
+      configDirectory,
+      mode: 'production',
+      logger,
+      cwd: join(configDirectory, 'none'),
+      bundledPluginsDirectory: bundledPluginsDirectory()!,
+    })
+    await host.start()
+    const voice = host.getPlugins().find((plugin) => plugin.id === 'openfox-voice')
+    expect(voice?.loaded).toBe(false)
+    expect(voice?.enabled).toBe(false)
+  })
+
+  it('keeps the included voice plugin off when the option is disabled', async () => {
+    setSetting('features.voice', 'false')
+    const host = new PluginHost({
+      configDirectory,
+      mode: 'production',
+      logger,
+      cwd: join(configDirectory, 'none'),
+      bundledPluginsDirectory: bundledPluginsDirectory()!,
+    })
+    await host.start()
+    const voice = host.getPlugins().find((plugin) => plugin.id === 'openfox-voice')
+    expect(voice?.loaded).toBe(false)
+    expect(voice?.enabled).toBe(false)
+    expect(host.getUiContributions().components.some((component) => component.id === 'voice-bar')).toBe(false)
+  })
+})

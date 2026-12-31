@@ -56,6 +56,7 @@ export function signalMcpReady(): void {
 }
 
 import { getAuthConfig, isValidToken } from '../auth.js'
+import { hostAllowedForBind, isAllowedBrowserOrigin } from '../utils/request-guard.js'
 import { getGitBranch, getGitDiffFiles } from '../git/diff.js'
 import {
   parseClientMessage,
@@ -276,7 +277,19 @@ export function createWebSocketServer(
   providerManager?: ProviderManager,
   getMcpServers?: () => import('../mcp/types.js').McpServerState[],
 ): WebSocketServerExports {
-  const wss = new WebSocketServer({ server: httpServer })
+  const wss = new WebSocketServer({
+    server: httpServer,
+    verifyClient: (info, done) => {
+      const bindHost = _config.server?.host ?? '127.0.0.1'
+      const host = info.req.headers.host
+      const origin = typeof info.req.headers.origin === 'string' ? info.req.headers.origin : undefined
+      if (!hostAllowedForBind(host, bindHost) || !isAllowedBrowserOrigin(origin, host)) {
+        done(false, 403, 'Forbidden')
+        return
+      }
+      done(true)
+    },
+  })
   const clients = new Map<WebSocket, ClientConnection>()
   moduleClients = clients
 

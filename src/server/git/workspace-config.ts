@@ -1,9 +1,58 @@
+import { createHash } from 'node:crypto'
 import { readFile, writeFile, mkdir, rm } from 'node:fs/promises'
-import { resolve, join } from 'node:path'
+import { resolve, join, dirname } from 'node:path'
 import type { WorkspaceConfig } from '../../shared/workspace.js'
 import { getProjectByWorkdir, updateProject } from '../db/projects.js'
+import { getGlobalConfigDir } from '../../cli/paths.js'
 
 const CONFIG_FILENAME = '.openfox/workspace.json'
+
+let approvalPath = join(getGlobalConfigDir('production'), 'workspace-setup-approvals.json')
+
+export function setWorkspaceSetupApprovalPath(path: string): void {
+  approvalPath = path
+}
+
+function setupDigest(setup: string[]): string {
+  return createHash('sha256').update(JSON.stringify(setup)).digest('hex')
+}
+
+async function readApprovals(): Promise<Record<string, string>> {
+  try {
+    const raw = await readFile(approvalPath, 'utf-8')
+    const parsed = JSON.parse(raw) as unknown
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {}
+    const approvals: Record<string, string> = {}
+    for (const [key, value] of Object.entries(parsed)) {
+      if (typeof value === 'string') approvals[key] = value
+    }
+    return approvals
+  } catch {
+    return {}
+  }
+}
+
+async function writeApprovals(approvals: Record<string, string>): Promise<void> {
+  await mkdir(dirname(approvalPath), { recursive: true })
+  await writeFile(approvalPath, JSON.stringify(approvals, null, 2) + '\n', 'utf-8')
+}
+
+export async function approveWorkspaceSetup(workdir: string, setup: string[]): Promise<void> {
+  const approvals = await readApprovals()
+  const key = resolve(workdir)
+  if (setup.length === 0) {
+    delete approvals[key]
+  } else {
+    approvals[key] = setupDigest(setup)
+  }
+  await writeApprovals(approvals)
+}
+
+export async function isWorkspaceSetupApproved(workdir: string, setup: string[]): Promise<boolean> {
+  if (setup.length === 0) return false
+  const approvals = await readApprovals()
+  return approvals[resolve(workdir)] === setupDigest(setup)
+}
 
 function getConfigPath(workdir: string): string {
   return join(resolve(workdir), CONFIG_FILENAME)
@@ -15,7 +64,10 @@ export async function loadWorkspaceConfig(workdir: string): Promise<WorkspaceCon
     const raw = await readFile(configPath, 'utf-8')
     const parsed = JSON.parse(raw)
     const config: WorkspaceConfig = {}
-    if (parsed.setup) config.setup = parsed.setup
+    if (Array.isArray(parsed.setup)) {
+      const setup = parsed.setup.filter((item: unknown): item is string => typeof item === 'string')
+      if (setup.length > 0) config.setup = setup
+    }
 
     // Migration: copy legacy rootDir from file to DB if project exists
     if (parsed.rootDir) {

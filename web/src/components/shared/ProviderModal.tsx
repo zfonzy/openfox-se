@@ -137,6 +137,7 @@ interface ProviderModalProps {
     url: string
     backend: Backend
     apiKey?: string
+    apiKeySet?: boolean
     isLocal?: boolean
     thinkingField?: string
     sendReasoningInMessages?: boolean
@@ -1194,6 +1195,7 @@ export function ProviderModal({
     try {
       const params = new URLSearchParams({ url })
       if (formApiKey) params.set('apiKey', formApiKey)
+      else if (editProvider?.id) params.set('providerId', editProvider.id)
       if (formBackend) params.set('backend', formBackend)
       // Authorized transient read: provider models catalog is an interactive connectivity test result, not shared state.
       const response = formTransportAdapter
@@ -1269,6 +1271,7 @@ export function ProviderModal({
         body: JSON.stringify({
           url: formUrl,
           apiKey: formApiKey || undefined,
+          providerId: editProvider?.id,
           backend: formBackend || 'unknown',
           models: [{ id: modelId }],
         }),
@@ -1765,7 +1768,14 @@ export function ProviderModal({
                     autoComplete="off"
                     value={formApiKey}
                     onChange={(e) => setFormApiKey(e.target.value)}
-                    placeholder="sk-..."
+                    placeholder={
+                      editProvider?.apiKeySet
+                        ? t({
+                            en: 'Leave blank to keep the saved key',
+                            fr: 'Laisser vide pour conserver la clé enregistrée',
+                          })
+                        : 'sk-...'
+                    }
                     data-testid="provider-modal-api-key"
                     className="w-full px-4 py-2 bg-bg-primary border border-border rounded-lg text-text-primary placeholder-text-muted focus:outline-none focus:border-accent-primary"
                   />
