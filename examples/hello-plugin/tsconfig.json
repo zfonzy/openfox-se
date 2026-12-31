@@ -11,7 +11,7 @@
     "skipLibCheck": true,
     "baseUrl": ".",
     "paths": {
-      "openfox/plugin": ["../../src/plugin/index.ts"]
+      "openfox-se/plugin": ["../../src/plugin/index.ts"]
     }
   },
   "include": ["src/**/*.js"],

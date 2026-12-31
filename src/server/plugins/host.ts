@@ -338,7 +338,7 @@ export class PluginHost {
 
   private async installFromDirectory(dir: string): Promise<PluginDiagnostic> {
     const manifest = await readPluginManifest(dir)
-    if (!manifest) throw new Error('Installed package is not an OpenFox-se plugin (missing openfox manifest)')
+    if (!manifest) throw new Error('Installed package is not an OpenFox-se plugin (missing openfox-se manifest)')
     const diagnostic = await loadPluginFromDirectory({
       registry: this.registry,
       packageDir: dir,
@@ -494,7 +494,7 @@ export class PluginHost {
       {
         name: diagnostic.packageName,
         version: diagnostic.version ?? '0.0.0',
-        openfox: { apiVersion: diagnostic.apiVersion },
+        openfoxSe: { apiVersion: diagnostic.apiVersion },
       },
       diagnostic.source,
     )

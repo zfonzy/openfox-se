@@ -230,7 +230,7 @@
       clearHighlights()
       setInspectMode(false)
 
-      fetch('/__openfox_feedback', {
+      fetch('/__openfox-se_feedback', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -301,7 +301,7 @@
   })
 
   function fetchSessions() {
-    fetch('/__openfox_sessions')
+    fetch('/__openfox-se_sessions')
       .then(function (res) {
         if (!res.ok) throw new Error('Failed to fetch sessions')
         return res.json()

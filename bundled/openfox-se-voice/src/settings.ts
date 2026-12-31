@@ -1,4 +1,4 @@
-import type { PluginSettingsSchema } from 'openfox/plugin'
+import type { PluginSettingsSchema } from 'openfox-se/plugin'
 
 export interface VoiceSettings {
   serviceUrl: string
@@ -17,7 +17,7 @@ export interface VoiceSettings {
 
 export const DEFAULT_SETTINGS: VoiceSettings = {
   serviceUrl: 'http://127.0.0.1:8791',
-  assetBase: '/api/plugins/openfox-voice/assets',
+  assetBase: '/api/plugins/openfox-se-voice/assets',
   language: 'fr',
   voice: 'piper-siwis',
   speed: 1.1,

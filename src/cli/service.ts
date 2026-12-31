@@ -5,9 +5,9 @@ import { join } from 'node:path'
 import { homedir } from 'node:os'
 import { cliT } from './i18n.js'
 
-const RUN_SCRIPT_PATH = '~/.local/state/openfox/bin/run.sh'
-const SERVICE_PATH = '~/.config/systemd/user/openfox.service'
-const SERVICE_NAME = 'openfox'
+const RUN_SCRIPT_PATH = '~/.local/state/openfox-se/bin/run.sh'
+const SERVICE_PATH = '~/.config/systemd/user/openfox-se.service'
+const SERVICE_NAME = 'openfox-se'
 
 function expandPath(path: string): string {
   if (path.startsWith('~/')) {
@@ -103,7 +103,7 @@ export async function detectHeadless(): Promise<boolean> {
 }
 
 async function createWrapperScript(headless: boolean): Promise<void> {
-  const binDir = expandPath('~/.local/state/openfox/bin')
+  const binDir = expandPath('~/.local/state/openfox-se/bin')
   await mkdir(binDir, { recursive: true })
 
   const scriptPath = expandPath(RUN_SCRIPT_PATH)
@@ -111,25 +111,25 @@ async function createWrapperScript(headless: boolean): Promise<void> {
 source ~/.profile 2>/dev/null || true
 source ~/.bashrc 2>/dev/null || true
 ${headless ? '' : DISPLAY_POLLING_BLOCK}
-# Find openfox - respect user's PATH, fallback to nvm search for non-interactive cases
-if ! openfox_bin=$(which openfox 2>/dev/null); then
-  openfox_bindir=""
+# Find openfox-se - respect user's PATH, fallback to nvm search for non-interactive cases
+if ! openfox-se_bin=$(which openfox-se 2>/dev/null); then
+  openfox-se_bindir=""
   for NVMVER in "$HOME"'/versions/node/'*'/bin/'; do
-    [ -f "$NVMVER"'openfox' ] && openfox_bindir="$NVMVER" && break
-    [ -L "$NVMVER"'openfox' ] && openfox_bindir="$NVMVER" && break
+    [ -f "$NVMVER"'openfox-se' ] && openfox-se_bindir="$NVMVER" && break
+    [ -L "$NVMVER"'openfox-se' ] && openfox-se_bindir="$NVMVER" && break
   done
-  if [ -n "$openfox_bindir" ]; then
-    export PATH="$openfox_bindir:$PATH"
-    openfox_bin=$(readlink -f "$openfox_bindir"'openfox')
+  if [ -n "$openfox-se_bindir" ]; then
+    export PATH="$openfox-se_bindir:$PATH"
+    openfox-se_bin=$(readlink -f "$openfox-se_bindir"'openfox-se')
   fi
 fi
 
-if [ -z "$openfox_bin" ]; then
-  echo "openfox not found in PATH and no nvm install detected" >&2
+if [ -z "$openfox-se_bin" ]; then
+  echo "openfox-se not found in PATH and no nvm install detected" >&2
   exit 1
 fi
 
-exec "$openfox_bin" "$@"
+exec "$openfox-se_bin" "$@"
 `
   await writeFile(scriptPath, scriptContent, { encoding: 'utf-8' })
 
@@ -168,8 +168,8 @@ export async function runServiceCommand(_mode: Mode, subcommand?: string, ...arg
   if (process.platform === 'win32') {
     console.log(
       cliT({
-        en: 'openfox service is not supported on Windows (it relies on systemd). Run `openfox` directly instead.',
-        fr: 'openfox service n’est pas pris en charge sur Windows (il repose sur systemd). Lancez `openfox` directement à la place.',
+        en: 'openfox-se service is not supported on Windows (it relies on systemd). Run `openfox-se` directly instead.',
+        fr: 'openfox-se service n’est pas pris en charge sur Windows (il repose sur systemd). Lancez `openfox-se` directement à la place.',
       }),
     )
     process.exitCode = 1
@@ -234,7 +234,7 @@ function printServiceHelp(): void {
 OpenFox-se Service Management
 
 Usage:
-  openfox service <command>
+  openfox-se service <command>
 
 Commands:
   install    Install and enable the systemd service
@@ -251,7 +251,7 @@ Commands:
 Gestion du service OpenFox-se
 
 Utilisation :
-  openfox service <commande>
+  openfox-se service <commande>
 
 Commandes :
   install    Installer et activer le service systemd
@@ -326,8 +326,8 @@ async function serviceStart(): Promise<void> {
   if (!installed) {
     console.log(
       cliT({
-        en: 'Service not installed. Run "openfox service install" first.',
-        fr: 'Service non installé. Lancez d’abord « openfox service install ».',
+        en: 'Service not installed. Run "openfox-se service install" first.',
+        fr: 'Service non installé. Lancez d’abord « openfox-se service install ».',
       }),
     )
     return

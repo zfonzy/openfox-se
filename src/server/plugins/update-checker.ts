@@ -108,11 +108,11 @@ export class PluginUpdateChecker {
         const manifest = JSON.parse(manifestRaw) as {
           name?: string
           version?: string
-          openfox?: { displayName?: string }
+          openfoxSe?: { displayName?: string }
         }
         const packageName = manifest.name
         if (!packageName) continue
-        const displayName = manifest.openfox?.displayName ?? manifest.name ?? packageName
+        const displayName = manifest.openfoxSe?.displayName ?? manifest.name ?? packageName
         const currentVersion = manifest.version
 
         const isGit = await stat(join(packageDir, '.git')).catch(() => null)
@@ -245,7 +245,7 @@ export class PluginUpdateChecker {
     if (this.notifiedUpdates.has(notifyKey)) return
     this.notifiedUpdates.add(notifyKey)
 
-    this.notifications.emit('openfox', {
+    this.notifications.emit('openfox-se', {
       title: {
         en: `Update available: ${update.displayName}`,
         fr: `Mise à jour disponible : ${update.displayName}`,

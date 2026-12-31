@@ -5,7 +5,7 @@ import type { WorkspaceConfig } from '../../shared/workspace.js'
 import { getProjectByWorkdir, updateProject } from '../db/projects.js'
 import { getGlobalConfigDir } from '../../cli/paths.js'
 
-const CONFIG_FILENAME = '.openfox/workspace.json'
+const CONFIG_FILENAME = '.openfox-se/workspace.json'
 
 let approvalPath = join(getGlobalConfigDir('production'), 'workspace-setup-approvals.json')
 
@@ -94,7 +94,7 @@ export async function saveWorkspaceConfig(workdir: string, config: WorkspaceConf
     return
   }
   const resolved = resolve(workdir)
-  const dirPath = join(resolved, '.openfox')
+  const dirPath = join(resolved, '.openfox-se')
   await mkdir(dirPath, { recursive: true })
   await writeFile(configPath, JSON.stringify(config, null, 2) + '\n', 'utf-8')
 }

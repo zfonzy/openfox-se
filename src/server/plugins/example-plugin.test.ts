@@ -20,7 +20,7 @@ describe('examples/hello-plugin', () => {
     const config = loadConfig()
     config.database.path = ':memory:'
     initDatabase(config)
-    configDirectory = join(tmpdir(), `openfox-example-plugin-${Date.now()}`)
+    configDirectory = join(tmpdir(), `openfox-se-example-plugin-${Date.now()}`)
     vi.clearAllMocks()
   })
 
@@ -42,7 +42,7 @@ describe('examples/hello-plugin', () => {
     expect(diagnostic.loaded).toBe(true)
     expect(diagnostic.error).toBeUndefined()
 
-    const plugin = host.getPlugins().find((candidate) => candidate.id === 'openfox-hello-plugin')
+    const plugin = host.getPlugins().find((candidate) => candidate.id === 'openfox-se-hello-plugin')
     expect(plugin).toBeDefined()
     expect(plugin!.enabled).toBe(true)
     expect(plugin!.contributions.tools).toBe(1)
@@ -52,7 +52,7 @@ describe('examples/hello-plugin', () => {
     expect(host.getPluginTools().map((tool) => tool.name)).toContain('hello_plugin_greet')
 
     await expect(
-      host.invokeRpc('openfox-hello-plugin', 'notify', {}, { sessionId: 's1', workdir: '/tmp' }),
+      host.invokeRpc('openfox-se-hello-plugin', 'notify', {}, { sessionId: 's1', workdir: '/tmp' }),
     ).resolves.toBe('ok')
   })
 })

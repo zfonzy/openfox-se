@@ -173,7 +173,7 @@ function McpOAuthPanel({ serverName, onChanged }: McpOAuthPanelProps) {
   const [error, setError] = useState('')
 
   useEffect(() => {
-    const bc = new BroadcastChannel('openfox-oauth')
+    const bc = new BroadcastChannel('openfox-se-oauth')
     bc.onmessage = (e) => {
       if (e.data?.type === 'oauth-callback-complete') {
         setRedirectUri('')

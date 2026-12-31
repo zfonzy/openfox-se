@@ -50,9 +50,9 @@ import { createAgentRoutes } from './routes/agents.js'
 import { loadAllAgentsDefault, getTopLevelAgents } from './agents/registry.js'
 import { createWorkflowRoutes } from './routes/workflows.js'
 import { listAvailableWorkflows } from './workflows/registry.js'
-import { createOpenFoxMcpRouter, extractSessionToken } from './mcp/server/endpoint.js'
-import { buildOpenFoxMcpBootstrap } from './mcp/server/bootstrap.js'
-import type { OpenFoxMcpToolDeps } from './mcp/server/types.js'
+import { createOpenFoxSeMcpRouter, extractSessionToken } from './mcp/server/endpoint.js'
+import { buildOpenFoxSeMcpBootstrap } from './mcp/server/bootstrap.js'
+import type { OpenFoxSeMcpToolDeps } from './mcp/server/types.js'
 import { createDevServerRoutes } from './routes/dev-server.js'
 import { createWorkspaceConfigRoutes } from './routes/workspace-config.js'
 import { createTerminalRoutes } from './routes/terminals.js'
@@ -193,8 +193,8 @@ export async function createServerHandle(config: Config): Promise<ServerHandle> 
   // Wire sessionManager to devServerManager for inspect proxy feedback
   devServerManager.setSessionManager(sessionManager)
 
-  // Create LLM client - use mock if OPENFOX_MOCK_LLM is set
-  const useMock = process.env['OPENFOX_MOCK_LLM'] === 'true'
+  // Create LLM client - use mock if OPENFOX_SE_MOCK_LLM is set
+  const useMock = process.env['OPENFOX_SE_MOCK_LLM'] === 'true'
   // For mock mode, we bypass the provider manager
   const getMockClient = useMock ? createMockLLMClient : null
   const getLLMClient = () => (getMockClient ? getMockClient() : providerManager.getLLMClient())
@@ -354,7 +354,7 @@ export async function createServerHandle(config: Config): Promise<ServerHandle> 
   // Streamable HTTP MCP endpoint. Mounted before the SPA catch-all so /mcp is
   // never swallowed; tool deps are resolved lazily per request and filled in
   // once the WebSocket/queue plumbing exists below (requests only flow after start()).
-  let mcpToolDeps: OpenFoxMcpToolDeps | null = null
+  let mcpToolDeps: OpenFoxSeMcpToolDeps | null = null
   const mcpAuth = {
     isAuthRequired: (): boolean => {
       const cfg = getAuthConfig()
@@ -367,7 +367,7 @@ export async function createServerHandle(config: Config): Promise<ServerHandle> 
   }
   app.use(
     '/mcp',
-    createOpenFoxMcpRouter({
+    createOpenFoxSeMcpRouter({
       resolveDeps: () => mcpToolDeps,
       isAuthRequired: mcpAuth.isAuthRequired,
       isAuthorized: mcpAuth.isAuthorized,
@@ -3049,7 +3049,7 @@ export async function createServerHandle(config: Config): Promise<ServerHandle> 
 
   /** Rendered on the OAuth callback. The message is always one of ours, never anything the caller sent. */
   function oauthCallbackPage(message: string): string {
-    return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>OpenFox-se</title></head><body style="font-family:system-ui;padding:2rem"><p>${message}</p><script>try{new BroadcastChannel('openfox-oauth').postMessage({type:'oauth-callback-complete'})}catch{}</script></body></html>`
+    return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>OpenFox-se</title></head><body style="font-family:system-ui;padding:2rem"><p>${message}</p><script>try{new BroadcastChannel('openfox-se-oauth').postMessage({type:'oauth-callback-complete'})}catch{}</script></body></html>`
   }
 
   /** Accepts the whole callback URL or just its query string. Anything else yields no state and is refused. */
@@ -3695,7 +3695,7 @@ export async function createServerHandle(config: Config): Promise<ServerHandle> 
   setMcpBootstrapForTools(async () => {
     const authRequired = mcpAuth.isAuthRequired()
     const sessionToken = authRequired ? await currentSessionToken() : null
-    return buildOpenFoxMcpBootstrap({
+    return buildOpenFoxSeMcpBootstrap({
       host: config.server.host ?? '127.0.0.1',
       port: mcpActualPort ?? config.server.port,
       authRequired,
@@ -3738,7 +3738,7 @@ export async function createServerHandle(config: Config): Promise<ServerHandle> 
           logger.info(`OpenFox-se server running at http://${host}:${actualPort}`)
           logger.info(`WebSocket available at ws://${host}:${actualPort}/ws`)
           logger.info(
-            `MCP endpoint available at http://${host}:${actualPort}/mcp — run 'openfox mcp' for a paste-ready client config`,
+            `MCP endpoint available at http://${host}:${actualPort}/mcp — run 'openfox-se mcp' for a paste-ready client config`,
           )
           logger.info(`LLM backend: ${client.getBackend()}, model: ${client.getModel()}, url: ${config.llm.baseUrl}`)
           resolve({ port: actualPort })

@@ -12,7 +12,7 @@ describe('GET /api/files', () => {
   let testDir: string
 
   beforeEach(async () => {
-    testDir = join(tmpdir(), `openfox-file-search-test-${Date.now()}`)
+    testDir = join(tmpdir(), `openfox-se-file-search-test-${Date.now()}`)
     await mkdir(testDir, { recursive: true })
     await mkdir(join(testDir, 'src'), { recursive: true })
     await writeFile(join(testDir, 'README.md'), '# Test')
@@ -170,7 +170,7 @@ describe('GET /api/files', () => {
   })
 
   it('does not list directories outside the requested workdir', async () => {
-    const outside = join(testDir, '..', `openfox-file-search-outside-${Date.now()}`)
+    const outside = join(testDir, '..', `openfox-se-file-search-outside-${Date.now()}`)
     await mkdir(outside, { recursive: true })
     await writeFile(join(outside, 'leaked.txt'), 'secret')
     try {

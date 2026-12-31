@@ -12,7 +12,7 @@
 
 ### Bug Fixes
 
-- **An older registry version is no longer offered as an update** — OpenFox only proposes an update when the published version is newer than the installed one.
+- **An older registry version is no longer offered as an update** — OpenFox-se only proposes an update when the published version is newer than the installed one.
 
 ## 2.0.163 - 2026-12-31
 
@@ -24,7 +24,7 @@
 
 ### Features
 
-- **Voice dictation and speech ship with OpenFox** — French dictation and speech synthesis are included and can be turned off in Settings, under Voice.
+- **Voice dictation and speech ship with OpenFox-se** — French dictation and speech synthesis are included and can be turned off in Settings, under Voice.
 
 ### Bug Fixes
 
@@ -34,7 +34,7 @@
 - **Workspace setup waits for a local approval** — setup commands from a project run only after they have been approved on this machine.
 - **Plugin HTML and highlighted code are sanitized** — plugin descriptions, SVG icons, and highlighted markdown are cleaned before they are displayed.
 - **File search stays inside the requested folder** — a relative path can no longer walk out of the workdir.
-- **A network bind requires a password** — OpenFox refuses to listen outside loopback when no password is set.
+- **A network bind requires a password** — OpenFox-se refuses to listen outside loopback when no password is set.
 
 ## 2.0.161 - 2026-10-05
 
@@ -216,7 +216,7 @@
 - **Per-agent session stats** — the stats modal now breaks down usage by agent and sub-agent.
 - **Project search** — find projects by name in the project picker and open-project modal.
 - **Branch search** — filter git branches as you type in the branch switcher.
-- **Provider modal banners** — new banners point to OpenFox plugins and proxy settings.
+- **Provider modal banners** — new banners point to OpenFox-se plugins and proxy settings.
 
 ### Enhancements
 
@@ -236,7 +236,7 @@
 ### Features
 
 - **Plugin system** — install plugins from a curated registry, GitHub, npm, or a local folder.
-- **Plugins extend OpenFox** — providers, tools, commands, skills, and custom workflow transitions.
+- **Plugins extend OpenFox-se** — providers, tools, commands, skills, and custom workflow transitions.
 - **Declarative plugin UI** — actions, badges, and panels in the header, composer, and sessions.
 - **Plugin notifications** — a new header bell with dropdown center and toasts.
 - **Plugin management tab** — enable, disable, reinstall, and uninstall plugins.
@@ -358,7 +358,7 @@
 
 - **Git --no-verify confirmation can no longer be skipped** — a semicolon, pipe, or `&&` inside a quoted commit message used to orphan the flag and silently bypass the confirmation; detection is now quote-aware.
 - **Live task-board sync reaches every window** — task updates are now broadcast to all windows, so boards without an active session no longer go stale.
-- **MCP servers connect once the HTTP server is listening** — OpenFox's self-referencing MCP entry no longer races startup and lands in a permanent error state.
+- **MCP servers connect once the HTTP server is listening** — OpenFox-se's self-referencing MCP entry no longer races startup and lands in a permanent error state.
 
 ## 2.0.140 - 2026-09-08
 
@@ -508,11 +508,11 @@
 
 ### Features
 
-- **Drive OpenFox sessions from any MCP client** — a built-in MCP server exposes `openfox_*` tools to run agents, manage sessions and workflows, plus an `openfox mcp` command that prints a paste-ready client config
+- **Drive OpenFox-se sessions from any MCP client** — a built-in MCP server exposes `openfox-se_*` tools to run agents, manage sessions and workflows, plus an `openfox-se mcp` command that prints a paste-ready client config
 - **Merge multi-mode model variants into a single model** — OmniRoute-style families (`*-low/-medium/-high`) collapse into one model with mode chips, mapped to the right provider ID per effort
 - **Agent sees tool and prompt changes instantly** — system-reminder diffs are injected at the point of contention mid-session
 - **Header icons collapse into a mobile menu** — cleaner navigation on small screens
-- **New plugin registry entries** — openfox-openrouter-free and openfox-opencode-free
+- **New plugin registry entries** — openfox-se-openrouter-free and openfox-se-opencode-free
 
 ### Enhancements
 
@@ -765,7 +765,7 @@
 
 - **Partial thinking resumes cleanly on strict APIs** — content-less assistant messages now carry a space instead of null, clearing the "content or tool_calls must be set" 400
 - **Workspace edits honor reads from the original clone** — the write/edit guard no longer rejects after browsing files in the base workspace
-- **.openfox/ content resolves from the project root** — skills, commands, agents, and workflows scope to the session's project wherever it lives
+- **.openfox-se/ content resolves from the project root** — skills, commands, agents, and workflows scope to the session's project wherever it lives
 - **Custom agents save beside their project** — not the server directory
 - **session_metadata reads render real output** — the feed shows actual entries instead of a placeholder
 - **Task sessions get auto-generated names** — and Open session links to a real session
@@ -811,7 +811,7 @@
 - **Same-name workflows can coexist** — built-in, global, and project workflows share IDs without colliding, each tagged and separately editable
 - **Native context menu over links** — right-clicking a link opens the browser menu instead of the custom one
 - **Auto-scroll rearmed after replay** — replaying or edit-resending a message resumes live scrolling on streamed output
-- **No stray empty workspace.json** — unrelated settings saves no longer drop an empty config file into `.openfox/`
+- **No stray empty workspace.json** — unrelated settings saves no longer drop an empty config file into `.openfox-se/`
 - **Inputs behave on touch devices** — fields no longer steal focus and pop the soft keyboard on phones and tablets
 - **OpenCode Go model catalog fixed** — models now load from the correct `/zen/go/v1` endpoint
 - **Windows paths and root checks fixed** — backslash workspace paths are detected again, bare drive roots are rejected, casing changes no longer warn falsely, and the root save flag can't get stuck
@@ -823,7 +823,7 @@
 
 ### Bug Fixes
 
-- **Updates install again** — the postinstall script is now bundled with the release, so `openfox update` no longer fails halfway with a missing file
+- **Updates install again** — the postinstall script is now bundled with the release, so `openfox-se update` no longer fails halfway with a missing file
 
 ## 2.0.111 - 2026-08-03
 
@@ -888,7 +888,7 @@
 
 ### Bug Fixes
 
-- **npm install works again** — installing openfox no longer fails because the postinstall tried to build web deps inside the published package; that only happens in source checkouts now.
+- **npm install works again** — installing openfox-se no longer fails because the postinstall tried to build web deps inside the published package; that only happens in source checkouts now.
 
 ## 2.0.106 - 2026-08-02
 
@@ -970,7 +970,7 @@
 - **Workflow step_done nudge fires on every iteration after resume** — when a resumed workflow loops back, the step_done reminder is now injected on every subsequent turn, not just the first.
 - **Systemd service works in headless/SSH environments** — dropped the dependency on `graphical-session.target` so the service installs and runs without a desktop session. Auto-detects headless mode, with `--headless`/`--desktop` flags for explicit control.
 - **Project agents appear in the mode switcher dropdown** — project-scoped custom agents are now listed alongside built-in and global agents.
-- **Project-scoped items save to the correct directory** — fixes items being written to the wrong project root when saving to `.openfox/`.
+- **Project-scoped items save to the correct directory** — fixes items being written to the wrong project root when saving to `.openfox-se/`.
 
 ## 2.0.101 - 2026-07-28
 
@@ -992,11 +992,11 @@
 
 ### Features
 
-- **LSP servers notified on file save** — OpenFox now sends `textDocument/didSave` to language servers after write operations, enabling save-triggered linting and compilation.
+- **LSP servers notified on file save** — OpenFox-se now sends `textDocument/didSave` to language servers after write operations, enabling save-triggered linting and compilation.
 
 ### Enhancements
 
-- **Rust users see setup hint for rust-analyzer** — if `rust-analyzer` is not installed, OpenFox now suggests `rustup component add rust-analyzer`.
+- **Rust users see setup hint for rust-analyzer** — if `rust-analyzer` is not installed, OpenFox-se now suggests `rustup component add rust-analyzer`.
 
 ### Bug Fixes
 
@@ -1043,7 +1043,7 @@
 
 ### Features
 
-- **All network requests route through configured HTTP proxy** — OpenFox now respects proxy settings for all outbound connections, with `HTTP_PROXY`/`HTTPS_PROXY` inherited by shell processes and a connectivity test button in Advanced settings.
+- **All network requests route through configured HTTP proxy** — OpenFox-se now respects proxy settings for all outbound connections, with `HTTP_PROXY`/`HTTPS_PROXY` inherited by shell processes and a connectivity test button in Advanced settings.
 
 ### Bug Fixes
 
@@ -1078,12 +1078,12 @@
 
 - **Automatic session naming on first workflow launch** — session titles are now generated from the workflow name and parameter values, producing contextual names like "PR #157: Fix bug".
 - **Runner errors surfaced as visible chat messages** — workflow launch failures now show as error messages in the feed instead of silent logs.
-- **OpenFox repo URL included in system prompt** — the agent can self-reference the repository when working on OpenFox itself.
+- **OpenFox-se repo URL included in system prompt** — the agent can self-reference the repository when working on OpenFox-se itself.
 
 ### Bug Fixes
 
 - **Changelog no longer shown on first install** — the "What's New" modal now only appears on version upgrades, not when running the app for the first time.
-- **Saving workflows and agents to project `.openfox/` directory now works** — the "Project" destination option in creation modals correctly saves to the repository-scoped location.
+- **Saving workflows and agents to project `.openfox-se/` directory now works** — the "Project" destination option in creation modals correctly saves to the repository-scoped location.
 - **Double-submit guard prevents duplicate sends** — rapid clicks on Send no longer trigger multiple message deliveries.
 
 ## 2.0.92 - 2026-07-25
@@ -1265,11 +1265,11 @@
 
 ### Bug Fixes
 
-- **F5 refresh restored on deep SPA routes** — pressing F5 on a page like `/p/my-project/s/some-session` no longer breaks. The Vite base was reverted to `'/'` with `OPENFOX_BASE_PATH` env override for subpath deployments.
+- **F5 refresh restored on deep SPA routes** — pressing F5 on a page like `/p/my-project/s/some-session` no longer breaks. The Vite base was reverted to `'/'` with `OPENFOX_SE_BASE_PATH` env override for subpath deployments.
 
 ### Enhancements
 
-- **`OPENFOX_BASE_PATH` documented in README** — enabling subpath deployments behind a reverse proxy is now discoverable.
+- **`OPENFOX_SE_BASE_PATH` documented in README** — enabling subpath deployments behind a reverse proxy is now discoverable.
 
 ## 2.0.78 - 2026-07-21
 
@@ -1289,7 +1289,7 @@
 
 - **Reverse proxy subpath deployments now work** — all API calls, WebSocket connections, and asset paths are automatically prefixed when hosted at a subpath.
 - **No more "vv2.0.77" version display** — the auto-update panel no longer doubles the "v" prefix.
-- **`npm install -g openfox` succeeds on Debian 13 / npm v12+** — systems that require explicit `allowScripts` declarations for native modules no longer fail during installation.
+- **`npm install -g openfox-se` succeeds on Debian 13 / npm v12+** — systems that require explicit `allowScripts` declarations for native modules no longer fail during installation.
 
 ## 2.0.77 - 2026-07-20
 
@@ -1324,13 +1324,13 @@
 
 ### Features
 
-- **VSCode integration for workspace and git panel links** — click to open files in VSCode directly from the OpenFox UI, with WSL path translation support.
+- **VSCode integration for workspace and git panel links** — click to open files in VSCode directly from the OpenFox-se UI, with WSL path translation support.
 - **Cross-session confirmation broadcast** — confirmations (like path approvals) now broadcast across all sessions, so you approve once and it applies everywhere.
 - **Native browser dialogs replaced with React Modal components** — all remaining `alert()`, `confirm()`, and `prompt()` calls are now rendered as proper modals within the app.
 
 ### Bug Fixes
 
-- **Persistent launcher installation in CLI** — `openfox install-launcher` now correctly registers the desktop entry and survives system updates.
+- **Persistent launcher installation in CLI** — `openfox-se install-launcher` now correctly registers the desktop entry and survives system updates.
 
 ## 2.0.74 - 2026-07-18
 
@@ -1356,7 +1356,7 @@
 
 ### Features
 
-- **Windows support** — OpenFox now runs natively on Windows. Fixed: visible console windows popping up per command, broken path handling on Windows-style paths, orphaned cmd.exe processes, and silent command failures from incorrect shell quoting. The full test suite (2200+ tests) passes on Windows 11.
+- **Windows support** — OpenFox-se now runs natively on Windows. Fixed: visible console windows popping up per command, broken path handling on Windows-style paths, orphaned cmd.exe processes, and silent command failures from incorrect shell quoting. The full test suite (2200+ tests) passes on Windows 11.
 - **Workspaces are now named clones, not git worktrees** — a workspace is a full `git clone --shared` copy of your project, independent of any branch name. You pick the name, you pick the branch. Switching is a single action.
 - **Simplified workspace tool actions** — the workspace tool now has just three actions: `switch`, `list`, and `delete`. The old `status` and `list_branches` actions are removed.
 - **Automatic staleness hints** — when you switch to a workspace that has fallen behind, the agent tells you how many commits behind you are and suggests pulling.
@@ -1375,7 +1375,7 @@
 
 ### Enhancements
 
-- **Windows is now fully supported** — `openfox update`, `openfox service`, and `openfox pwa install` all work on Windows. Previously they relied on bash scripts, systemd, and curl.
+- **Windows is now fully supported** — `openfox-se update`, `openfox-se service`, and `openfox-se pwa install` all work on Windows. Previously they relied on bash scripts, systemd, and curl.
 
 ### Bug Fixes
 
@@ -1402,7 +1402,7 @@
 - **Edit existing MCP server configurations** — modify the command, arguments, environment variables, or transport type of any configured MCP server from the UI. No more delete-and-re-add.
 - **Multiline acceptance criteria paste** — paste a block of text into the criteria editor; each non-empty line becomes a separate criterion.
 - **Session metadata visible in sidebar** — custom metadata keys set by the agent or tools now appear in the session sidebar alongside built-in fields.
-- **Workspace system overhaul** — workspaces are now named clones (`git clone --shared`) instead of git worktrees. A workspace name is independent of its branch. Configure per-workspace setup commands via `.openfox/workspace.json`.
+- **Workspace system overhaul** — workspaces are now named clones (`git clone --shared`) instead of git worktrees. A workspace name is independent of its branch. Configure per-workspace setup commands via `.openfox-se/workspace.json`.
 
 ### Enhancements
 
@@ -1414,7 +1414,7 @@
 
 ### Bug Fixes
 
-- **Windows: folder selection, CLI commands, LSP servers, unit tests all fixed** — OpenFox now runs fully on Windows.
+- **Windows: folder selection, CLI commands, LSP servers, unit tests all fixed** — OpenFox-se now runs fully on Windows.
 - **Provider: local toggle not saving, stale adapters on engine switch, file attachments lost with transport plugins** — all resolved.
 - **Messages: scrambled order on fast replies, sub-agent token counts overwriting main agent, step_done renders as compact pill, empty tool arguments handled gracefully** — all fixed.
 - **Commands: abort no longer hangs with backgrounded processes, timeouts kill full process tree** — clean teardown guaranteed.
@@ -1429,7 +1429,7 @@
 - **Plugin Management UI** — browse the built-in plugin registry, install plugins from GitHub, manage installed plugins from Settings.
 - **PDF, text, and SVG file attachments** — drag-and-drop or upload non-image files alongside images. Non-image files appear as compact file cards.
 - **Windows shell picker** — choose between cmd, PowerShell, or Git Bash for the agent's shell.
-- **Configurable worktree asset strategy** — control how `.gitignored` files are handled in git worktrees via `.openfox/worktree.json`.
+- **Configurable worktree asset strategy** — control how `.gitignored` files are handled in git worktrees via `.openfox-se/worktree.json`.
 
 ### Enhancements
 
@@ -1509,7 +1509,7 @@
 
 ### Features
 
-- **Connect your ChatGPT Plus/Pro account** — install the `openfox-chatgpt` plugin to authenticate with your OpenAI account via device authorization. Unlocks models like GPT-5.6 with WebSocket streaming.
+- **Connect your ChatGPT Plus/Pro account** — install the `openfox-se-chatgpt` plugin to authenticate with your OpenAI account via device authorization. Unlocks models like GPT-5.6 with WebSocket streaming.
 - **Third-party provider plugin system** — anyone can write a plugin that adds custom authentication flows, API transports, and provider presets. Plugins appear as tiles in the "Add Provider" wizard.
 - **Reasoning effort dropdown** — when a model supports reasoning effort levels, you get a dropdown selector instead of a free-text field.
 
@@ -1600,7 +1600,7 @@
 
 ### Enhancements
 
-- **LM Studio is now a first-class backend** — a dedicated LM Studio button (port 1234) in the provider setup modal. OpenFox queries LM Studio's native API for accurate context length detection.
+- **LM Studio is now a first-class backend** — a dedicated LM Studio button (port 1234) in the provider setup modal. OpenFox-se queries LM Studio's native API for accurate context length detection.
 
 ## 2.0.57 - 2026-07-14
 
@@ -1636,7 +1636,7 @@
 
 ### Bug Fixes
 
-- **No more orphaned processes left behind after aborting or timing out a command** — OpenFox now hunts down every descendant process via the process tree and kills them all, ensuring a clean teardown every time.
+- **No more orphaned processes left behind after aborting or timing out a command** — OpenFox-se now hunts down every descendant process via the process tree and kills them all, ensuring a clean teardown every time.
 
 ## 2.0.53 - 2026-07-13
 
@@ -1697,7 +1697,7 @@
 ### Bug Fixes
 
 - **Deleting a running session now stops the agent immediately** — no more orphaned LLM calls or tool executions after deleting a session.
-- **`openfox update` no longer produces "Cannot find package" errors** — now does a clean install instead of relying on `npm update -g`.
+- **`openfox-se update` no longer produces "Cannot find package" errors** — now does a clean install instead of relying on `npm update -g`.
 
 ## 2.0.47 - 2026-07-09
 
@@ -1713,7 +1713,7 @@
 
 ### Enhancements
 
-- **Opt out of automatic session naming** — set `OPENFOX_DISABLE_AUTO_SESSION_TITLE=true` or add `"disableAutoSessionTitle": true` to config.json.
+- **Opt out of automatic session naming** — set `OPENFOX_SE_DISABLE_AUTO_SESSION_TITLE=true` or add `"disableAutoSessionTitle": true` to config.json.
 
 ## 2.0.45 - 2026-07-08
 
@@ -1729,7 +1729,7 @@
 
 ### Features
 
-- **Configure LLM timeout via environment variables** — `OPENFOX_LLM_TIMEOUT` and `OPENFOX_LLM_IDLE_TIMEOUT` replace the previously hardcoded 5-minute defaults.
+- **Configure LLM timeout via environment variables** — `OPENFOX_SE_LLM_TIMEOUT` and `OPENFOX_SE_LLM_IDLE_TIMEOUT` replace the previously hardcoded 5-minute defaults.
 
 ### Enhancements
 
@@ -1761,13 +1761,13 @@
 
 ### Features
 
-- **Session picker inside the feedback popup** — when inspecting an element, choose which OpenFox session receives your feedback directly from the popup on the page.
+- **Session picker inside the feedback popup** — when inspecting an element, choose which OpenFox-se session receives your feedback directly from the popup on the page.
 - **Project-scoped session list** — only sessions belonging to your current project appear in the picker.
 - **Auto-selects most recent session** — the latest session is pre-selected. Your choice is remembered across page refreshes.
 
 ### Enhancements
 
-- **Self-sufficient inspect widget** — fetches sessions directly from the dev server proxy instead of relying on fragile postMessage communication. Works even if you close the OpenFox UI tab.
+- **Self-sufficient inspect widget** — fetches sessions directly from the dev server proxy instead of relying on fragile postMessage communication. Works even if you close the OpenFox-se UI tab.
 
 ### Bug Fixes
 
@@ -1863,7 +1863,7 @@
 
 ### Bug Fixes
 
-- **PWA WebSocket recovery** — running OpenFox as a Progressive Web App no longer gets permanently stuck after repeated server restarts. Stale service workers are detected and unregistered.
+- **PWA WebSocket recovery** — running OpenFox-se as a Progressive Web App no longer gets permanently stuck after repeated server restarts. Stale service workers are detected and unregistered.
 - **Update banner no longer reappears after auto-dismiss** — the underlying state is cleaned up so the banner stays gone until the next real update.
 
 ## 2.0.30 - 2026-07-04
@@ -1925,7 +1925,7 @@
 
 ### Features
 
-- **Provider auto-configuration** — when adding a new provider, OpenFox automatically probes the backend to detect working thinking and non-thinking parameters, context window size, and vision support.
+- **Provider auto-configuration** — when adding a new provider, OpenFox-se automatically probes the backend to detect working thinking and non-thinking parameters, context window size, and vision support.
 - **Per-model "Test thinking" / "Test non-thinking" buttons** — test whether your configurations produce valid responses before saving, with the option to inspect the raw API response.
 
 ### Enhancements
@@ -1994,7 +1994,7 @@ _No user-facing changes._ Pure internal refactor — large files split, static d
 
 ### Bug Fixes
 
-- **Project-level commands and workflows now appear in the More Menu** — custom commands and workflows stored in `.openfox/` directories are included with correct override priority.
+- **Project-level commands and workflows now appear in the More Menu** — custom commands and workflows stored in `.openfox-se/` directories are included with correct override priority.
 - **"Open in VSCode" links use resolved absolute paths** — works reliably regardless of whether the original path was relative or absolute.
 - **Agent tool selection actually saves** — the tool toggle in the agent editor now works correctly.
 
@@ -2100,11 +2100,11 @@ _No user-facing changes._ Developer documentation update only.
 
 ### Enhancements
 
-- **No more `--service` flag needed** — `openfox update` auto-detects service mode.
+- **No more `--service` flag needed** — `openfox-se update` auto-detects service mode.
 
 ### Bug Fixes
 
-- **`openfox service logs -f` now works** — the `-f`/`--follow` flag is properly registered in the CLI argument parser.
+- **`openfox-se service logs -f` now works** — the `-f`/`--follow` flag is properly registered in the CLI argument parser.
 
 ## 2.0.7 - 2026-06-23
 
@@ -2133,7 +2133,7 @@ _No user-facing changes._ Developer documentation update only.
 
 ### Features
 
-- **`openfox service logs` now accepts `-f` / `--follow`** — tail service logs in real time, matching the familiar journalctl experience.
+- **`openfox-se service logs` now accepts `-f` / `--follow`** — tail service logs in real time, matching the familiar journalctl experience.
 
 ### Enhancements
 

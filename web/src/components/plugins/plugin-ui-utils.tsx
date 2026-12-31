@@ -353,7 +353,7 @@ export async function activatePluginAction(
     if (activation.kind === 'openPanel') {
       const activePanel = usePluginUiStore.getState().activePanel
       const targetPluginId =
-        !pluginId || pluginId === 'unknown' ? activePanel?.pluginId || 'openfox-codebase-memory' : pluginId
+        !pluginId || pluginId === 'unknown' ? activePanel?.pluginId || 'openfox-se-codebase-memory' : pluginId
       usePluginUiStore.getState().openPanel(targetPluginId, activation.panelId, pluginRpcContext(context))
       return
     }

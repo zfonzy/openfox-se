@@ -29,7 +29,7 @@ project-local plugin code is never loaded) lives in
 
 ```
 src/
-├── plugin/index.ts              # Public contract: `openfox/plugin`
+├── plugin/index.ts              # Public contract: `openfox-se/plugin`
 │                                #   PLUGIN_API_VERSION, pluginManifestSchema,
 │                                #   PluginRegistry interface, all plugin types
 ├── shared/plugin.ts             # Wire-format descriptors shared by server + web
@@ -87,7 +87,7 @@ PluginHost.start()
   │   │    ├─ shouldLoad? disabled → diagnostic { enabled: false }, skip
   │   │    └─ loadPluginFromDirectory()
   │   │         ├─ apiVersion must be 1 or 2  → else diagnostic error
-  │   │         ├─ entry = openfox.entry ?? openfox.plugin
+  │   │         ├─ entry = openfox-se.entry ?? openfox-se.plugin
   │   │         ├─ registry.beginPlugin(name, context)
   │   │         ├─ await import(entryUrl)          ← ESM dynamic import
   │   │         ├─ module.register must be a function → else diagnostic error
@@ -106,7 +106,7 @@ PluginHost.start()
 Key points:
 
 - **Manifest validation is Zod** (`pluginManifestSchema`): name, version, and
-  the `openfox` object. The host additionally rejects `apiVersion` other than
+  the `openfox-se` object. The host additionally rejects `apiVersion` other than
   `1`/`2` with `Unsupported OpenFox-se plugin API version`.
 - **A plugin registers only while `beginPlugin` is active**: the registry tracks
   `currentPluginId` so every contribution is attributed to its owner, and
@@ -353,7 +353,7 @@ unchanged.
 - Authoring contract and examples: [PLUGINS.md](PLUGINS.md)
 - Working minimal plugin: [`examples/hello-plugin`](../examples/hello-plugin)
 - Kitchen-sink demo plugin exercising every capability: the
-  `openfox-demo-plugin` package (companion `openfox-plugins` repository,
+  `openfox-se-demo-plugin` package (companion `openfox-se-plugins` repository,
   maintained alongside OpenFox-se — install it from a local clone via
   Settings → Plugins)
 - Server tests for the host: `src/server/plugins/host.test.ts`

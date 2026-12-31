@@ -35,11 +35,11 @@ describe('pathBreadcrumbs', () => {
   })
 
   it('builds crumbs for a Windows path, keeping the drive root navigable', () => {
-    expect(pathBreadcrumbs('D:\\github\\Openfox')).toEqual([
+    expect(pathBreadcrumbs('D:\\github\\Openfox-se')).toEqual([
       // 'D:' alone would be drive-relative on Windows; the crumb must be 'D:\'
       { name: 'D:', path: 'D:\\' },
       { name: 'github', path: 'D:\\github' },
-      { name: 'Openfox', path: 'D:\\github\\Openfox' },
+      { name: 'Openfox-se', path: 'D:\\github\\Openfox-se' },
     ])
   })
 

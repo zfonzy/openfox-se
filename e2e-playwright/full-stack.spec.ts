@@ -17,7 +17,7 @@ const TEST_PROMPT =
 // Opt-in fallback: when the local model server is unavailable, drive the
 // onboarding wizard with the provider configured in the production config.
 // Default (unset / `local`) keeps the hardcoded local flow untouched.
-const IS_PROD_LLM = resolveLlmMode(process.env['OPENFOX_PUBLISH_E2E_LLM']) === 'prod'
+const IS_PROD_LLM = resolveLlmMode(process.env['OPENFOX_SE_PUBLISH_E2E_LLM']) === 'prod'
 const TEST_TIMEOUT_MS = IS_PROD_LLM ? 300_000 : 180_000
 const SAVE_READY_TIMEOUT_MS = IS_PROD_LLM ? 90_000 : 30_000
 
@@ -27,9 +27,9 @@ function loadProdLlm(): ProdLlmSelection {
   try {
     raw = readFileSync(path, 'utf-8')
   } catch {
-    throw new Error(`OPENFOX_PUBLISH_E2E_LLM=prod but no production config was found at ${path}`)
+    throw new Error(`OPENFOX_SE_PUBLISH_E2E_LLM=prod but no production config was found at ${path}`)
   }
-  return selectProdLlm(JSON.parse(raw) as unknown, process.env['OPENFOX_PUBLISH_E2E_PROVIDER'])
+  return selectProdLlm(JSON.parse(raw) as unknown, process.env['OPENFOX_SE_PUBLISH_E2E_PROVIDER'])
 }
 
 interface TestContext {
@@ -41,8 +41,8 @@ interface TestContext {
 
 async function setupTestEnvironment(): Promise<TestContext> {
   const timestamp = Date.now()
-  const workdir = join(tmpdir(), `openfox-e2e-${timestamp}`)
-  const configDir = join(tmpdir(), `openfox-e2e-config-${timestamp}`)
+  const workdir = join(tmpdir(), `openfox-se-e2e-${timestamp}`)
+  const configDir = join(tmpdir(), `openfox-se-e2e-config-${timestamp}`)
   await mkdir(workdir, { recursive: true })
   await mkdir(configDir, { recursive: true })
 
@@ -54,7 +54,7 @@ async function setupTestEnvironment(): Promise<TestContext> {
   }
 
   const { writeFile, mkdir: mkd } = await import('node:fs/promises')
-  const prodConfigDir = join(configDir, 'openfox')
+  const prodConfigDir = join(configDir, 'openfox-se')
   await mkd(prodConfigDir, { recursive: true })
   await writeFile(join(prodConfigDir, 'config.json'), JSON.stringify(configJson, null, 2), 'utf-8')
 
@@ -69,11 +69,11 @@ async function setupTestEnvironment(): Promise<TestContext> {
     HOME: configDir,
     XDG_CONFIG_HOME: configDir,
     XDG_DATA_HOME: configDir,
-    OPENFOX_PORT: String(port),
-    OPENFOX_DB_PATH: ':memory:',
-    OPENFOX_WORKDIR: workdir,
-    OPENFOX_LOG_LEVEL: 'warn',
-    OPENFOX_MOCK_LLM: 'false',
+    OPENFOX_SE_PORT: String(port),
+    OPENFOX_SE_DB_PATH: ':memory:',
+    OPENFOX_SE_WORKDIR: workdir,
+    OPENFOX_SE_LOG_LEVEL: 'warn',
+    OPENFOX_SE_MOCK_LLM: 'false',
   }
 
   // Start the built production server (tests the dist bundle, not tsx-transpiled source)

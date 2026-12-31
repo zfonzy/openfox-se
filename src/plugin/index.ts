@@ -79,7 +79,7 @@ export const pluginManifestSchema = z.object({
   name: z.string().min(1),
   version: z.string().min(1),
   author: z.union([z.string(), z.object({ name: z.string().optional() })]).optional(),
-  openfox: z.object({
+  openfoxSe: z.object({
     apiVersion: z.number().int(),
     entry: z.string().min(1).optional(),
     plugin: z.string().min(1).optional(),
@@ -97,7 +97,7 @@ export interface PluginManifest {
   name: string
   version: string
   author?: string
-  openfox: {
+  openfoxSe: {
     apiVersion: number
     entry?: string
     plugin?: string

@@ -5,7 +5,7 @@ import type { Mode } from './main.js'
 import { loadAuthConfig } from './auth.js'
 import { loadGlobalConfig } from './config.js'
 import { getAuthKeyPath } from './paths.js'
-import { buildOpenFoxMcpBootstrap, type OpenFoxMcpBootstrapConfig } from '../server/mcp/server/bootstrap.js'
+import { buildOpenFoxSeMcpBootstrap, type OpenFoxSeMcpBootstrapConfig } from '../server/mcp/server/bootstrap.js'
 import { cliT } from './i18n.js'
 
 const MODE_DEFAULT_PORTS: Record<Mode, number> = { production: 10369, development: 10469, test: 10369 }
@@ -86,7 +86,7 @@ export function signSessionToken(privateKey: string, passwordValue: string): str
  * Render the bootstrap config as a paste-ready MCP client configuration
  * (mcpServers block, as used by Claude Desktop, Cursor, and friends).
  */
-export function renderMcpClientConfig(bootstrap: OpenFoxMcpBootstrapConfig): string {
+export function renderMcpClientConfig(bootstrap: OpenFoxSeMcpBootstrapConfig): string {
   const server: Record<string, unknown> = { url: bootstrap.url }
   if (bootstrap.headers) {
     server['headers'] = bootstrap.headers
@@ -137,7 +137,7 @@ export async function runMcpCommand(mode: Mode, options: { password?: string; po
     sessionToken = signSessionToken(privateKey, entered)
   }
 
-  const bootstrap = buildOpenFoxMcpBootstrap({ host, port, authRequired, sessionToken })
+  const bootstrap = buildOpenFoxSeMcpBootstrap({ host, port, authRequired, sessionToken })
 
   console.log(cliT({ en: 'OpenFox-se MCP client config', fr: 'Configuration client MCP OpenFox-se' }))
   console.log(cliT({ en: '=========================', fr: '=========================' }))

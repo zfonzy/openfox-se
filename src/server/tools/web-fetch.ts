@@ -151,7 +151,7 @@ export const webFetchTool = createTool<WebFetchArgs>(
 
     let finalResponse = fetched.response
     if (finalResponse.status === 403 && finalResponse.headers.get('cf-mitigated') === 'challenge') {
-      const retried = await fetchPublicUrl(url, { signal, headers: { ...headers, 'User-Agent': 'openfox' } })
+      const retried = await fetchPublicUrl(url, { signal, headers: { ...headers, 'User-Agent': 'openfox-se' } })
       if ('error' in retried) {
         return helpers.error(retried.error)
       }

@@ -168,11 +168,15 @@ export function createAutoUpdateRoutes(options: AutoUpdateRoutesOptions = {}): R
             // On Windows npm is npm.cmd, not directly spawnable (CVE-2024-27980):
             // go through the shell as a single string (fixed args, avoids DEP0190).
             const win = process.platform === 'win32'
-            const child = spawn(win ? 'npm view openfox version' : 'npm', win ? [] : ['view', 'openfox', 'version'], {
-              stdio: ['ignore', 'pipe', 'pipe'],
-              shell: win,
-              windowsHide: true,
-            })
+            const child = spawn(
+              win ? 'npm view openfox-se version' : 'npm',
+              win ? [] : ['view', 'openfox-se', 'version'],
+              {
+                stdio: ['ignore', 'pipe', 'pipe'],
+                shell: win,
+                windowsHide: true,
+              },
+            )
             let stdout = ''
             child.stdout?.on('data', (data) => {
               stdout += data.toString()
@@ -222,9 +226,9 @@ export function createAutoUpdateRoutes(options: AutoUpdateRoutesOptions = {}): R
 
     try {
       const isService = isRunningAsService()
-      // Single command string through the shell: resolves openfox on PATH on
+      // Single command string through the shell: resolves openfox-se on PATH on
       // every platform (was hardcoded `bash -c`, broken on Windows).
-      const child = spawn(process.platform === 'win32' ? 'openfox.cmd' : 'openfox', ['update'], {
+      const child = spawn(process.platform === 'win32' ? 'openfox-se.cmd' : 'openfox-se', ['update'], {
         stdio: ['ignore', 'pipe', 'pipe'],
         shell: false,
         windowsHide: true,
@@ -277,7 +281,7 @@ export function createAutoUpdateRoutes(options: AutoUpdateRoutesOptions = {}): R
     if (!(await requireAuth(req, res, options))) return
 
     try {
-      const child = spawn(process.platform === 'win32' ? 'openfox.cmd' : 'openfox', ['service', 'restart'], {
+      const child = spawn(process.platform === 'win32' ? 'openfox-se.cmd' : 'openfox-se', ['service', 'restart'], {
         detached: true,
         stdio: 'ignore',
         shell: false,

@@ -16,7 +16,7 @@ async function writePlugin(configDirectory: string, name: string, body: string):
   await mkdir(dir, { recursive: true })
   await writeFile(
     join(dir, 'package.json'),
-    JSON.stringify({ name, version: '2.3.4', openfox: { apiVersion: 2, entry: 'index.js', displayName: 'Demo' } }),
+    JSON.stringify({ name, version: '2.3.4', openfoxSe: { apiVersion: 2, entry: 'index.js', displayName: 'Demo' } }),
   )
   await writeFile(join(dir, 'index.js'), `export function register(registry) { ${body} }`)
   await writeFile(join(dir, 'panel.html'), '<html><body>hi</body></html>')
@@ -34,7 +34,7 @@ describe('plugin routes (v2)', () => {
     config.database.path = ':memory:'
     initDatabase(config)
 
-    configDirectory = await mkdtemp(join(tmpdir(), 'openfox-plugin-routes-'))
+    configDirectory = await mkdtemp(join(tmpdir(), 'openfox-se-plugin-routes-'))
     await writePlugin(
       configDirectory,
       'demo-plugin',

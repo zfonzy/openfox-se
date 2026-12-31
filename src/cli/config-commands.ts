@@ -6,7 +6,7 @@ export function printHelp(): void {
 OpenFox-se - Local LLM coding assistant
 
 Usage:
-  openfox [command] [options]
+  openfox-se [command] [options]
 
 Commands:
   (none)    Start server for current project

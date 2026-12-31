@@ -328,7 +328,7 @@ describe('MCP Integration', () => {
     const selfServer = await createTestServer({
       port,
       mcpServers: {
-        openfox: { transport: 'http', url: `http://127.0.0.1:${port}/mcp` },
+        'openfox-se': { transport: 'http', url: `http://127.0.0.1:${port}/mcp` },
       },
     })
     try {
@@ -336,7 +336,7 @@ describe('MCP Integration', () => {
       let entry: { name: string; status: string; tools: Array<{ name: string; enabled: boolean }> } | undefined
       while (Date.now() < deadline) {
         const servers = await fetchMcpServers(selfServer.url)
-        entry = servers.find((s) => s.name === 'openfox')
+        entry = servers.find((s) => s.name === 'openfox-se')
         if (entry?.status === 'connected') break
         await sleep(150)
       }
@@ -345,8 +345,8 @@ describe('MCP Integration', () => {
       // raced the HTTP listen and landed in an error state.
       expect(entry?.status).toBe('connected')
       const toolNames = entry?.tools.map((t) => t.name) ?? []
-      expect(toolNames).toContain('openfox_projects')
-      expect(toolNames).toContain('openfox_sessions')
+      expect(toolNames).toContain('openfox-se_projects')
+      expect(toolNames).toContain('openfox-se_sessions')
     } finally {
       await selfServer.close()
     }

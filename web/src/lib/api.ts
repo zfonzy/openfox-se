@@ -2,16 +2,16 @@ import { appUrl } from './basePath'
 import type { Attachment } from '@shared/types.js'
 
 export function getSessionToken(): string | null {
-  return localStorage.getItem('openfox_token')
+  return localStorage.getItem('openfox-se_token')
 }
 
 export function hasStoredToken(): boolean {
   if (typeof window === 'undefined') return false
-  return localStorage.getItem('openfox_token') !== null
+  return localStorage.getItem('openfox-se_token') !== null
 }
 
 export async function authFetch(url: string, options: RequestInit = {}): Promise<Response> {
-  const token = localStorage.getItem('openfox_token')
+  const token = localStorage.getItem('openfox-se_token')
   const headers = {
     ...(options.headers instanceof Headers ? Object.fromEntries(options.headers.entries()) : options.headers),
     ...(token ? { 'x-session-token': token } : {}),

@@ -259,7 +259,7 @@ describe('db sessions', () => {
   })
 
   it('prevents session leakage between projects with similar names', () => {
-    // Simulate the bug scenario: projects with similar names (e.g., "openfox" and "openfox-agent2")
+    // Simulate the bug scenario: projects with similar names (e.g., "openfox-se" and "openfox-se-agent2")
     // Create sessions in both projects
     const sessionA1 = createSession(projectAId, rootA, 'Session A1')
     const sessionA2 = createSession(projectAId, rootA, 'Session A2')

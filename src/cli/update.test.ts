@@ -89,7 +89,7 @@ describe('runUpdate', () => {
 
     const [cmd, args, opts] = mockSpawnSync.mock.calls[0]!
     expect(cmd).toBe('npm')
-    expect(args).toEqual(['view', 'openfox', 'version'])
+    expect(args).toEqual(['view', 'openfox-se', 'version'])
     expect((opts as { shell?: boolean }).shell).toBe(false)
   })
 
@@ -100,7 +100,7 @@ describe('runUpdate', () => {
     await runUpdate()
 
     const [cmd, args, opts] = mockSpawnSync.mock.calls[0]!
-    expect(cmd).toBe('npm view openfox version')
+    expect(cmd).toBe('npm view openfox-se version')
     expect(args).toEqual([])
     expect((opts as { shell?: boolean }).shell).toBe(true)
   })

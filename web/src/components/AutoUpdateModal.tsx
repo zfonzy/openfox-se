@@ -123,7 +123,7 @@ export function AutoUpdateModal({ isOpen, onClose, versionInfo }: AutoUpdateModa
     // previous one, since a reloaded window may already report it.
     const previous = getStoredLastVersion() ?? versionInfoRef.current?.current ?? null
     if (previous && previous !== version) stampPreviousVersion(previous)
-    localStorage.setItem('openfox_updated_to', version)
+    localStorage.setItem('openfox-se_updated_to', version)
     localStorage.setItem('update_pending', 'true')
   }, [])
 
@@ -412,7 +412,7 @@ export function AutoUpdateModal({ isOpen, onClose, versionInfo }: AutoUpdateModa
         {state === 'failed' && (
           <FallbackPanel
             message={errorMessage}
-            command="openfox update"
+            command="openfox-se update"
             hint={{
               en: 'Run this command in your terminal to complete the update.',
               fr: 'Exécutez cette commande dans votre terminal pour terminer la mise à jour.',
@@ -423,7 +423,7 @@ export function AutoUpdateModal({ isOpen, onClose, versionInfo }: AutoUpdateModa
         {state === 'restartFailed' && (
           <FallbackPanel
             message={errorMessage}
-            command="openfox service restart"
+            command="openfox-se service restart"
             hint={{
               en: 'Run this command in your terminal to restart OpenFox-se.',
               fr: 'Exécutez cette commande dans votre terminal pour redémarrer OpenFox-se.',

@@ -1,5 +1,5 @@
 {
-  "name": "openfox-voice",
+  "name": "openfox-se-voice",
   "version": "2.0.0",
   "description": "Dictée Parakeet et synthèse Piper/Pocket TTS/Canora 100 % locales pour OpenFox-se",
   "type": "module",
@@ -18,7 +18,7 @@
     "benchmark:audio": "node scripts/benchmark-audio.mjs",
     "typecheck": "tsc --noEmit"
   },
-  "openfox": {
+  "openfoxSe": {
     "apiVersion": 2,
     "entry": "./dist/index.js",
     "displayName": "OpenFox-se Voice",
@@ -35,11 +35,11 @@
     "timeoutMs": 20000
   },
   "peerDependencies": {
-    "openfox": ">=2.0.100 <3"
+    "openfox-se": ">=2.0.100 <3"
   },
   "devDependencies": {
     "@types/node": "^22.10.2",
-    "openfox": "^2.0.161",
+    "openfox-se": "^2.0.161",
     "playwright": "^1.63.0",
     "tsup": "^8.4.0",
     "typescript": "^5.7.3",

@@ -166,7 +166,7 @@ export function createPluginRoutes(options: PluginRoutesOptions): Router {
 
   router.post('/:id/enable', (req, res) => {
     void runForPluginId(req, res, async (id) => {
-      if (id === 'openfox-voice') {
+      if (id === 'openfox-se-voice') {
         const { applyVoiceOption } = await import('../voice/runtime.js')
         await applyVoiceOption(host, true, logger)
       } else {
@@ -178,7 +178,7 @@ export function createPluginRoutes(options: PluginRoutesOptions): Router {
 
   router.post('/:id/disable', (req, res) => {
     void runForPluginId(req, res, async (id) => {
-      if (id === 'openfox-voice') {
+      if (id === 'openfox-se-voice') {
         const { applyVoiceOption } = await import('../voice/runtime.js')
         await applyVoiceOption(host, false, logger)
       } else {

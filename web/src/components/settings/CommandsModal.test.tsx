@@ -94,7 +94,7 @@ describe('CommandsModal plugin provenance', () => {
     vi.clearAllMocks()
     mockResourceState.data = {
       defaults: [],
-      userItems: [{ id: 'plugin-hello', name: 'Plugin hello', pluginId: 'openfox-hello-plugin' }] as never,
+      userItems: [{ id: 'plugin-hello', name: 'Plugin hello', pluginId: 'openfox-se-hello-plugin' }] as never,
       projectItems: [],
     }
   })

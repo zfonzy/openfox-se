@@ -209,5 +209,5 @@
       return true
     }
   }
-  registerProcessor('openfox-voice-capture', VoiceCaptureProcessor)
+  registerProcessor('openfox-se-voice-capture', VoiceCaptureProcessor)
 })()

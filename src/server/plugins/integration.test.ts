@@ -18,7 +18,7 @@ async function writePlugin(configDirectory: string, name: string, body: string):
   await mkdir(dir, { recursive: true })
   await writeFile(
     join(dir, 'package.json'),
-    JSON.stringify({ name, version: '1.0.0', openfox: { apiVersion: 2, entry: 'index.js' } }),
+    JSON.stringify({ name, version: '1.0.0', openfoxSe: { apiVersion: 2, entry: 'index.js' } }),
   )
   await writeFile(join(dir, 'index.js'), `export function register(registry) { ${body} }`)
 }
@@ -31,7 +31,7 @@ describe('plugin contributions integration', () => {
     const config = loadConfig()
     config.database.path = ':memory:'
     initDatabase(config)
-    configDirectory = await mkdtemp(join(tmpdir(), 'openfox-plugin-integration-'))
+    configDirectory = await mkdtemp(join(tmpdir(), 'openfox-se-plugin-integration-'))
     vi.clearAllMocks()
     setPluginTools([])
   })

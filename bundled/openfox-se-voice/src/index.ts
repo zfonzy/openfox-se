@@ -1,4 +1,4 @@
-import type { DeclarativeNode, PluginDefinition, PluginHookPayload, PluginRegistry } from 'openfox/plugin'
+import type { DeclarativeNode, PluginDefinition, PluginHookPayload, PluginRegistry } from 'openfox-se/plugin'
 
 import {
   isLocalServiceUrl,
@@ -308,7 +308,7 @@ export function register(registry: PluginRegistry): void {
     icon: 'mic',
     variant: 'ghost',
     tooltip: { en: 'Voice settings', fr: 'Réglages de la voix' },
-    onActivate: { kind: 'openSettings', tab: 'plugin:openfox-voice:voice' },
+    onActivate: { kind: 'openSettings', tab: 'plugin:openfox-se-voice:voice' },
   })
 
   registry.registerUiAction({

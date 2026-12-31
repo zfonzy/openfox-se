@@ -1,7 +1,7 @@
 ;(function () {
   'use strict'
 
-  const runtime = window.OpenFoxVoiceRuntime
+  const runtime = window.OpenFoxSeVoiceRuntime
   if (!runtime) throw new Error('OpenFox-se Voice runtime missing')
 
   const params = new URLSearchParams(window.location.search)
@@ -23,13 +23,13 @@
     pluginEnabled: params.get('plugin') !== '0',
   }
   const TOKEN = params.get('token') || readStoredToken()
-  const PLUGIN_ID = 'openfox-voice'
+  const PLUGIN_ID = 'openfox-se-voice'
   const TARGET_RATE = runtime.STT_SAMPLE_RATE
   const BARGE_IN_FRAMES = 3
 
   function readStoredToken() {
     try {
-      return window.localStorage.getItem('openfox_token') || ''
+      return window.localStorage.getItem('openfox-se_token') || ''
     } catch (_) {
       return ''
     }
@@ -227,7 +227,7 @@
         }
       }
       await context.audioWorklet.addModule('voice-worklet.js')
-      const node = new AudioWorkletNode(context, 'openfox-voice-capture', {
+      const node = new AudioWorkletNode(context, 'openfox-se-voice-capture', {
         numberOfInputs: 1,
         numberOfOutputs: 1,
         outputChannelCount: [1],
@@ -562,7 +562,7 @@
   async function sendThroughComposer(text) {
     const doc = composerDocument()
     const textarea =
-      doc.getElementById('openfox-chat-textarea') || doc.querySelector('[data-testid="chat-input-textarea"]')
+      doc.getElementById('openfox-se-chat-textarea') || doc.querySelector('[data-testid="chat-input-textarea"]')
     const send = doc.querySelector('[data-testid="chat-send-button"]')
     if (!textarea || !send) throw new Error('composer OpenFox-se indisponible')
     const view = doc.defaultView || window
@@ -1229,7 +1229,7 @@
     if (audioContext) void audioContext.close()
   })
 
-  window.__openfoxVoice = () => ({
+  window.__openfoxSeVoice = () => ({
     sessionId: config.sessionId,
     speaking: speaking(),
     capturing: state.capturing,

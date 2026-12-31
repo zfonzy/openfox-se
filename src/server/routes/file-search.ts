@@ -18,7 +18,7 @@ const IGNORED_PATTERNS = [
   '**/.cache/**',
   '**/__pycache__/**',
   '**/*.lock',
-  '**/.openfox/**',
+  '**/.openfox-se/**',
 ]
 
 export function createFileSearchRoutes(): Router {

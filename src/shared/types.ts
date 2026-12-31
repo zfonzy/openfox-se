@@ -53,7 +53,7 @@ export interface WorkflowParameter {
   required?: boolean
 }
 
-/** Where a workflow definition lives: bundled defaults, global config, or the project's .openfox/. */
+/** Where a workflow definition lives: bundled defaults, global config, or the project's .openfox-se/. */
 export type WorkflowScope = 'builtin' | 'user' | 'project'
 
 /** Launch scope: an explicit bucket to resolve from, or 'auto' for server precedence (project > user > builtin). */
@@ -963,7 +963,7 @@ export interface Config {
     level: 'debug' | 'info' | 'warn' | 'error'
   }
   mode?: 'development' | 'production' | 'test'
-  dev?: boolean // true when running in dev mode (OPENFOX_DEV=true or mode='development')
+  dev?: boolean // true when running in dev mode (OPENFOX_SE_DEV=true or mode='development')
   /** Configured providers (loaded from global config) */
   providers?: Provider[] | undefined
   /** Default model selection in format "providerId/modelName" */

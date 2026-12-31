@@ -39,9 +39,9 @@ export function getLauncherPath(env: InstallEnvironment = {}): string {
   const home = env.home ?? homedir()
   if (platform === 'win32') {
     const base = env.localAppData ?? process.env['LOCALAPPDATA'] ?? join(home, 'AppData', 'Local')
-    return join(base, 'OpenFox-se', 'bin', 'openfox.cmd')
+    return join(base, 'OpenFox-se', 'bin', 'openfox-se.cmd')
   }
-  return join(home, '.local', 'bin', 'openfox')
+  return join(home, '.local', 'bin', 'openfox-se')
 }
 
 function quoteShell(value: string): string {

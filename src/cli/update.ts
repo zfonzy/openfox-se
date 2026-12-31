@@ -20,12 +20,12 @@ function npm(args: string[], inherit = false): { ok: boolean; stdout: string } {
 }
 
 export async function runUpdate(options: { refreshLauncher?: () => Promise<number> } = {}): Promise<number> {
-  const view = npm(['view', 'openfox', 'version'])
+  const view = npm(['view', 'openfox-se', 'version'])
   if (!view.ok) {
     console.error(
       cliT({
-        en: 'Failed to check the latest version (npm view openfox version)',
-        fr: 'Échec de la vérification de la dernière version (npm view openfox version)',
+        en: 'Failed to check the latest version (npm view openfox-se version)',
+        fr: 'Échec de la vérification de la dernière version (npm view openfox-se version)',
       }),
     )
     return 1
@@ -48,7 +48,7 @@ export async function runUpdate(options: { refreshLauncher?: () => Promise<numbe
       fr: `Mise à jour d’OpenFox-se : ${VERSION} -> ${latest}`,
     }),
   )
-  if (!npm(['install', '-g', 'openfox@latest'], true).ok) {
+  if (!npm(['install', '-g', 'openfox-se@latest'], true).ok) {
     return 1
   }
   const refreshLauncher =

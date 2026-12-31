@@ -35,12 +35,12 @@ server {
 ## HAProxy
 
 ```
-backend openfox
+backend openfox-se
     bind *:443 ssl crt /path/to/cert.pem
     http-auth realm OpenFox-se
     http-auth userfile /path/to/haproxy.htpasswd
 
-    server openfox 127.0.0.1:10369
+    server openfox-se 127.0.0.1:10369
     http-request set-header X-Forwarded-Proto https
     http-request set-header X-Forwarded-For %[src]
     http-request set-header Host %[req.hdr(Host)]
@@ -53,9 +53,9 @@ backend openfox
 ```yaml
 http:
   routers:
-    openfox:
+    openfox-se:
       rule: 'Host(`yourdomain.com`)'
-      service: openfox
+      service: openfox-se
       tls: {}
       middlewares:
         - basicAuth:
@@ -63,7 +63,7 @@ http:
               - 'user:$hash'
 
   services:
-    openfox:
+    openfox-se:
       loadBalancer:
         servers:
           - url: 'http://127.0.0.1:10369'

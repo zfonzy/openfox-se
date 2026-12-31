@@ -28,7 +28,7 @@ async function writePlugin(
     JSON.stringify({
       name,
       version: '1.0.0',
-      openfox: { apiVersion, entry: 'index.js', displayName: name, ...extra },
+      openfoxSe: { apiVersion, entry: 'index.js', displayName: name, ...extra },
     }),
   )
   await writeFile(join(dir, 'index.js'), `export function register(registry) { ${body} }`)
@@ -53,7 +53,7 @@ describe('PluginHost', () => {
     const config = loadConfig()
     config.database.path = ':memory:'
     initDatabase(config)
-    configDirectory = await mkdtemp(join(tmpdir(), 'openfox-plugin-host-'))
+    configDirectory = await mkdtemp(join(tmpdir(), 'openfox-se-plugin-host-'))
     vi.clearAllMocks()
   })
 
@@ -209,14 +209,14 @@ describe('PluginHost', () => {
     await mkdir(dir, { recursive: true })
     await writeFile(
       join(dir, 'package.json'),
-      JSON.stringify({ name: 'no-entry-plugin', version: '1.0.0', openfox: { apiVersion: 2 } }),
+      JSON.stringify({ name: 'no-entry-plugin', version: '1.0.0', openfoxSe: { apiVersion: 2 } }),
     )
 
     const host = makeHost(configDirectory)
     const diagnostics = await host.start()
 
     expect(diagnostics[0]!.loaded).toBe(false)
-    expect(diagnostics[0]!.error).toContain('missing openfox.entry')
+    expect(diagnostics[0]!.error).toContain('missing openfox-se.entry')
   })
 
   it('honors the manifest RPC timeout and requires the rpc capability', async () => {
@@ -291,7 +291,7 @@ describe('PluginHost', () => {
     await mkdir(externalDir, { recursive: true })
     await writeFile(
       join(externalDir, 'package.json'),
-      JSON.stringify({ name: 'external-plugin', version: '1.0.0', openfox: { apiVersion: 2, entry: 'index.js' } }),
+      JSON.stringify({ name: 'external-plugin', version: '1.0.0', openfoxSe: { apiVersion: 2, entry: 'index.js' } }),
     )
     await writeFile(
       join(externalDir, 'index.js'),
