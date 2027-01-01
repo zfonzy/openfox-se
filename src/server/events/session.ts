@@ -822,6 +822,100 @@ export function truncateSessionMessages(sessionId: string, messageIndex: number)
   updateSessionMessageCount(sessionId, -removed)
 }
 
+function messageToSnapshotMessage(message: import('../../shared/types.js').Message): SnapshotMessage {
+  const timestamp = Date.parse(message.timestamp)
+  return {
+    id: message.id,
+    role: message.role,
+    content: message.content,
+    timestamp: Number.isFinite(timestamp) ? timestamp : Date.now(),
+    ...spreadOptionalMessageFields(message),
+    ...(message.completeReason !== undefined && { completeReason: message.completeReason }),
+    ...(message.metadata !== undefined && {
+      metadata: {
+        type: message.metadata.type,
+        name: message.metadata.name,
+        color: message.metadata.color,
+        ...(message.metadata.kind !== undefined && { kind: message.metadata.kind }),
+      },
+    }),
+  }
+}
+
+/**
+ * Remove one user request or assistant response from the session context.
+ * A deleted request also drops the responses and tool messages below it,
+ * up to the next user request. A deleted response also drops the tool
+ * messages that belong to it.
+ */
+export function deleteSessionMessage(sessionId: string, messageId: string): 'ok' | 'not-found' | 'unsupported' {
+  const eventStore = getEventStore()
+  const events = eventStore.getEvents(sessionId)
+  const { messages } = buildMessagesFromStoredEvents(events)
+  const index = messages.findIndex((message) => message.id === messageId)
+  if (index === -1) return 'not-found'
+
+  const target = messages[index]!
+  if (target.role !== 'user' && target.role !== 'assistant') return 'unsupported'
+
+  const removedIds = new Set<string>([target.id])
+  if (target.role === 'user') {
+    for (let cursor = index + 1; cursor < messages.length; cursor++) {
+      const next = messages[cursor]!
+      if (next.role === 'user' && !next.isSystemGenerated) break
+      removedIds.add(next.id)
+    }
+  } else if (target.role === 'assistant') {
+    const callIds = new Set((target.toolCalls ?? []).map((call) => call.id))
+    for (let cursor = index + 1; cursor < messages.length; cursor++) {
+      const next = messages[cursor]!
+      if (next.role !== 'tool') break
+      if (next.toolCallId && callIds.size > 0 && !callIds.has(next.toolCallId)) break
+      removedIds.add(next.id)
+    }
+  }
+
+  const remaining = messages.filter((message) => !removedIds.has(message.id))
+  const snapshotEvent = eventStore.getLatestSnapshot(sessionId)
+  const base = snapshotEvent?.data
+  const nextSnapshot: SessionSnapshot = {
+    mode: base?.mode ?? 'builder',
+    phase: base?.phase ?? 'build',
+    isRunning: false,
+    messages: remaining.map(messageToSnapshotMessage),
+    criteria: base?.criteria ?? [],
+    metadataEntries: base?.metadataEntries ?? {},
+    contextState: base?.contextState ?? {
+      currentTokens: 0,
+      maxTokens: 0,
+      compactionCount: 0,
+      dangerZone: false,
+      canCompact: false,
+      dynamicContextChanged: false,
+    },
+    currentContextWindowId: base?.currentContextWindowId ?? 'default',
+    todos: base?.todos ?? [],
+    snapshotSeq: base?.snapshotSeq ?? 0,
+    snapshotAt: Date.now(),
+    ...(base?.readFiles !== undefined && { readFiles: base.readFiles }),
+    ...(base?.cachedSystemPrompt !== undefined && { cachedSystemPrompt: base.cachedSystemPrompt }),
+    ...(base?.dynamicContextHash !== undefined && { dynamicContextHash: base.dynamicContextHash }),
+    ...(base?.sessionInit !== undefined && { sessionInit: base.sessionInit }),
+    ...(base?.sessionTitle !== undefined && { sessionTitle: base.sessionTitle }),
+    ...(base?.visionFallbacks !== undefined && { visionFallbacks: base.visionFallbacks }),
+  }
+
+  if (snapshotEvent) {
+    eventStore.deleteEventsAfterSeq(sessionId, snapshotEvent.seq)
+  }
+  eventStore.append(sessionId, {
+    type: 'turn.snapshot',
+    data: nextSnapshot,
+  })
+  updateSessionMessageCount(sessionId, -removedIds.size)
+  return 'ok'
+}
+
 // ============================================================================
 // Recent User Prompts
 // ============================================================================

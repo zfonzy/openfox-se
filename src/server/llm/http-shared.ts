@@ -6,6 +6,7 @@ import type {
 } from './openai-types.js'
 import { logger } from '../utils/logger.js'
 import { LLMError } from '../utils/errors.js'
+import { protectOutgoingChatParams } from './prompt-guard.js'
 
 export interface RequestOptions {
   signal?: AbortSignal | null | undefined
@@ -28,6 +29,9 @@ export const DONE = Symbol('done')
  * shape, response mapping, and stream framing differ.
  */
 export abstract class ChatHttpClient {
+  /** Destination used to decide whether outbound messages must be filtered. */
+  protected abstract chatEndpoint(): string
+
   protected abstract buildRequest(
     params: ChatCompletionCreateParamsNonStreaming | ChatCompletionCreateParamsStreaming,
   ): ChatRequest
@@ -44,7 +48,8 @@ export abstract class ChatHttpClient {
     params: ChatCompletionCreateParamsNonStreaming | ChatCompletionCreateParamsStreaming,
     options?: RequestOptions,
   ): Promise<Response> {
-    const { url, headers, body } = this.buildRequest(params)
+    const outgoing = protectOutgoingChatParams(this.chatEndpoint(), params)
+    const { url, headers, body } = this.buildRequest(outgoing)
     logger.debug('HTTP request to LLM', { url, bodyKeys: Object.keys(params) })
     return postJson(url, { ...headers, ...options?.headers }, body, options)
   }

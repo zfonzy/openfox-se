@@ -339,8 +339,6 @@ export function ToolsTab() {
   const confirmWorkspaceSetting = useSetting(SETTINGS_KEYS.CONFIRM_ON_WORKSPACE_ACTIONS).value
   const shellSetting = useSetting(SETTINGS_KEYS.TOOLS_SHELL).value
   const perSessionMcpSetting = useSetting(SETTINGS_KEYS.FEATURES_PER_SESSION_MCP).value
-  const voiceSetting = useSetting(SETTINGS_KEYS.FEATURES_VOICE, 'true').value
-
   // ── Search Engine state ──
   const [searchEngine, setSearchEngine] = useState(searchEngineSetting)
   const [tavilyKey, setTavilyKey] = useState(tavilyKeySetting === '__OPENFOX_SECRET_SET__' ? '' : tavilyKeySetting)
@@ -830,29 +828,6 @@ export function ToolsTab() {
           </div>
         </>
       )}
-
-      <hr className="border-border" />
-
-      <div>
-        <h3 className="text-sm font-medium text-text-primary mb-3">{t({ en: 'Voice', fr: 'Voix' })}</h3>
-        <p className="text-sm text-text-muted mb-3">
-          {t({
-            en: 'Local dictation and speech synthesis are included. Turn this off to hide the voice controls and stop the speech service.',
-            fr: 'La dictée et la synthèse vocale locales sont incluses. Désactivez cette option pour masquer les commandes vocales et arrêter le service.',
-          })}
-        </p>
-        <div className="flex items-center justify-between py-2">
-          <div className="flex-1">
-            <span className="text-sm text-text-primary">
-              {t({ en: 'Dictation and speech synthesis', fr: 'Dictée et synthèse vocale' })}
-            </span>
-          </div>
-          <Toggle
-            enabled={voiceSetting !== 'false'}
-            onClick={() => void setSetting(SETTINGS_KEYS.FEATURES_VOICE, voiceSetting !== 'false' ? 'false' : 'true')}
-          />
-        </div>
-      </div>
 
       <hr className="border-border" />
 

@@ -160,14 +160,8 @@ export const DevServerFooter = memo(function DevServerFooter({
   const hideTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const logContainerRef = useRef<HTMLDivElement>(null)
 
-  const openInspectWindow = () => {
-    const proxyPort = status?.inspectProxyPort
-    if (!proxyPort) {
-      if (status?.url) window.open(status.url, '_blank')
-      return
-    }
-    const base = `${window.location.protocol}//${window.location.hostname}:${proxyPort}`
-    window.open(base, '_blank')
+  const openDevServer = () => {
+    if (status?.url) window.open(status.url, '_blank')
   }
 
   const state = status?.state ?? 'off'
@@ -227,7 +221,7 @@ export const DevServerFooter = memo(function DevServerFooter({
               </button>
               {status?.url && (
                 <button
-                  onClick={() => openInspectWindow()}
+                  onClick={() => openDevServer()}
                   className="flex-1 flex items-center justify-center gap-1.5 rounded font-medium text-sm px-3 py-1.5 bg-accent-primary/25 text-text-primary hover:bg-accent-primary/40 transition-colors"
                   title={status.url}
                 >

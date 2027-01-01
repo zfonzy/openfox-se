@@ -68,3 +68,6 @@ worktrees/
 .agent-office/
 
 /plugins/
+# Python
+__pycache__/
+*.pyc

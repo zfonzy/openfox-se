@@ -18,7 +18,7 @@ describe('bundled voice plugin', () => {
     const config = loadConfig()
     config.database.path = ':memory:'
     initDatabase(config)
-    configDirectory = await mkdtemp(join(tmpdir(), 'openfox-voice-host-'))
+    configDirectory = await mkdtemp(join(tmpdir(), 'openfox-se-voice-host-'))
   })
 
   afterEach(async () => {
@@ -37,14 +37,14 @@ describe('bundled voice plugin', () => {
       bundledPluginsDirectory: bundled!,
     })
     await host.start()
-    const voice = host.getPlugins().find((plugin) => plugin.id === 'openfox-voice')
+    const voice = host.getPlugins().find((plugin) => plugin.id === 'openfox-se-voice')
     expect(voice?.loaded).toBe(true)
     expect(voice?.enabled).toBe(true)
     expect(host.getUiContributions().components.some((component) => component.id === 'voice-bar')).toBe(true)
   })
 
   it('keeps a previously disabled voice plugin off until the option is turned on', async () => {
-    setSetting('plugin.disabled', JSON.stringify(['openfox-voice']))
+    setSetting('plugin.disabled', JSON.stringify(['openfox-se-voice']))
     const host = new PluginHost({
       configDirectory,
       mode: 'production',
@@ -53,7 +53,7 @@ describe('bundled voice plugin', () => {
       bundledPluginsDirectory: bundledPluginsDirectory()!,
     })
     await host.start()
-    const voice = host.getPlugins().find((plugin) => plugin.id === 'openfox-voice')
+    const voice = host.getPlugins().find((plugin) => plugin.id === 'openfox-se-voice')
     expect(voice?.loaded).toBe(false)
     expect(voice?.enabled).toBe(false)
   })
@@ -68,9 +68,55 @@ describe('bundled voice plugin', () => {
       bundledPluginsDirectory: bundledPluginsDirectory()!,
     })
     await host.start()
-    const voice = host.getPlugins().find((plugin) => plugin.id === 'openfox-voice')
+    const voice = host.getPlugins().find((plugin) => plugin.id === 'openfox-se-voice')
     expect(voice?.loaded).toBe(false)
     expect(voice?.enabled).toBe(false)
     expect(host.getUiContributions().components.some((component) => component.id === 'voice-bar')).toBe(false)
+  })
+
+  it('offers the voice bar toggle and the CPU/GPU choice in its settings schema', async () => {
+    const host = new PluginHost({
+      configDirectory,
+      mode: 'production',
+      logger,
+      cwd: join(configDirectory, 'none'),
+      bundledPluginsDirectory: bundledPluginsDirectory()!,
+    })
+    await host.start()
+    const fields = host.getSettingsSchema('openfox-se-voice')?.fields ?? []
+    const barField = fields.find((field) => field.key === 'barVisible')
+    const deviceField = fields.find((field) => field.key === 'sttDevice')
+    expect(barField?.type).toBe('boolean')
+    expect(deviceField?.type).toBe('select')
+    expect(deviceField?.options?.map((option) => option.value)).toEqual(['cpu', 'cuda'])
+  })
+
+  it('hides the voice bar when the bar toggle is off and shows it again when on', async () => {
+    const host = new PluginHost({
+      configDirectory,
+      mode: 'production',
+      logger,
+      cwd: join(configDirectory, 'none'),
+      bundledPluginsDirectory: bundledPluginsDirectory()!,
+    })
+    await host.start()
+    const context = { sessionId: 'session-1', workdir: configDirectory }
+    const shown = (await host.invokeRpc('openfox-se-voice', 'voice.frame', {}, context)) as {
+      content: { type: string }
+    }
+    expect(shown.content.type).toBe('iframe')
+
+    host.updateSettings('openfox-se-voice', { serviceUrl: 'http://127.0.0.1:8791', barVisible: false })
+    const hidden = (await host.invokeRpc('openfox-se-voice', 'voice.frame', {}, context)) as {
+      content: { type: string; children?: unknown[] }
+    }
+    expect(hidden.content.type).toBe('stack')
+    expect(hidden.content.children).toEqual([])
+
+    host.updateSettings('openfox-se-voice', { serviceUrl: 'http://127.0.0.1:8791', barVisible: true })
+    const back = (await host.invokeRpc('openfox-se-voice', 'voice.frame', {}, context)) as {
+      content: { type: string }
+    }
+    expect(back.content.type).toBe('iframe')
   })
 })

@@ -4,6 +4,16 @@ import { activatePluginAction, badgeToneClasses, pluginIcon, type PluginActionCo
 import type { DeclarativeNode, PluginBadgeTone } from '@shared/plugin.js'
 import { ChevronDownIcon } from '../shared/icons'
 import { Toggle } from '../shared/Toggle'
+import { getSessionToken } from '../../lib/api'
+
+function pluginAssetSrc(url: string): string {
+  if (!url.startsWith('/api/plugins/') || !url.includes('/assets/')) return url
+  const token = getSessionToken()
+  if (!token) return url
+  const parsed = new URL(url, window.location.origin)
+  if (!parsed.searchParams.get('token')) parsed.searchParams.set('token', token)
+  return `${parsed.pathname}${parsed.search}${parsed.hash}`
+}
 
 const PROGRESS_COLORS: Record<string, string> = {
   neutral: 'bg-text-muted',
@@ -623,7 +633,7 @@ export function DeclarativeRenderer({ node, values = {}, context = {} }: Declara
       const width = typeof node.width === 'number' ? `${node.width}px` : (node.width ?? '100%')
       return (
         <iframe
-          src={node.url}
+          src={pluginAssetSrc(node.url)}
           style={{ height, width }}
           sandbox="allow-scripts allow-forms allow-same-origin"
           className="border-0 rounded"

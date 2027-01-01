@@ -1,4 +1,6 @@
 import { readFile } from 'node:fs/promises'
+import https from 'node:https'
+import http from 'node:http'
 import { createHash, createSign, privateDecrypt, constants } from 'node:crypto'
 import { password, isCancel, cancel } from '@clack/prompts'
 import type { Mode } from './main.js'
@@ -35,14 +37,49 @@ export function portCandidates(preferred: number, fallback: number): number[] {
  * Return the first port where the OpenFox-se /api/health endpoint responds, or
  * null when no server is found on any candidate.
  */
+function probeHealth(host: string, port: number): Promise<'http' | 'https' | null> {
+  const tryRequest = (protocol: 'http' | 'https') =>
+    new Promise<boolean>((resolve) => {
+      const client = protocol === 'https' ? https : http
+      const req = client.get(
+        {
+          host,
+          port,
+          path: '/api/health',
+          timeout: 400,
+          ...(protocol === 'https' ? { rejectUnauthorized: false } : {}),
+        },
+        (res) => {
+          res.resume()
+          resolve((res.statusCode ?? 500) < 400)
+        },
+      )
+      req.on('error', () => resolve(false))
+      req.on('timeout', () => {
+        req.destroy()
+        resolve(false)
+      })
+    })
+
+  return tryRequest('https').then(async (httpsOk) => {
+    if (httpsOk) return 'https'
+    if (await tryRequest('http')) return 'http'
+    return null
+  })
+}
+
 export async function findLivePort(host: string, candidates: number[]): Promise<number | null> {
+  const live = await findLiveServer(host, candidates)
+  return live?.port ?? null
+}
+
+export async function findLiveServer(
+  host: string,
+  candidates: number[],
+): Promise<{ port: number; protocol: 'http' | 'https' } | null> {
   for (const port of candidates) {
-    try {
-      const res = await fetch(`http://${host}:${port}/api/health`, { signal: AbortSignal.timeout(400) })
-      if (res.ok) return port
-    } catch {
-      // Port is not serving OpenFox-se — keep probing
-    }
+    const protocol = await probeHealth(host, port)
+    if (protocol) return { port, protocol }
   }
   return null
 }
@@ -102,8 +139,10 @@ export async function runMcpCommand(mode: Mode, options: { password?: string; po
   const configuredPort = config.server?.port ?? MODE_DEFAULT_PORTS[mode]
   const requestedPort = options.port ?? configuredPort
 
-  const livePort = await findLivePort(probeHost(host), portCandidates(MODE_DEFAULT_PORTS[mode], requestedPort))
+  const live = await findLiveServer(probeHost(host), portCandidates(MODE_DEFAULT_PORTS[mode], requestedPort))
+  const livePort = live?.port ?? null
   const port = livePort ?? requestedPort
+  const protocol = live?.protocol ?? 'https'
   if (!livePort) {
     console.warn(
       cliT({
@@ -137,7 +176,7 @@ export async function runMcpCommand(mode: Mode, options: { password?: string; po
     sessionToken = signSessionToken(privateKey, entered)
   }
 
-  const bootstrap = buildOpenFoxMcpBootstrap({ host, port, authRequired, sessionToken })
+  const bootstrap = buildOpenFoxMcpBootstrap({ host, port, authRequired, sessionToken, protocol })
 
   console.log(cliT({ en: 'OpenFox-se MCP client config', fr: 'Configuration client MCP OpenFox-se' }))
   console.log(cliT({ en: '=========================', fr: '=========================' }))

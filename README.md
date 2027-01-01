@@ -16,8 +16,8 @@ _Workflows — Contract-driven execution pipeline_
 ## Quick Start
 
 ```bash
-npm i -g openfox
-openfox
+npm i -g openfox-se
+openfox-se
 ```
 
 On first run, OpenFox-se automatically detects your local LLM backend (vLLM, sglang, ollama, llamacpp) and configures itself.
@@ -39,25 +39,25 @@ Dictation and French speech synthesis are included. They start with OpenFox-se a
 
 ```bash
 # Start server for current project
-openfox
+openfox-se
 
 # Start on custom port
-openfox --port 8080
+openfox-se --port 8080
 
 # Start without opening browser
-openfox --no-browser
+openfox-se --no-browser
 
 # Show current configuration
-openfox config
+openfox-se config
 
 # Manage LLM providers
-openfox provider add      # Add new provider
-openfox provider list     # List configured providers
-openfox provider use      # Switch active provider
-openfox provider remove   # Remove provider
+openfox-se provider add      # Add new provider
+openfox-se provider list     # List configured providers
+openfox-se provider use      # Switch active provider
+openfox-se provider remove   # Remove provider
 
 # Check the included voice service
-openfox voice status
+openfox-se voice status
 ```
 
 ## CLI Options

@@ -340,6 +340,10 @@ export class OpenAIResponsesHttpClient extends ChatHttpClient {
     this.apiKey = options.apiKey
   }
 
+  protected chatEndpoint(): string {
+    return `${this.baseURL}/responses`
+  }
+
   protected buildRequest(
     params: ChatCompletionCreateParamsNonStreaming | ChatCompletionCreateParamsStreaming,
   ): ChatRequest {

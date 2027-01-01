@@ -955,6 +955,11 @@ export interface Config {
     port: number
     host?: string
     openBrowser?: boolean
+    tls?: {
+      enabled?: boolean | undefined
+      cert?: string | undefined
+      key?: string | undefined
+    }
   }
   database: {
     path: string

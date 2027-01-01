@@ -23,6 +23,10 @@ export class OpenAIHttpClient extends ChatHttpClient {
     this.apiKey = options.apiKey
   }
 
+  protected chatEndpoint(): string {
+    return `${this.baseURL}/chat/completions`
+  }
+
   protected buildRequest(
     params: ChatCompletionCreateParamsNonStreaming | ChatCompletionCreateParamsStreaming,
   ): ChatRequest {

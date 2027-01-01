@@ -3,6 +3,7 @@ export interface OpenFoxMcpBootstrapInput {
   port: number
   authRequired: boolean
   sessionToken: string | null
+  protocol?: 'http' | 'https'
 }
 
 export interface OpenFoxMcpBootstrapConfig {
@@ -26,7 +27,7 @@ export function buildOpenFoxMcpBootstrap(input: OpenFoxMcpBootstrapInput): OpenF
   const config: OpenFoxMcpBootstrapConfig = {
     name: 'openfox',
     transport: 'http',
-    url: `http://${normalizeHost(input.host)}:${input.port}/mcp`,
+    url: `${input.protocol ?? 'http'}://${normalizeHost(input.host)}:${input.port}/mcp`,
   }
   if (input.authRequired && input.sessionToken) {
     config.headers = { Authorization: `Bearer ${input.sessionToken}` }

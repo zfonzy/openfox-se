@@ -620,7 +620,7 @@ contains the resolved `workdir` and `url`; `devserver.started` also includes
 the resolved `command` and `port`, while `devserver.stopped` includes a
 `reason` (`stop`, `exit`, or `error`) plus exit/error details when available.
 `devserver.state.changed` follows the existing state-change path and reports
-`state` (`off`, `running`, `warning`, or `error`), `inspectProxyPort`,
+`state` (`off`, `running`, `warning`, or `error`),
 and `errorMessage` when present. When OpenFox-se can resolve the owning project,
 the normal top-level `projectId` is included so plugins can read project-scoped
 settings. The current hook payload contract keeps `sessionId` as a required

@@ -25,17 +25,17 @@ describe('pwa', () => {
   describe('getManifestUrl', () => {
     it('returns localhost:10369 for production mode', async () => {
       const { getManifestUrl } = await import('./pwa.js')
-      expect(getManifestUrl('production')).toBe('http://127.0.0.1:10369/manifest.webmanifest')
+      expect(getManifestUrl('production')).toBe('https://127.0.0.1:10369/manifest.webmanifest')
     })
 
     it('returns localhost:10469 for development mode', async () => {
       const { getManifestUrl } = await import('./pwa.js')
-      expect(getManifestUrl('development')).toBe('http://127.0.0.1:10469/manifest.webmanifest')
+      expect(getManifestUrl('development')).toBe('https://127.0.0.1:10469/manifest.webmanifest')
     })
 
     it('returns localhost:10369 for test mode (falls back to production port)', async () => {
       const { getManifestUrl } = await import('./pwa.js')
-      expect(getManifestUrl('test')).toBe('http://127.0.0.1:10369/manifest.webmanifest')
+      expect(getManifestUrl('test')).toBe('https://127.0.0.1:10369/manifest.webmanifest')
     })
   })
 
@@ -47,7 +47,7 @@ describe('pwa', () => {
       const config = {
         appId: '01KQFQR5GN467NYZ307787F0ZX',
         profileId: '00000000000000000000000000',
-        manifestUrl: 'http://127.0.0.1:10369/manifest.webmanifest',
+        manifestUrl: 'https://127.0.0.1:10369/manifest.webmanifest',
         installedAt: '2026-04-30T12:00:00.000Z',
       }
 
@@ -69,7 +69,7 @@ describe('pwa', () => {
       await savePwaConfig('production', {
         appId: '01KQFQR5GN467NYZ307787F0ZX',
         profileId: '00000000000000000000000000',
-        manifestUrl: 'http://127.0.0.1:10369/manifest.webmanifest',
+        manifestUrl: 'https://127.0.0.1:10369/manifest.webmanifest',
         installedAt: '2026-04-30T12:00:00.000Z',
       })
 

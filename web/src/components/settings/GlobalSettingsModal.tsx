@@ -9,16 +9,18 @@ import { DisplayTab } from './tabs/DisplayTab'
 import { AdvancedTab } from './tabs/AdvancedTab'
 import { KeybindingsTab } from './tabs/KeybindingsTab'
 import { ToolsTab } from './tabs/ToolsTab'
+import { VoiceTab } from './tabs/VoiceTab'
 import { PluginsTab } from './tabs/PluginsTab'
 import { useUpdateStore } from '../../stores/update'
 import { wsClient } from '../../lib/ws'
 import { PluginZone } from '../plugins/PluginZone'
 import { PluginSettingsTabContent } from './PluginSettingsTabContent'
+import { visiblePluginSettingsTabs } from './plugin-tabs'
 import { usePlugins } from '../../hooks/usePlugins'
 import { useLocalizedString } from '../../hooks/useLocalizedString'
 
 export type CoreTab =
-  'instructions' | 'skills' | 'plugins' | 'notifications' | 'display' | 'keybindings' | 'advanced' | 'tools'
+  'instructions' | 'skills' | 'plugins' | 'notifications' | 'display' | 'keybindings' | 'advanced' | 'tools' | 'voice'
 
 export type Tab = CoreTab | `plugin:${string}:${string}`
 
@@ -48,12 +50,13 @@ export function GlobalSettingsModal({ isOpen, onClose, initialTab }: GlobalSetti
     }
   }, [isOpen, initialTab])
 
-  const pluginTabs = [...(contributions.settingsTabs ?? [])].sort((a, b) => (a.order ?? 50) - (b.order ?? 50))
+  const pluginTabs = visiblePluginSettingsTabs(contributions.settingsTabs)
   const activePluginTab = pluginTabs.find((tab) => `plugin:${tab.pluginId}:${tab.id}` === activeTab)
 
   const tabs: { id: Tab; label: string; showDot?: boolean }[] = [
     { id: 'instructions', label: t({ en: 'Instructions', fr: 'Instructions' }) },
     { id: 'tools', label: t({ en: 'Tools', fr: 'Outils' }) },
+    { id: 'voice', label: t({ en: 'Voice', fr: 'Voix' }) },
     { id: 'skills', label: t({ en: 'Skills', fr: 'Compétences' }) },
     { id: 'plugins', label: t({ en: 'Plugins', fr: 'Plugins' }) },
     { id: 'notifications', label: t({ en: 'Notifications', fr: 'Notifications' }) },
@@ -111,6 +114,7 @@ export function GlobalSettingsModal({ isOpen, onClose, initialTab }: GlobalSetti
             {activeTab === 'display' && <DisplayTab />}
             {activeTab === 'keybindings' && <KeybindingsTab />}
             {activeTab === 'tools' && <ToolsTab />}
+            {activeTab === 'voice' && <VoiceTab />}
             {activeTab === 'advanced' && <AdvancedTab onClose={onClose} />}
             {activePluginTab && <PluginSettingsTabContent tab={activePluginTab} />}
           </PluginZone>

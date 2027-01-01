@@ -1,4 +1,4 @@
-import { describe, expect, it, vi, afterEach } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { constants, createHash, createVerify, generateKeyPairSync, publicEncrypt } from 'node:crypto'
 import { verifyPassword, signSessionToken, renderMcpClientConfig, portCandidates, findLivePort } from './mcp.js'
 
@@ -85,29 +85,24 @@ describe('cli/mcp', () => {
   })
 
   describe('findLivePort', () => {
-    afterEach(() => {
-      vi.unstubAllGlobals()
-    })
-
     it('returns the first port whose health endpoint responds', async () => {
-      vi.stubGlobal(
-        'fetch',
-        vi.fn(async (url: string) => {
-          const port = new URL(url).port
-          return { ok: port === '10469' }
-        }),
-      )
-      expect(await findLivePort('127.0.0.1', [10468, 10469, 10470])).toBe(10469)
+      const { createServer } = await import('node:http')
+      const server = createServer((req, res) => {
+        res.statusCode = req.url === '/api/health' ? 200 : 404
+        res.end('ok')
+      })
+      await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve))
+      const address = server.address()
+      const port = typeof address === 'object' && address ? address.port : 0
+      try {
+        expect(await findLivePort('127.0.0.1', [port + 1, port])).toBe(port)
+      } finally {
+        await new Promise<void>((resolve, reject) => server.close((error) => (error ? reject(error) : resolve())))
+      }
     })
 
     it('skips unreachable ports and returns null when none respond', async () => {
-      vi.stubGlobal(
-        'fetch',
-        vi.fn(async () => {
-          throw new Error('connection refused')
-        }),
-      )
-      expect(await findLivePort('127.0.0.1', [10468, 10469])).toBeNull()
+      expect(await findLivePort('127.0.0.1', [1, 2])).toBeNull()
     })
   })
 })

@@ -153,7 +153,6 @@ export const useDevServerStore = create<DevServerStore>()((set, get) => {
                 state: payload.state,
                 errorMessage: payload.errorMessage,
                 ...(payload.url !== undefined ? { url: payload.url } : {}),
-                ...(payload.inspectProxyPort !== undefined ? { inspectProxyPort: payload.inspectProxyPort } : {}),
               }
             : {
                 state: payload.state,
@@ -161,7 +160,6 @@ export const useDevServerStore = create<DevServerStore>()((set, get) => {
                 hotReload: false,
                 config: null,
                 errorMessage: payload.errorMessage,
-                inspectProxyPort: payload.inspectProxyPort ?? null,
               }
           devServerStatusResource.write(next, payload.workdir)
           break

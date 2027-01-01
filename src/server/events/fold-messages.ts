@@ -24,7 +24,25 @@ function cloneMessage(message: Message): Message {
   }
 }
 
-export function spreadOptionalMessageFields(message: SnapshotMessage) {
+type OptionalMessageFieldName =
+  | 'thinkingContent'
+  | 'toolCalls'
+  | 'segments'
+  | 'stats'
+  | 'tokenCount'
+  | 'isStreaming'
+  | 'partial'
+  | 'subAgentId'
+  | 'subAgentType'
+  | 'isSystemGenerated'
+  | 'messageKind'
+  | 'contextWindowId'
+  | 'isCompactionSummary'
+  | 'attachments'
+  | 'preparingToolCalls'
+  | 'metadata'
+
+export function spreadOptionalMessageFields(message: Pick<SnapshotMessage, OptionalMessageFieldName>) {
   return {
     ...(message.thinkingContent !== undefined && { thinkingContent: message.thinkingContent }),
     ...(message.toolCalls !== undefined && { toolCalls: message.toolCalls }),

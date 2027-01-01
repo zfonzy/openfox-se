@@ -359,7 +359,7 @@ describe('POST /api/workspace/config/validate', () => {
       const origXdg = process.env[dataDirEnv]
       process.env[dataDirEnv] = testDir
       try {
-        const defaultDir = join(testDir, 'openfox', 'workspaces', 'my-project')
+        const defaultDir = join(testDir, 'openfox-se', 'workspaces', 'my-project')
         const ws1 = join(defaultDir, 'fix-bug')
         await mkdir(join(ws1, '.git'), { recursive: true })
         await writeFile(join(ws1, '.git', 'HEAD'), 'ref: refs/heads/main\n')

@@ -2,6 +2,7 @@ import { createServer } from '../server/index.js'
 import { loadConfig } from '../server/config.js'
 import { logger } from '../server/utils/logger.js'
 import { displayStartupBanner } from '../server/utils/network.js'
+import { getServerProtocol } from '../server/tls.js'
 import { detectProviderDefaultsFromUrl } from '../server/llm/backend.js'
 import { loadGlobalConfig, getActiveProvider, getDefaultModel } from './config.js'
 import { getDatabasePath, getGlobalConfigPath, ensureDataDirExists } from './paths.js'
@@ -22,6 +23,10 @@ export async function runServe(options: ServeOptions): Promise<void> {
   await ensureDataDirExists(mode)
 
   const globalConfig = await loadGlobalConfig(mode)
+  if (mode !== 'test') {
+    const { prepareCleanStartup } = await import('./stop-existing.js')
+    await prepareCleanStartup({ port: port ?? globalConfig.server.port ?? (mode === 'development' ? 10469 : 10369) })
+  }
   const activeProvider = getActiveProvider(globalConfig)
   const env = loadConfig()
 
@@ -70,6 +75,7 @@ export async function runServe(options: ServeOptions): Promise<void> {
       port: port ?? env.server.port,
       host: env.server.host ?? globalConfig.server.host ?? '127.0.0.1',
       openBrowser: openBrowser ?? globalConfig.server.openBrowser,
+      ...(globalConfig.server.tls ? { tls: globalConfig.server.tls } : {}),
     },
     database: {
       // Use env OPENFOX_DB_PATH if explicitly set (e.g., ":memory:" for tests), otherwise use standard path
@@ -105,21 +111,28 @@ export async function runServe(options: ServeOptions): Promise<void> {
       : {}),
   }
 
+  if (mode !== 'test') {
+    const { ensurePortFree } = await import('./stop-existing.js')
+    await ensurePortFree(merged.server.port, 'openfox')
+  }
+
   await createServer(merged)
 
   // Display startup banner
+  const protocol = getServerProtocol()
   displayStartupBanner({
     host: merged.server.host,
     port: merged.server.port,
+    protocol,
     databasePath: merged.database.path,
     configPath: getGlobalConfigPath(mode),
   })
 
   if (merged.server.openBrowser) {
-    open(`http://${merged.server.host === '127.0.0.1' ? 'localhost' : merged.server.host}:${merged.server.port}`).catch(
-      () => {
-        logger.warn('Could not open browser automatically')
-      },
-    )
+    open(
+      `${protocol}://${merged.server.host === '127.0.0.1' ? 'localhost' : merged.server.host}:${merged.server.port}`,
+    ).catch(() => {
+      logger.warn('Could not open browser automatically')
+    })
   }
 }

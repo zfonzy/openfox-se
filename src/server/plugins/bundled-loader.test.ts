@@ -20,12 +20,12 @@ describe('bundled plugin root', () => {
       [bundled, 'bundled'],
       [user, 'user'],
     ] as const) {
-      const dir = join(root, 'openfox-voice')
+      const dir = join(root, 'openfox-se-voice')
       await mkdir(dir, { recursive: true })
       await writeFile(
         join(dir, 'package.json'),
         JSON.stringify({
-          name: 'openfox-voice',
+          name: 'openfox-se-voice',
           version: '1.0.0',
           openfox: { apiVersion: 2, entry: 'index.js', displayName: marker },
         }),

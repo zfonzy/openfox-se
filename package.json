@@ -1,11 +1,11 @@
 {
-  "name": "openfox",
+  "name": "openfox-se",
   "version": "2.0.165",
   "description": "Local-LLM-first agentic coding assistant",
   "type": "module",
   "bin": {
-    "openfox": "./dist/cli/index.js",
-    "openfox-dev": "./dist/cli/dev.js"
+    "openfox-se": "./dist/cli/index.js",
+    "openfox-se-dev": "./dist/cli/dev.js"
   },
   "exports": {
     ".": {

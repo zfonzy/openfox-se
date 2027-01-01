@@ -1193,14 +1193,18 @@ export function ProviderModal({
     // data doesn't clobber user-collapsed families.
     const preservedMerged = models.filter((m) => m.modes?.length)
     try {
-      const params = new URLSearchParams({ url })
-      if (formApiKey) params.set('apiKey', formApiKey)
-      else if (editProvider?.id) params.set('providerId', editProvider.id)
-      if (formBackend) params.set('backend', formBackend)
+      const probe: { url: string; backend?: string; apiKey?: string; providerId?: string } = { url }
+      if (formApiKey) probe.apiKey = formApiKey
+      else if (editProvider?.id) probe.providerId = editProvider.id
+      if (formBackend) probe.backend = formBackend
       // Authorized transient read: provider models catalog is an interactive connectivity test result, not shared state.
       const response = formTransportAdapter
         ? await authFetch(`/api/providers/${await ensureDraftProvider()}/models`)
-        : await authFetch(`/api/providers/models?${params.toString()}`)
+        : await authFetch('/api/providers/models', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(probe),
+          })
       if (response.ok) {
         const data = (await response.json()) as { models: ModelInfo[]; url: string }
         if (data.models?.length) {

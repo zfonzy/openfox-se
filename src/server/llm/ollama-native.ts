@@ -327,6 +327,10 @@ export class OllamaHttpClient extends ChatHttpClient {
     this.apiKey = options.apiKey
   }
 
+  protected chatEndpoint(): string {
+    return `${this.baseURL}/api/chat`
+  }
+
   protected buildRequest(
     params: ChatCompletionCreateParamsNonStreaming | ChatCompletionCreateParamsStreaming,
   ): ChatRequest {

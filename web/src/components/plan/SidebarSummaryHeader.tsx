@@ -324,7 +324,11 @@ export function SidebarSummaryHeader({ visible }: SidebarSummaryHeaderProps) {
                     >
                       <MetadataSectionHeader entries={entries} title={formatMetadataKeyLabel(key)} />
                     </button>
-                    {key === 'todos' ? <SidebarTasks entries={entries} /> : <MetadataEntries entries={entries} />}
+                    {key === 'todos' ? (
+                      <SidebarTasks entries={entries} sessionId={session.id} />
+                    ) : (
+                      <MetadataEntries entries={entries} />
+                    )}
                   </div>
                 )
               })}

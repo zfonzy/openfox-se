@@ -185,6 +185,8 @@ describe('Plugin system', () => {
     expect(settings.secretsSet).toEqual(['token'])
     expect(JSON.stringify(settings)).not.toContain('top-secret')
 
+    const cleared = await fetch(`${server.url}/api/notifications`, { method: 'DELETE' })
+    expect(cleared.ok).toBe(true)
     const notificationPromise = client.waitFor('plugin.notification')
     await post(`${server.url}/api/plugins/${PLUGIN_NAME}/rpc/notify`, { params: {} })
     const notification = (await notificationPromise) as { payload: { notification: { title: unknown } } }

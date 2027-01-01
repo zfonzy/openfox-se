@@ -16,7 +16,6 @@ const CONFIG: DevServerConfig = {
   command: 'npm run dev',
   url: 'http://localhost:3000',
   hotReload: false,
-  disableInspect: false,
 }
 
 const STATUS_OFF: DevServerStatus = {
@@ -25,7 +24,6 @@ const STATUS_OFF: DevServerStatus = {
   hotReload: false,
   config: null,
   errorMessage: undefined,
-  inspectProxyPort: null,
 }
 
 const STATUS_RUNNING: DevServerStatus = {
@@ -34,7 +32,6 @@ const STATUS_RUNNING: DevServerStatus = {
   hotReload: false,
   config: CONFIG,
   errorMessage: undefined,
-  inspectProxyPort: null,
 }
 
 const jsonResponse = (body: unknown) => ({ ok: true, json: async () => body }) as Response

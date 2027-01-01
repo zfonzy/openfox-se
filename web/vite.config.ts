@@ -14,7 +14,7 @@ const baseConfig = defineConfig({
       workbox: {
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
       },
-      includeAssets: ['assets/openfox-192.png', 'assets/openfox-512.png'],
+      includeAssets: ['assets/openfox-se-192.png', 'assets/openfox-se-512.png'],
       manifest: {
         name: 'OpenFox-se',
         short_name: 'OpenFox-se',
@@ -25,13 +25,13 @@ const baseConfig = defineConfig({
         orientation: 'portrait',
         icons: [
           {
-            src: 'assets/openfox-192.png',
+            src: 'assets/openfox-se-192.png',
             sizes: '192x192',
             type: 'image/png',
             purpose: 'any',
           },
           {
-            src: 'assets/openfox-512.png',
+            src: 'assets/openfox-se-512.png',
             sizes: '512x512',
             type: 'image/png',
             purpose: 'any',

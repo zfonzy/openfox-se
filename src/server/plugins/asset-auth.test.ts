@@ -16,4 +16,40 @@ describe('pluginAssetToken', () => {
     expect(pluginAssetToken({ path: '/plugins/demo/assets/panel.html', query: { token: '' } })).toBeUndefined()
     expect(pluginAssetToken({ path: '/plugins/demo/assets/panel.html', query: {} })).toBeUndefined()
   })
+
+  it('reads the token from a same-host plugin iframe referer', () => {
+    expect(
+      pluginAssetToken({
+        path: '/plugins/demo/assets/voice.css',
+        query: {},
+        headers: {
+          host: '127.0.0.1:10369',
+          referer: 'https://127.0.0.1:10369/api/plugins/demo/assets/voice.html?token=abc',
+        },
+      }),
+    ).toBe('abc')
+  })
+
+  it('ignores a referer token from another host or a non-asset page', () => {
+    expect(
+      pluginAssetToken({
+        path: '/plugins/demo/assets/voice.css',
+        query: {},
+        headers: {
+          host: '127.0.0.1:10369',
+          referer: 'https://evil.example/api/plugins/demo/assets/voice.html?token=abc',
+        },
+      }),
+    ).toBeUndefined()
+    expect(
+      pluginAssetToken({
+        path: '/plugins/demo/assets/voice.css',
+        query: {},
+        headers: {
+          host: '127.0.0.1:10369',
+          referer: 'https://127.0.0.1:10369/api/sessions?token=abc',
+        },
+      }),
+    ).toBeUndefined()
+  })
 })

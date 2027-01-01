@@ -9,6 +9,7 @@
  */
 
 import type { Server } from 'node:http'
+import type { Server as HttpsServer } from 'node:https'
 import type { Config } from './config.js'
 import type { LLMClientWithModel } from './llm/client.js'
 import type { ToolRegistry } from './tools/types.js'
@@ -28,7 +29,7 @@ export interface ServerContext {
 }
 
 export interface ServerHandle {
-  httpServer: Server
+  httpServer: Server | HttpsServer
   ctx: ServerContext
   /** Start listening on the given port (0 for dynamic) */
   start: (port?: number) => Promise<{ port: number }>

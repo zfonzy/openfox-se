@@ -12,8 +12,8 @@ import { isMetadataAddPreparing } from '../../lib/session-metadata'
 import { useSessionStore } from '../../stores/session'
 import { useAgents } from '../../hooks/useAgents'
 import { getAgentColor } from '../../lib/agents-actions'
-import { InfoIcon, WarningSmallIcon } from '../shared/icons'
-import { forkSession, forkSessionErrorMessage } from '../../lib/api.js'
+import { InfoIcon, TrashIcon, WarningSmallIcon } from '../shared/icons'
+import { forkSession, forkSessionErrorMessage, deleteSessionMessage } from '../../lib/api.js'
 import { deriveToolCallStatus } from '../../lib/toolStatus'
 import { useLocation } from 'wouter'
 import { formatTime } from '../../lib/format-stats'
@@ -166,6 +166,7 @@ export const AssistantMessage = memo(function AssistantMessage({
 }: AssistantMessageProps) {
   const t = useT()
   const criteria = useSessionStore((state) => state.currentSession?.metadataEntries?.['criteria'])
+  const loadSession = useSessionStore((state) => state.loadSession)
   const { agents } = useAgents()
   const rawElements = messageToElements(message, showStats)
   const hasThinking = rawElements.some((e) => e.type === 'thinking')
@@ -177,11 +178,26 @@ export const AssistantMessage = memo(function AssistantMessage({
   const elements = groupConsecutiveCriteria(rawElements.filter((e) => e.type !== 'thinking'))
   const [forkPending, setForkPending] = useState(false)
   const [forkError, setForkError] = useState<string | null>(null)
+  const [hovered, setHovered] = useState(false)
   const [, navigate] = useLocation()
   const { onContextMenu, contextMenu } = useContextMenu()
 
   const handleCopy = () => {
     void copyToClipboard(message.content)
+  }
+
+  const handleDelete = async () => {
+    if (!sessionId || forkPending) return
+    if (!window.confirm(t({ en: 'Delete this response?', fr: 'Effacer cette réponse ?' }))) return
+    setForkPending(true)
+    setForkError(null)
+    const ok = await deleteSessionMessage(sessionId, message.id)
+    setForkPending(false)
+    if (ok) {
+      await loadSession?.(sessionId, true)
+    } else {
+      setForkError(t({ en: 'Failed to delete', fr: 'Échec de la suppression' }))
+    }
   }
 
   const handleFork = async () => {
@@ -204,12 +220,38 @@ export const AssistantMessage = memo(function AssistantMessage({
     message,
     () => handleCopy(),
     () => void handleFork(),
+    sessionId ? () => void handleDelete() : undefined,
   )
 
   if (elements.length === 0 && !hasThinking) return null
 
   return (
-    <div className="feed-item" onContextMenu={(e) => onContextMenu(e, !!sessionId)}>
+    <div
+      className="feed-item"
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      onContextMenu={(e) => onContextMenu(e, !!sessionId)}
+    >
+      {sessionId && !message.isStreaming && (
+        <div
+          className={`flex justify-end transition-[visibility,opacity] focus-within:visible focus-within:opacity-100 ${
+            hovered ? 'visible opacity-100' : 'invisible opacity-0'
+          }`}
+        >
+          <button
+            type="button"
+            onClick={() => {
+              void handleDelete()
+            }}
+            title={t({ en: 'Delete', fr: 'Effacer' })}
+            aria-label={t({ en: 'Delete', fr: 'Effacer' })}
+            disabled={forkPending}
+            className="p-1 rounded hover:bg-bg-tertiary text-text-muted hover:text-accent-error disabled:opacity-50"
+          >
+            <TrashIcon className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      )}
       <div className="min-w-0">
         {forkError && <p className="text-xs text-accent-error mb-1 ml-0.5">{forkError}</p>}
         {hasThinking && (

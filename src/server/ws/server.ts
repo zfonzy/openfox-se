@@ -1,6 +1,7 @@
 import { WebSocketServer, WebSocket } from 'ws'
 import { createHash } from 'node:crypto'
 import type { Server } from 'node:http'
+import type { Server as HttpsServer } from 'node:https'
 import type { ServerMessage } from '../../shared/protocol.js'
 import type { GitDiffFile } from '../../shared/protocol.js'
 import { createServerMessage } from '../../shared/protocol.js'
@@ -55,7 +56,7 @@ export function signalMcpReady(): void {
   resolveMcpReady?.()
 }
 
-import { getAuthConfig, isValidToken } from '../auth.js'
+import { getAuthConfig, isValidToken, localApiAuthEnabled } from '../auth.js'
 import { hostAllowedForBind, isAllowedBrowserOrigin } from '../utils/request-guard.js'
 import { getGitBranch, getGitDiffFiles } from '../git/diff.js'
 import {
@@ -269,7 +270,7 @@ const MAX_SEND_QUEUE_SIZE = 1000 // Maximum messages to queue before dropping
  */
 
 export function createWebSocketServer(
-  httpServer: Server,
+  httpServer: Server | HttpsServer,
   _config: Config,
   getLLMClient: () => LLMClientWithModel,
   getActiveProvider: (() => Provider | undefined) | undefined,
@@ -576,14 +577,13 @@ export function createWebSocketServer(
     )
   })
 
-  devServerManager.onStateChange((workdir, state, errorMessage, url, inspectProxyPort) => {
+  devServerManager.onStateChange((workdir, state, errorMessage, url) => {
     broadcastAll(
       createServerMessage('devServer.state', {
         workdir,
         state,
         errorMessage,
         url,
-        inspectProxyPort,
       }),
     )
   })
@@ -674,7 +674,8 @@ export function createWebSocketServer(
     const token = url.searchParams.get('token')
 
     const authConfig = getAuthConfig()
-    if (authConfig?.strategy === 'network' && authConfig.encryptedPassword) {
+    const networkAuth = authConfig?.strategy === 'network' && Boolean(authConfig.encryptedPassword)
+    if (localApiAuthEnabled() || networkAuth) {
       if (!token || !(await isValidToken(token))) {
         setTimeout(() => {
           ws.close(4000, 'Unauthorized')

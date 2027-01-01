@@ -163,7 +163,6 @@ describe('loadConfig with workspace fallback', () => {
       command: 'npm run dev',
       url: 'http://localhost:5173',
       hotReload: false,
-      disableInspect: false,
     })
   })
 
@@ -177,7 +176,6 @@ describe('loadConfig with workspace fallback', () => {
       command: 'npm run dev',
       url: 'http://localhost:5173',
       hotReload: false,
-      disableInspect: false,
     })
     expect(readFile).toHaveBeenCalledTimes(2)
   })

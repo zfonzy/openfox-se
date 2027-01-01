@@ -151,7 +151,7 @@ export function SessionSidebar({ workdir }: SessionSidebarProps) {
                         <MetadataSectionHeader entries={entries} title={formatMetadataKeyLabel(key)} />
                       </button>
                       {key === 'todos' ? (
-                        <SidebarTasks entries={entries} onClearAll={clearEntries} />
+                        <SidebarTasks entries={entries} onClearAll={clearEntries} sessionId={session.id} />
                       ) : (
                         <MetadataEntries entries={entries} onClearAll={clearEntries} />
                       )}

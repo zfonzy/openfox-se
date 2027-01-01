@@ -45,11 +45,11 @@ export function getGlobalDataDir(): string {
   const home = homedir()
   switch (platform()) {
     case 'darwin':
-      return join(home, 'Library', 'Application Support', `openfox${suffix}`)
+      return join(home, 'Library', 'Application Support', `openfox-se${suffix}`)
     case 'win32':
-      return join(process.env['LOCALAPPDATA'] ?? join(home, 'AppData', 'Local'), `openfox${suffix}`)
+      return join(process.env['LOCALAPPDATA'] ?? join(home, 'AppData', 'Local'), `openfox-se${suffix}`)
     default:
-      return join(process.env['XDG_DATA_HOME'] ?? join(home, '.local', 'share'), `openfox${suffix}`)
+      return join(process.env['XDG_DATA_HOME'] ?? join(home, '.local', 'share'), `openfox-se${suffix}`)
   }
 }
 

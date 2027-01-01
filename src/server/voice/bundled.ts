@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-export const VOICE_PLUGIN_NAME = 'openfox-voice'
+export const VOICE_PLUGIN_NAME = 'openfox-se-voice'
 export const VOICE_SETTING_KEY = 'features.voice'
 
 function isOpenfoxRoot(dir: string): boolean {
@@ -18,7 +18,7 @@ export function findOpenfoxRoot(start = dirname(fileURLToPath(import.meta.url)))
         const pkg = JSON.parse(readFileSync(pkgPath, 'utf8')) as { name?: string }
         // The production build copies package.json into dist/. That copy is not
         // the package root: bundled plugins live next to the real package.json.
-        if (pkg.name === 'openfox' && isOpenfoxRoot(dir)) return dir
+        if (pkg.name === 'openfox-se' && isOpenfoxRoot(dir)) return dir
       } catch {
         // Keep walking.
       }

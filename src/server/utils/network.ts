@@ -92,10 +92,12 @@ export function getDatabaseSize(databasePath: string): string {
 export function displayStartupBanner(config: {
   host: string
   port: number
+  protocol?: 'http' | 'https'
   databasePath: string
   configPath: string
 }): void {
   const { host, port, databasePath, configPath } = config
+  const protocol = config.protocol ?? 'http'
   const isLocalhost = host === '127.0.0.1'
 
   // eslint-disable-next-line no-console
@@ -103,7 +105,9 @@ export function displayStartupBanner(config: {
 
   if (isLocalhost) {
     // eslint-disable-next-line no-console
-    console.log(`  🌐 ${serverT({ en: `Server: http://localhost:${port}`, fr: `Serveur : http://localhost:${port}` })}`)
+    console.log(
+      `  🌐 ${serverT({ en: `Server: ${protocol}://localhost:${port}`, fr: `Serveur : ${protocol}://localhost:${port}` })}`,
+    )
     // eslint-disable-next-line no-console
     console.log(`  🔒 ${serverT({ en: 'Access: Localhost only', fr: 'Accès : localhost uniquement' })}`)
   } else {
@@ -111,7 +115,9 @@ export function displayStartupBanner(config: {
 
     if (ips.length === 0) {
       // eslint-disable-next-line no-console
-      console.log(`  🌐 ${serverT({ en: `Server: http://0.0.0.0:${port}`, fr: `Serveur : http://0.0.0.0:${port}` })}`)
+      console.log(
+        `  🌐 ${serverT({ en: `Server: ${protocol}://0.0.0.0:${port}`, fr: `Serveur : ${protocol}://0.0.0.0:${port}` })}`,
+      )
 
       console.warn(
         `  ⚠️  ${serverT({ en: 'Warning: No valid network interfaces detected', fr: 'Avertissement : aucune interface réseau valide détectée' })}`,
@@ -121,7 +127,7 @@ export function displayStartupBanner(config: {
       console.log(`  🌐 ${serverT({ en: 'Server:', fr: 'Serveur :' })}`)
       for (const ip of ips) {
         // eslint-disable-next-line no-console
-        console.log(`     • http://${ip}:${port}`)
+        console.log(`     • ${protocol}://${ip}:${port}`)
       }
       // eslint-disable-next-line no-console
       console.log(`  🌍 ${serverT({ en: 'Access: Local network', fr: 'Accès : réseau local' })}`)

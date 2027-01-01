@@ -1,4 +1,5 @@
-import { readFile, writeFile, mkdir } from 'node:fs/promises'
+import { readFile, writeFile, mkdir, chmod } from 'node:fs/promises'
+import { randomBytes } from 'node:crypto'
 import { join, dirname, basename } from 'node:path'
 import { createHash, privateDecrypt, createPublicKey, constants, timingSafeEqual } from 'node:crypto'
 import { getRuntimeConfig } from './runtime-config.js'
@@ -21,7 +22,7 @@ function getAuthConfigPath(): string {
 
   const suffix = mode === 'development' ? '-dev' : ''
 
-  return `${basePath}/openfox${suffix}/auth.json`
+  return `${basePath}/openfox-se${suffix}/auth.json`
 }
 
 function getKeyPath(): string {
@@ -38,10 +39,47 @@ export interface AuthConfig {
 
 let cachedAuth: AuthConfig | null = null
 let cachedPrivateKey: string | null = null
+let cachedLocalToken: string | null = null
 
 export function resetAuthCache(): void {
   cachedAuth = null
   cachedPrivateKey = null
+  cachedLocalToken = null
+}
+
+function localTokenPath(): string {
+  return join(dirname(getAuthConfigPath()), 'local.token')
+}
+
+export function localApiAuthEnabled(): boolean {
+  return getRuntimeConfig().mode !== 'test'
+}
+
+export async function ensureLocalToken(): Promise<string | null> {
+  if (!localApiAuthEnabled()) return null
+  if (cachedLocalToken) return cachedLocalToken
+  const path = localTokenPath()
+  try {
+    const existing = (await readFile(path, 'utf8')).trim()
+    if (existing.length >= 32) {
+      cachedLocalToken = existing
+      return existing
+    }
+  } catch {
+    // Create the local token on first start.
+  }
+  const token = randomBytes(32).toString('hex')
+  await mkdir(dirname(path), { recursive: true, mode: 0o700 })
+  await writeFile(path, `${token}\n`, { mode: 0o600 })
+  await chmod(path, 0o600)
+  cachedLocalToken = token
+  return token
+}
+
+function sameToken(left: string, right: string): boolean {
+  const a = Buffer.from(left)
+  const b = Buffer.from(right)
+  return a.length === b.length && timingSafeEqual(a, b)
 }
 
 async function loadPrivateKey(): Promise<string> {
@@ -168,6 +206,8 @@ export async function tokenFromPassword(password: string): Promise<string> {
  * self-bootstrap so a session can connect to this very server.
  */
 export async function currentSessionToken(): Promise<string | null> {
+  const local = await ensureLocalToken()
+  if (local && getAuthConfig()?.strategy !== 'network') return local
   const auth = getAuthConfig()
   if (!auth?.encryptedPassword) return null
 
@@ -179,6 +219,8 @@ export async function currentSessionToken(): Promise<string | null> {
 }
 
 export async function isValidToken(token: string): Promise<boolean> {
+  const local = cachedLocalToken ?? (await ensureLocalToken())
+  if (local && sameToken(token, local)) return true
   if (!cachedAuth?.encryptedPassword) return false
 
   const privateKey = await loadPrivateKey()

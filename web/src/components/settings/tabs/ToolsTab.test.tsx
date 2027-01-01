@@ -234,6 +234,11 @@ describe('ToolsTab Search Engine settings', () => {
     expect(input.value).toBe('')
   })
 
+  it('does not show the voice recognition setting', () => {
+    render(<ToolsTab />)
+    expect(screen.queryByRole('switch', { name: /Voice recognition|Reconnaissance vocale/ })).toBeNull()
+  })
+
   it('persists typed Tavily API key via debounced save', async () => {
     mockSettings['search.engine'] = 'tavily'
     const { fireEvent } = await import('@testing-library/react')

@@ -1,9 +1,10 @@
 import express from 'express'
 import cors from 'cors'
-import { createServer as createHttpServer } from 'node:http'
+import { createServer as createHttpServer, type Server as HttpServer } from 'node:http'
+import { createServer as createHttpsServer, type Server as HttpsServer } from 'node:https'
 import { fileURLToPath } from 'node:url'
 import { dirname, resolve, join } from 'node:path'
-import { readFile } from 'node:fs/promises'
+import { chmod, readFile } from 'node:fs/promises'
 import { createServer as createViteServer, type ViteDevServer } from 'vite'
 
 import type { Config, ModelConfig, ProviderBackend } from '../shared/types.js'
@@ -90,6 +91,8 @@ import {
   isValidToken,
   tokenFromPassword,
   currentSessionToken,
+  ensureLocalToken,
+  localApiAuthEnabled,
 } from './auth.js'
 import { detectWsl, type WslInfo } from './utils/wsl.js'
 const __dirname = dirname(fileURLToPath(import.meta.url))
@@ -120,6 +123,7 @@ export async function createServerHandle(config: Config): Promise<ServerHandle> 
 
   // Load auth config
   await loadServerAuthConfig()
+  await ensureLocalToken()
 
   // Initialize database
   const db = initDatabase(config)
@@ -190,7 +194,6 @@ export async function createServerHandle(config: Config): Promise<ServerHandle> 
   // Create SessionManager instance (not singleton!)
   const sessionManager = new SessionManager(providerManager)
 
-  // Wire sessionManager to devServerManager for inspect proxy feedback
   devServerManager.setSessionManager(sessionManager)
 
   // Create LLM client - use mock if OPENFOX_MOCK_LLM is set
@@ -334,7 +337,8 @@ export async function createServerHandle(config: Config): Promise<ServerHandle> 
       return next()
     }
     const authConfig = getAuthConfig()
-    if (authConfig?.strategy === 'network' && authConfig.encryptedPassword) {
+    const networkAuth = authConfig?.strategy === 'network' && Boolean(authConfig.encryptedPassword)
+    if (localApiAuthEnabled() || networkAuth) {
       const headerToken = req.headers['x-session-token'] as string | undefined
       const token = headerToken ?? pluginAssetToken(req)
       if (!token || !(await isValidToken(token))) {
@@ -346,6 +350,9 @@ export async function createServerHandle(config: Config): Promise<ServerHandle> 
   }
 
   app.use('/api', authMiddleware)
+  app.use('/api/voice', (_req, res) => {
+    res.status(404).json({ error: 'Voice proxy disabled' })
+  })
   app.use(express.json({ limit: '75mb' }))
 
   // Project routes (extracted from index.ts for better code organization)
@@ -357,6 +364,7 @@ export async function createServerHandle(config: Config): Promise<ServerHandle> 
   let mcpToolDeps: OpenFoxMcpToolDeps | null = null
   const mcpAuth = {
     isAuthRequired: (): boolean => {
+      if (localApiAuthEnabled()) return true
       const cfg = getAuthConfig()
       return cfg?.strategy === 'network' && cfg.encryptedPassword != null
     },
@@ -400,12 +408,14 @@ export async function createServerHandle(config: Config): Promise<ServerHandle> 
   })
 
   // Auth status (public - tells frontend if auth is required)
-  app.get('/api/auth', (_req, res) => {
+  app.get('/api/auth', async (_req, res) => {
     const authRequired = requiresAuth()
     const hasPwd = hasPassword()
+    const localToken = !authRequired && localApiAuthEnabled() ? await ensureLocalToken() : null
     res.json({
       requiresAuth: authRequired && hasPwd,
       hasPassword: hasPwd,
+      ...(localToken ? { localToken } : {}),
     })
   })
 
@@ -1576,6 +1586,34 @@ export async function createServerHandle(config: Config): Promise<ServerHandle> 
     res.json({ success: true })
   })
 
+  // Remove one user request or assistant response from the session context
+  app.post('/api/sessions/:id/messages/delete', async (req, res) => {
+    const sessionId = req.params.id as string
+    const session = sessionManager.getSession(sessionId)
+    if (!session) {
+      return res.status(404).json({ error: 'Session not found' })
+    }
+    if (session.isRunning) {
+      return res.status(409).json({ error: 'Session is already running' })
+    }
+
+    const { messageId } = req.body
+    if (typeof messageId !== 'string' || !messageId) {
+      return res.status(400).json({ error: 'messageId is required' })
+    }
+
+    const { deleteSessionMessage } = await import('./events/index.js')
+    const result = deleteSessionMessage(sessionId, messageId)
+    if (result === 'not-found') {
+      return res.status(404).json({ error: 'Message not found' })
+    }
+    if (result === 'unsupported') {
+      return res.status(400).json({ error: 'Only requests and responses can be deleted' })
+    }
+
+    res.json({ success: true })
+  })
+
   // Replay: truncate at the replayed message and re-queue it
   app.post('/api/sessions/:id/replay', async (req, res) => {
     const sessionId = req.params.id as string
@@ -2035,15 +2073,33 @@ export async function createServerHandle(config: Config): Promise<ServerHandle> 
   })
 
   // Onboarding: fetch models by URL (before provider is saved)
-  app.get('/api/providers/models', async (req, res) => {
-    const url = req.query['url'] as string | undefined
-    const providerId = req.query['providerId'] as string | undefined
-    let apiKey = req.query['apiKey'] as string | undefined
-    if (!apiKey && providerId) {
-      apiKey = providerManager.getProviders().find((provider) => provider.id === providerId)?.apiKey
+  const readProviderProbe = async (req: express.Request) => {
+    const { resolveProviderProbe } = await import('./providers/probe-target.js')
+    if (typeof req.query['apiKey'] === 'string') {
+      return { error: 'API key must not be sent in the URL' }
     }
-    const backend = req.query['backend'] as string | undefined
-    if (!url) return res.status(400).json({ error: 'url is required' })
+    const body =
+      req.method === 'POST' && req.body && typeof req.body === 'object' ? (req.body as Record<string, unknown>) : {}
+    const url = typeof body['url'] === 'string' ? body['url'] : (req.query['url'] as string | undefined)
+    const providerId =
+      typeof body['providerId'] === 'string' ? body['providerId'] : (req.query['providerId'] as string | undefined)
+    const apiKey = typeof body['apiKey'] === 'string' ? body['apiKey'] : undefined
+    return resolveProviderProbe({
+      providerId,
+      url,
+      apiKey,
+      providers: providerManager.getProviders(),
+    })
+  }
+
+  const sendProviderModels = async (req: express.Request, res: express.Response) => {
+    const target = await readProviderProbe(req)
+    if ('error' in target) return res.status(400).json({ error: target.error })
+    const body =
+      req.method === 'POST' && req.body && typeof req.body === 'object' ? (req.body as Record<string, unknown>) : {}
+    const backend = typeof body['backend'] === 'string' ? body['backend'] : (req.query['backend'] as string | undefined)
+    const url = target.url
+    const apiKey = target.apiKey
     try {
       const { fetchModelsWithContext } = await import('./provider-manager.js')
       const { getModelProfile } = await import('./llm/profiles.js')
@@ -2086,6 +2142,13 @@ export async function createServerHandle(config: Config): Promise<ServerHandle> 
         url,
       })
     }
+  }
+
+  app.get('/api/providers/models', (req, res) => {
+    void sendProviderModels(req, res)
+  })
+  app.post('/api/providers/models', (req, res) => {
+    void sendProviderModels(req, res)
   })
 
   // Auto-config: probe a provider's models to discover working thinking/non-thinking params and context windows
@@ -2101,13 +2164,18 @@ export async function createServerHandle(config: Config): Promise<ServerHandle> 
 
     try {
       const providerId = (req.body as { providerId?: string }).providerId
-      const storedKey = providerId
-        ? providerManager.getProviders().find((provider) => provider.id === providerId)?.apiKey
-        : undefined
-      const effectiveKey = apiKey || storedKey
+      const { resolveProviderProbe } = await import('./providers/probe-target.js')
+      const target = resolveProviderProbe({
+        providerId,
+        url,
+        apiKey,
+        providers: providerManager.getProviders(),
+      })
+      if ('error' in target) return res.status(400).json({ error: target.error })
+      const effectiveKey = target.apiKey
       const { autoConfig } = await import('./providers/auto-config.js')
       const result = await autoConfig({
-        url,
+        url: target.url,
         ...(effectiveKey ? { apiKey: effectiveKey } : {}),
         backend: backend || 'unknown',
         models,
@@ -2215,12 +2283,17 @@ export async function createServerHandle(config: Config): Promise<ServerHandle> 
         ...(thinkingField ? { thinkingField } : {}),
       })
 
-      const storedKey = providerId
-        ? providerManager.getProviders().find((provider) => provider.id === providerId)?.apiKey
-        : undefined
+      const { resolveProviderProbe } = await import('./providers/probe-target.js')
+      const target = resolveProviderProbe({
+        providerId,
+        url,
+        apiKey,
+        providers: providerManager.getProviders(),
+      })
+      if ('error' in target) return res.status(400).json({ error: target.error })
       const httpClient = new OpenAIHttpClient({
-        baseURL: ensureVersionPrefix(url),
-        apiKey: apiKey || storedKey || 'not-needed',
+        baseURL: ensureVersionPrefix(target.url),
+        apiKey: target.apiKey || 'not-needed',
       })
 
       const response = await httpClient.createChatCompletion(params, { signal: AbortSignal.timeout(15000) }, true)
@@ -2272,6 +2345,9 @@ export async function createServerHandle(config: Config): Promise<ServerHandle> 
     if (!name || !url || !backend) {
       return res.status(400).json({ error: 'name, url, and backend are required' })
     }
+    const { providerUrlError } = await import('./providers/probe-target.js')
+    const urlError = providerUrlError(url)
+    if (urlError) return res.status(400).json({ error: urlError })
 
     try {
       const { loadGlobalConfig, saveGlobalConfig, addProvider, setDefaultModelSelection } =
@@ -2633,7 +2709,12 @@ export async function createServerHandle(config: Config): Promise<ServerHandle> 
       }
       const updates: Record<string, unknown> = {}
       if (name !== undefined) updates['name'] = name
-      if (url !== undefined) updates['url'] = url
+      if (url !== undefined) {
+        const { providerUrlError } = await import('./providers/probe-target.js')
+        const urlError = providerUrlError(url)
+        if (urlError) return res.status(400).json({ error: urlError })
+        updates['url'] = url
+      }
       if (backend !== undefined) updates['backend'] = backend
       if (apiKey !== undefined) updates['apiKey'] = apiKey || undefined
       if (isLocal !== undefined) updates['isLocal'] = isLocal
@@ -3390,15 +3471,6 @@ export async function createServerHandle(config: Config): Promise<ServerHandle> 
       }),
     )
 
-    // Inspect tool: serve injection script with CORS so proxied dev servers can load it
-    app.use('/__inspect__.js', (_req, res) => {
-      res.set('Access-Control-Allow-Origin', '*')
-      res.set('Content-Type', 'application/javascript')
-      readFile(join(webDir, 'public', '__inspect__.js'))
-        .then((content) => res.send(content))
-        .catch(() => res.status(404).send('Not found'))
-    })
-
     // SPA fallback for non-API routes (must be last)
     app.get('/*path', (req, res) => {
       if (req.path.startsWith('/api/')) {
@@ -3458,15 +3530,6 @@ export async function createServerHandle(config: Config): Promise<ServerHandle> 
       }),
     )
 
-    // Inspect tool: serve injection script with CORS so proxied dev servers can load it
-    app.use('/__inspect__.js', (_req, res) => {
-      res.set('Access-Control-Allow-Origin', '*')
-      res.set('Content-Type', 'application/javascript')
-      readFile(join(distWebDir, '__inspect__.js'))
-        .then((content) => res.send(content))
-        .catch(() => res.status(404).send('Not found'))
-    })
-
     // Root serves index.html
     app.get('/', (_req, res) => {
       readFile(join(distWebDir, 'index.html'), 'utf-8')
@@ -3497,8 +3560,27 @@ export async function createServerHandle(config: Config): Promise<ServerHandle> 
     })
   }
 
-  // Create HTTP server from Express app
-  const httpServer = createHttpServer(app)
+  // HTTPS is on unless this is a test process. A configured or site certificate
+  // is used when it can be read; otherwise a self-signed certificate is created.
+  const { tlsEnabled, ensureTlsMaterial, trustCertificate, trustSelfSignedInBrowser, logTlsReady, setServerProtocol } =
+    await import('./tls.js')
+  const { setMcpOAuthServerProtocol } = await import('./mcp/oauth-provider.js')
+  let httpServer: HttpServer | HttpsServer
+  let serverProtocol: 'http' | 'https' = 'http'
+  if (tlsEnabled(config)) {
+    const material = await ensureTlsMaterial(config)
+    trustCertificate(material.cert)
+    await trustSelfSignedInBrowser(material)
+    logTlsReady(material)
+    setServerProtocol('https')
+    setMcpOAuthServerProtocol('https')
+    serverProtocol = 'https'
+    httpServer = createHttpsServer({ key: material.key, cert: material.cert, minVersion: 'TLSv1.2' }, app)
+  } else {
+    setServerProtocol('http')
+    setMcpOAuthServerProtocol('http')
+    httpServer = createHttpServer(app)
+  }
 
   // Create WebSocket server attached to HTTP server
   const wssExports = createWebSocketServer(
@@ -3694,12 +3776,14 @@ export async function createServerHandle(config: Config): Promise<ServerHandle> 
   let mcpActualPort: number | null = null
   setMcpBootstrapForTools(async () => {
     const authRequired = mcpAuth.isAuthRequired()
-    const sessionToken = authRequired ? await currentSessionToken() : null
+    const sessionToken = authRequired || localApiAuthEnabled() ? await currentSessionToken() : null
+    const { getServerProtocol } = await import('./tls.js')
     return buildOpenFoxMcpBootstrap({
       host: config.server.host ?? '127.0.0.1',
       port: mcpActualPort ?? config.server.port,
       authRequired,
       sessionToken,
+      protocol: getServerProtocol(),
     })
   })
 
@@ -3719,6 +3803,24 @@ export async function createServerHandle(config: Config): Promise<ServerHandle> 
           return
         }
 
+        if (config.mode !== 'test') {
+          void import('../cli/paths.js')
+            .then(async ({ getGlobalConfigPath }) => {
+              const configPath = config.globalConfigPath ?? getGlobalConfigPath(config.mode ?? 'production')
+              const configDir = dirname(configPath)
+              await chmod(configDir, 0o700).catch(() => undefined)
+              for (const secretPath of [
+                configPath,
+                config.database.path,
+                join(configDir, 'auth.json'),
+                join(configDir, 'auth.key'),
+              ]) {
+                if (secretPath) await chmod(secretPath, 0o600).catch(() => undefined)
+              }
+            })
+            .catch(() => undefined)
+        }
+
         httpServer.listen(listenPort, host, () => {
           const addr = httpServer.address()
           const actualPort = typeof addr === 'object' && addr ? addr.port : listenPort
@@ -3735,10 +3837,12 @@ export async function createServerHandle(config: Config): Promise<ServerHandle> 
             })
           })
           const client = getLLMClient()
-          logger.info(`OpenFox-se server running at http://${host}:${actualPort}`)
-          logger.info(`WebSocket available at ws://${host}:${actualPort}/ws`)
+          const protocol = serverProtocol
+          const wsProtocol = protocol === 'https' ? 'wss' : 'ws'
+          logger.info(`OpenFox-se server running at ${protocol}://${host}:${actualPort}`)
+          logger.info(`WebSocket available at ${wsProtocol}://${host}:${actualPort}/ws`)
           logger.info(
-            `MCP endpoint available at http://${host}:${actualPort}/mcp — run 'openfox mcp' for a paste-ready client config`,
+            `MCP endpoint available at ${protocol}://${host}:${actualPort}/mcp — run 'openfox mcp' for a paste-ready client config`,
           )
           logger.info(`LLM backend: ${client.getBackend()}, model: ${client.getModel()}, url: ${config.llm.baseUrl}`)
           resolve({ port: actualPort })
@@ -3754,8 +3858,6 @@ export async function createServerHandle(config: Config): Promise<ServerHandle> 
           await devServerManager.stopAll()
           await mcpManager.disconnectAll()
           taskScheduler.stop()
-          const { stopAllInspectProxies } = await import('./dev-server/inspect-proxy.js')
-          stopAllInspectProxies()
           const { cleanupAllProcesses } = await import('./tools/background-process/store.js')
           cleanupAllProcesses()
           viteServer?.close()

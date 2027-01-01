@@ -407,6 +407,7 @@ export const useSessionStore = create<SessionState>((set, get) => {
       try {
         const authRes = await authFetch('/api/auth')
         const auth = await authRes.json()
+        if (typeof auth.localToken === 'string' && auth.localToken) wsClient.setToken(auth.localToken)
         needsAuth = auth.requiresAuth
       } catch {
         /* empty */

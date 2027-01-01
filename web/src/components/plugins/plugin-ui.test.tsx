@@ -1111,6 +1111,25 @@ describe('PluginZone and DeclarativeRenderer', () => {
     expect(screen.queryByTestId('native-devserver')).toBeNull()
   })
 
+  it('adds the local session token to plugin asset iframes', () => {
+    localStorage.setItem('openfox_token', 'local-token')
+    const { container } = render(
+      <DeclarativeRenderer
+        node={{
+          type: 'iframe',
+          url: '/api/plugins/openfox-se-voice/assets/assets/voice.html?session=s1&service=http%3A%2F%2F127.0.0.1%3A8791',
+          height: 84,
+        }}
+      />,
+    )
+    const iframe = container.querySelector('iframe')
+    const src = iframe?.getAttribute('src') ?? ''
+    const url = new URL(src, 'http://localhost')
+    expect(url.searchParams.get('token')).toBe('local-token')
+    expect(url.searchParams.get('service')).toBe('http://127.0.0.1:8791')
+    localStorage.removeItem('openfox_token')
+  })
+
   it('renders nothing for an empty stack so a hidden header component leaves no full-width gap', () => {
     const { container } = render(<DeclarativeRenderer node={{ type: 'stack', direction: 'row', children: [] }} />)
 

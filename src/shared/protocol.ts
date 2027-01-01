@@ -486,7 +486,6 @@ export interface DevServerStatePayload {
   state: 'off' | 'running' | 'warning' | 'error'
   errorMessage?: string
   url?: string | null
-  inspectProxyPort?: number | null
 }
 
 // Background process payloads

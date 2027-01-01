@@ -18,7 +18,6 @@ const CONFIG: DevServerConfig = {
   command: 'npm run dev',
   url: 'http://localhost:3000',
   hotReload: false,
-  disableInspect: false,
 }
 
 const STATUS_RUNNING: DevServerStatus = {
@@ -27,7 +26,6 @@ const STATUS_RUNNING: DevServerStatus = {
   hotReload: false,
   config: CONFIG,
   errorMessage: undefined,
-  inspectProxyPort: 9333,
 }
 
 const STATUS_STOPPED: DevServerStatus = {
@@ -36,7 +34,6 @@ const STATUS_STOPPED: DevServerStatus = {
   hotReload: false,
   config: null,
   errorMessage: undefined,
-  inspectProxyPort: null,
 }
 
 const logsOf = (workdir: string) => useDevServerStore.getState().logsByWorkdir[workdir] ?? []

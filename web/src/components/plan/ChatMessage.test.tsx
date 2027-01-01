@@ -5,19 +5,22 @@ import { ChatMessage } from './ChatMessage'
 import { AUTOSCROLL_REARM_EVENT } from './feed-window'
 import type { Attachment, Message } from '@shared/types.js'
 
-const { mockReplayMessage, mockLoadSession, mockForkSession, mockForkSessionErrorMessage } = vi.hoisted(() => ({
-  mockReplayMessage: vi.fn(),
-  mockLoadSession: vi.fn(),
-  mockForkSession: vi.fn(),
-  mockForkSessionErrorMessage: vi.fn((result: unknown) =>
-    result && typeof result === 'object' && 'error' in result ? (result as { error: string }).error : null,
-  ),
-}))
+const { mockReplayMessage, mockLoadSession, mockForkSession, mockForkSessionErrorMessage, mockDeleteSessionMessage } =
+  vi.hoisted(() => ({
+    mockReplayMessage: vi.fn(),
+    mockLoadSession: vi.fn(),
+    mockForkSession: vi.fn(),
+    mockDeleteSessionMessage: vi.fn(),
+    mockForkSessionErrorMessage: vi.fn((result: unknown) =>
+      result && typeof result === 'object' && 'error' in result ? (result as { error: string }).error : null,
+    ),
+  }))
 
 vi.mock('../../lib/api.js', () => ({
   replayMessage: mockReplayMessage,
   forkSession: mockForkSession,
   forkSessionErrorMessage: mockForkSessionErrorMessage,
+  deleteSessionMessage: mockDeleteSessionMessage,
 }))
 
 vi.mock('wouter', () => ({
@@ -71,6 +74,7 @@ beforeEach(() => {
   mockReplayMessage.mockReset().mockResolvedValue(true)
   mockLoadSession.mockReset().mockResolvedValue(undefined)
   mockForkSession.mockReset().mockResolvedValue(null)
+  mockDeleteSessionMessage.mockReset().mockResolvedValue(true)
 })
 
 afterEach(() => {
@@ -105,6 +109,26 @@ describe('ChatMessage replay and edit controls', () => {
     expect(screen.getByText('Send')).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Cancel' })).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Send' })).toBeTruthy()
+  })
+
+  it('deletes a request from the context menu after confirmation', async () => {
+    const originalConfirm = window.confirm
+    window.confirm = () => true
+    render(<ChatMessage message={userMessage()} messageId="m1" sessionId="s1" />)
+    fireEvent.contextMenu(screen.getByText('Fix the login bug'))
+    fireEvent.click(screen.getByText('Delete'))
+    await waitFor(() => expect(mockDeleteSessionMessage).toHaveBeenCalledWith('s1', 'm1'))
+    expect(mockLoadSession).toHaveBeenCalledWith('s1', true)
+    window.confirm = originalConfirm
+  })
+
+  it('deletes a request from the visible delete button after confirmation', async () => {
+    const originalConfirm = window.confirm
+    window.confirm = () => true
+    render(<ChatMessage message={userMessage()} messageId="m1" sessionId="s1" />)
+    fireEvent.click(screen.getByTitle('Delete'))
+    await waitFor(() => expect(mockDeleteSessionMessage).toHaveBeenCalledWith('s1', 'm1'))
+    window.confirm = originalConfirm
   })
 
   it('shows the message sent timestamp in the right-click menu', () => {

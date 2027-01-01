@@ -33,6 +33,19 @@ export async function truncateSession(sessionId: string, messageIndex: number): 
   }
 }
 
+export async function deleteSessionMessage(sessionId: string, messageId: string): Promise<boolean> {
+  try {
+    const res = await authFetch(`/api/sessions/${sessionId}/messages/delete`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ messageId }),
+    })
+    return res.ok
+  } catch {
+    return false
+  }
+}
+
 export async function replayMessage(
   sessionId: string,
   messageId: string,

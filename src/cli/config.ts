@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { randomUUID } from 'node:crypto'
-import { readFile, writeFile, mkdir, access } from 'node:fs/promises'
+import { readFile, writeFile, mkdir, access, chmod } from 'node:fs/promises'
 import { dirname } from 'node:path'
 import type { Mode } from './main.js'
 import { getGlobalConfigPath } from './paths.js'
@@ -92,6 +92,13 @@ const serverSchema = z.object({
   port: z.number().default(10369),
   host: z.string().default('127.0.0.1'),
   openBrowser: z.boolean().default(true),
+  tls: z
+    .object({
+      enabled: z.boolean().optional(),
+      cert: z.string().optional(),
+      key: z.string().optional(),
+    })
+    .optional(),
 })
 
 const loggingSchema = z.object({
@@ -287,8 +294,10 @@ export async function saveGlobalConfig(
       : {}),
     ...(config.defaultAgent !== undefined ? { defaultAgent: config.defaultAgent } : {}),
   }
-  await mkdir(dirname(configPath), { recursive: true })
-  await writeFile(configPath, JSON.stringify(fullConfig, null, 2))
+  await mkdir(dirname(configPath), { recursive: true, mode: 0o700 })
+  await chmod(dirname(configPath), 0o700)
+  await writeFile(configPath, JSON.stringify(fullConfig, null, 2), { mode: 0o600 })
+  await chmod(configPath, 0o600)
 }
 
 // ============================================================================

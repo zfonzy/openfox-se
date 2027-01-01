@@ -9,9 +9,9 @@ import { WorkflowStartedCard } from './WorkflowStartedCard'
 import { MessageAttachments } from '../shared/MessageAttachments.js'
 import { AttachmentPreview } from '../shared/AttachmentPreview.js'
 import { AutoPromptCard } from './AutoPromptCard'
-import { CheckIcon, CopyIcon, EditSmallIcon, ReloadIcon } from '../shared/icons'
+import { CheckIcon, CopyIcon, EditSmallIcon, ReloadIcon, TrashIcon } from '../shared/icons'
 import { useT } from '../../hooks/useT'
-import { replayMessage, forkSession, forkSessionErrorMessage } from '../../lib/api.js'
+import { replayMessage, forkSession, forkSessionErrorMessage, deleteSessionMessage } from '../../lib/api.js'
 import { AUTOSCROLL_REARM_EVENT } from './feed-window'
 import { useSessionStore } from '../../stores/session.js'
 import { copyToClipboard } from '../../lib/clipboard.js'
@@ -83,6 +83,28 @@ function UserMessage({ message, messageId, sessionId }: UserMessageProps) {
         forkSessionErrorMessage(result) ??
           t({ en: 'Failed to fork session', fr: 'Échec de la duplication de la session' }),
       )
+    }
+  }
+
+  const handleDelete = async () => {
+    if (!sessionId || !messageId || pending) return
+    const label =
+      message.role === 'assistant'
+        ? t({ en: 'Delete this response?', fr: 'Effacer cette réponse ?' })
+        : t({
+            en: 'Delete this request and the responses below?',
+            fr: 'Effacer cette demande et les réponses en dessous ?',
+          })
+    if (!window.confirm(label)) return
+    setPending(true)
+    setError(null)
+    const ok = await deleteSessionMessage(sessionId, messageId)
+    setPending(false)
+    if (ok) {
+      window.dispatchEvent(new CustomEvent(AUTOSCROLL_REARM_EVENT))
+      loadSession(sessionId, true)
+    } else {
+      setError(t({ en: 'Failed to delete', fr: 'Échec de la suppression' }))
     }
   }
 
@@ -168,6 +190,17 @@ function UserMessage({ message, messageId, sessionId }: UserMessageProps) {
                 className="p-1 rounded hover:bg-bg-tertiary text-text-muted hover:text-text-primary disabled:opacity-50"
               >
                 <ReloadIcon className="w-3.5 h-3.5" />
+              </button>
+              <button
+                onClick={() => {
+                  void handleDelete()
+                }}
+                title={t({ en: 'Delete', fr: 'Effacer' })}
+                aria-label={t({ en: 'Delete', fr: 'Effacer' })}
+                disabled={pending}
+                className="p-1 rounded hover:bg-bg-tertiary text-text-muted hover:text-accent-error disabled:opacity-50"
+              >
+                <TrashIcon className="w-3.5 h-3.5" />
               </button>
             </>
           )}
@@ -263,6 +296,7 @@ function UserMessage({ message, messageId, sessionId }: UserMessageProps) {
           message,
           () => void handleCopy(),
           () => void handleFork(),
+          sessionId && messageId ? () => void handleDelete() : undefined,
         ),
       )}
     </div>
@@ -282,7 +316,7 @@ export const ChatMessage = memo(function ChatMessage({
   const isTool = message.role === 'tool'
 
   if (isAssistant) {
-    return <AssistantMessage message={message} showStats={isLastAssistantMessage} />
+    return <AssistantMessage message={message} showStats={isLastAssistantMessage} sessionId={sessionId} />
   }
 
   if (isSystem && message.isCompacted) {

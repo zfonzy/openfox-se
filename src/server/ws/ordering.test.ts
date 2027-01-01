@@ -80,6 +80,7 @@ vi.mock('../tools/background-process/manager.js', () => ({
 vi.mock('../auth.js', () => ({
   getAuthConfig: vi.fn(() => null),
   isValidToken: vi.fn(() => true),
+  localApiAuthEnabled: vi.fn(() => false),
 }))
 
 describe('WebSocket Message Ordering Integration', () => {

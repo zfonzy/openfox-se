@@ -1,5 +1,5 @@
 import { formatDateTime } from '../lib/format-date'
-import { BranchIcon, CopyIcon } from '../components/shared/icons'
+import { BranchIcon, CopyIcon, TrashIcon } from '../components/shared/icons'
 import { useT } from './useT'
 import { usePlugins } from './usePlugins'
 import { useLocalizedString } from './useLocalizedString'
@@ -7,7 +7,12 @@ import { activatePluginAction, pluginIcon } from '../components/plugins/plugin-u
 import type { Message } from '@shared/types.js'
 import type { ContextMenuItem } from '../components/shared/ContextMenu'
 
-export function useMessageContextMenu(message: Message, onCopy: () => void, onFork: () => void): ContextMenuItem[] {
+export function useMessageContextMenu(
+  message: Message,
+  onCopy: () => void,
+  onFork: () => void,
+  onDelete?: () => void,
+): ContextMenuItem[] {
   const t = useT()
   const localize = useLocalizedString()
   const { contributions } = usePlugins()
@@ -36,6 +41,16 @@ export function useMessageContextMenu(message: Message, onCopy: () => void, onFo
       icon: <BranchIcon className="w-4 h-4" />,
       onClick: () => void onFork(),
     },
+    ...(onDelete
+      ? [
+          {
+            label: t({ en: 'Delete', fr: 'Effacer' }),
+            icon: <TrashIcon className="w-4 h-4" />,
+            danger: true,
+            onClick: () => onDelete(),
+          },
+        ]
+      : []),
     ...pluginItems,
   ]
 }

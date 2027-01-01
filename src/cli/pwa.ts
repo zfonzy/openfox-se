@@ -49,7 +49,7 @@ function isRuntimeInstalled(): boolean {
 
 export function getManifestUrl(mode: Mode): string {
   const port = mode === 'development' ? 10469 : 10369
-  return `http://127.0.0.1:${port}/manifest.webmanifest`
+  return `https://127.0.0.1:${port}/manifest.webmanifest`
 }
 
 function getPwaConfigPath(mode: Mode): string {
@@ -121,15 +121,35 @@ function probeInstalledApp(manifestUrl: string): { appId: string; profileId: str
   return null
 }
 
-export async function isServerReachable(port: number): Promise<boolean> {
-  try {
-    const res = await fetch(`http://127.0.0.1:${port}/manifest.webmanifest`, {
-      signal: AbortSignal.timeout(5000),
+function probeManifest(port: number, protocol: 'http' | 'https'): Promise<boolean> {
+  return new Promise((resolve) => {
+    void import(protocol === 'https' ? 'node:https' : 'node:http').then(({ request }) => {
+      const req = request(
+        {
+          host: '127.0.0.1',
+          port,
+          path: '/manifest.webmanifest',
+          timeout: 5000,
+          ...(protocol === 'https' ? { rejectUnauthorized: false } : {}),
+        },
+        (res: { statusCode?: number; resume: () => void }) => {
+          res.resume()
+          resolve((res.statusCode ?? 500) < 400)
+        },
+      )
+      req.on('error', () => resolve(false))
+      req.on('timeout', () => {
+        req.destroy()
+        resolve(false)
+      })
+      req.end()
     })
-    return res.ok
-  } catch {
-    return false
-  }
+  })
+}
+
+export async function isServerReachable(port: number): Promise<boolean> {
+  if (await probeManifest(port, 'https')) return true
+  return probeManifest(port, 'http')
 }
 
 export function printPwaHelp(): void {

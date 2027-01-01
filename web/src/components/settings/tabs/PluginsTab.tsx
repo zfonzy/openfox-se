@@ -407,7 +407,12 @@ function InstallFromInput() {
 function PluginDiagnosticsSection() {
   const t = useT()
   const { data } = useResource(pluginDiagnosticsResource)
-  const failed = (data?.diagnostics ?? []).filter((diagnostic) => !diagnostic.loaded || diagnostic.error)
+  const failed = (data?.diagnostics ?? []).filter(
+    (diagnostic) =>
+      diagnostic.packageName !== 'openfox-se-voice' &&
+      diagnostic.packageName !== 'openfox-voice' &&
+      (!diagnostic.loaded || diagnostic.error),
+  )
   if (failed.length === 0) return null
 
   return (
@@ -436,6 +441,7 @@ export function PluginsTab() {
   const { plugins } = usePlugins()
   const { data: registry, loading: registryLoading, error: registryError } = useResource(pluginRegistryResource)
   const installedIds = new Set(plugins.map((plugin) => plugin.id))
+  const visiblePlugins = plugins.filter((plugin) => plugin.id !== 'openfox-se-voice' && plugin.id !== 'openfox-voice')
 
   return (
     <div className="flex flex-col gap-6">
@@ -443,11 +449,11 @@ export function PluginsTab() {
         <h2 className="text-sm font-medium text-text-primary mb-3">
           {t({ en: 'Installed plugins', fr: 'Plugins installés' })}
         </h2>
-        {plugins.length === 0 ? (
+        {visiblePlugins.length === 0 ? (
           <p className="text-sm text-text-muted">{t({ en: 'No plugins installed.', fr: 'Aucun plugin installé.' })}</p>
         ) : (
           <div className="flex flex-col gap-3">
-            {plugins.map((plugin) => (
+            {visiblePlugins.map((plugin) => (
               <InstalledPluginCard key={plugin.id} plugin={plugin} />
             ))}
           </div>

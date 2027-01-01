@@ -100,6 +100,7 @@ export {
   emitTurnSnapshot,
   emitMetadataSet,
   truncateSessionMessages,
+  deleteSessionMessage,
   getRecentUserPromptsForSession,
   combineEventsWithSnapshot,
   getLegacyCompactionBaseline,
