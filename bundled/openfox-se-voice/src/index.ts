@@ -27,6 +27,8 @@ interface SubmissionResult {
 const replyBus = new ReplyBus()
 const submissions = new SubmissionGuard<SubmissionResult>()
 let lastHealthError: string | null = null
+const STARTUP_HEALTH_RETRIES = 3
+const STARTUP_HEALTH_DELAY_MS = 1000
 
 type SettingsReader = () => Record<string, unknown>
 
@@ -407,7 +409,11 @@ export function register(registry: PluginRegistry): void {
 
   void (async () => {
     const settings = getSettings()
-    const health = await fetchHealth(settings.serviceUrl)
+    let health = await fetchHealth(settings.serviceUrl)
+    for (let attempt = 0; !health.ok && attempt < STARTUP_HEALTH_RETRIES; attempt += 1) {
+      await new Promise((resolve) => setTimeout(resolve, STARTUP_HEALTH_DELAY_MS))
+      health = await fetchHealth(settings.serviceUrl)
+    }
     if (!health.ok) {
       notify({
         title: { en: 'Voice service unreachable', fr: 'Service vocal injoignable' },
