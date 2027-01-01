@@ -10,7 +10,7 @@
     <header class="head">
       <div>
         <h1>Pilotage vocal</h1>
-        <p class="sub">Dictée locale Voxtral, sur le processeur</p>
+        <p class="sub">Reconnaissance et synthèse locales, sur GPU</p>
       </div>
       <span id="badge" class="badge">…</span>
     </header>
@@ -24,6 +24,13 @@
         </div>
         <button id="toggle-stt" class="switch" role="switch" aria-checked="true"><span></span></button>
       </div>
+      <div class="switch-row">
+        <div class="switch-text">
+          <strong>Voix</strong>
+          <span>Les réponses sont lues à voix haute</span>
+        </div>
+        <button id="toggle-tts" class="switch" role="switch" aria-checked="true"><span></span></button>
+      </div>
     </section>
 
     <section class="card">
@@ -36,7 +43,7 @@
         <dt>Dictée</dt>
         <dd id="svc-stt">…</dd>
         <dt>Voix</dt>
-        <dd id="svc-tts">désactivée</dd>
+        <dd id="svc-tts">…</dd>
       </dl>
       <div class="actions">
         <button id="svc-start" class="btn">Démarrer</button>
@@ -92,6 +99,7 @@
     <section class="card">
       <h2>Test</h2>
       <div class="actions">
+        <button id="test-tts" class="btn">Tester la voix</button>
         <button id="test-stt" class="btn">Tester la dictée</button>
       </div>
       <p id="test-out" class="hint">—</p>

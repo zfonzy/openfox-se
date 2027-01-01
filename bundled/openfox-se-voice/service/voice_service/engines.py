@@ -462,7 +462,11 @@ class VoiceEngines:
             self._run_stt(silence)
         except Exception as error:
             logger.error("STT warmup failed: %s", error)
-        logger.info("TTS disabled: dictation only")
+        try:
+            self.load_tts()
+            self.synthesize("Bonjour.")
+        except Exception as error:
+            logger.error("TTS warmup failed: %s", error)
 
     def _decode(self, data: bytes) -> np.ndarray:
         import soundfile as sf

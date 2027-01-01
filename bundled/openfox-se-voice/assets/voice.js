@@ -11,7 +11,7 @@
     language: params.get('language') || 'fr',
     voice: params.get('voice') || 'piper-siwis',
     speed: Number(params.get('speed') || '1.1') || 1.1,
-    readReplies: false,
+    readReplies: params.get('read') !== '0',
     readCode: params.get('readcode') === '1',
     hotkey: params.get('hotkey') || 'ctrl+shift+space',
     silenceMs: Number(params.get('silence') || '450') || 450,
@@ -19,7 +19,7 @@
     sensitivity: Number(params.get('sens') || '1') || 1,
     inputDevice: params.get('mic') || '',
     sttEnabled: params.get('stt') !== '0',
-    ttsEnabled: false,
+    ttsEnabled: params.get('tts') !== '0',
     pluginEnabled: params.get('plugin') !== '0',
   }
   const TOKEN = params.get('token') || readStoredToken()
@@ -148,12 +148,12 @@
     els.mic.setAttribute('aria-pressed', String(listening))
     els.mic.disabled = !config.pluginEnabled || state.serviceDown
     els.mic.title = listening ? 'Micro actif — cliquer pour couper' : 'Micro coupé — cliquer pour activer'
-    els.speaker.hidden = true
-    els.voiceSelect.hidden = true
-    const ttsWave = document.querySelector('.wave-channel-tts')
-    if (ttsWave) ttsWave.hidden = true
+    els.speaker.dataset.off = config.ttsEnabled ? '0' : '1'
+    els.speaker.disabled = !config.pluginEnabled || state.serviceDown
+    els.speaker.title = config.ttsEnabled ? 'Voix active — cliquer pour couper' : 'Voix coupée — cliquer pour activer'
     els.power.dataset.off = config.pluginEnabled ? '0' : '1'
     els.power.title = config.pluginEnabled ? 'Arrêter le plugin' : 'Relancer le plugin'
+    els.voiceSelect.disabled = !config.pluginEnabled || state.serviceDown
     els.lock.hidden = state.micOpen
   }
 
@@ -612,8 +612,24 @@
     return state.queue
   }
 
-  async function prepareSentence() {
-    throw new Error('Synthèse vocale désactivée')
+  async function prepareSentence(text, signal) {
+    const response = await fetch(`${config.service}/tts`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        text,
+        voice: config.voice,
+        speed: config.speed,
+        format: 'plain',
+      }),
+      signal,
+    })
+    if (!response.ok) throw new Error(`TTS HTTP ${response.status}`)
+    const blob = await response.blob()
+    const context = unlockAudio()
+    if (!context) throw new Error('AudioContext indisponible')
+    const buffer = await context.decodeAudioData(await blob.arrayBuffer())
+    return { id: `tts-${Date.now()}-${Math.random().toString(36).slice(2)}`, text, buffer }
   }
 
   function playPrepared(_text, prepared, signal) {
@@ -1039,7 +1055,16 @@
   }
 
   async function toggleSynthesis() {
-    config.ttsEnabled = false
+    const next = !config.ttsEnabled
+    try {
+      const toggles = await rpc('voice.setToggle', { target: 'tts', value: next })
+      config.ttsEnabled = toggles.ttsEnabled
+      if (!next) await stopVoiceOnly()
+      renderControls()
+      setStatus(next ? 'Voix activée' : 'Voix coupée')
+    } catch (error) {
+      setStatus('Basculement voix impossible', true)
+    }
   }
 
   async function togglePluginPower() {
@@ -1101,12 +1126,12 @@
       const previousPlugin = config.pluginEnabled
       state.serviceDown = result.health && result.health.reachable === false
       config.sttEnabled = Boolean(result.sttEnabled)
-      config.ttsEnabled = false
+      config.ttsEnabled = Boolean(result.ttsEnabled)
       config.pluginEnabled = Boolean(result.pluginEnabled)
       state.captureRequested = config.sttEnabled && config.pluginEnabled && !state.serviceDown
       config.voice = result.settings.voice || config.voice
       config.speed = Number(result.settings.speed) || config.speed
-      config.readReplies = false
+      config.readReplies = Boolean(result.settings.readReplies)
       config.readCode = Boolean(result.settings.readCode)
       config.language = result.settings.language || config.language
       config.inputDevice = result.settings.inputDevice || ''

@@ -9,7 +9,7 @@ export interface VoiceToggles {
 
 export const DEFAULT_TOGGLES: VoiceToggles = {
   sttEnabled: true,
-  ttsEnabled: false,
+  ttsEnabled: true,
   conversation: true,
   pluginEnabled: true,
 }
@@ -33,7 +33,7 @@ function storedFlag(value: unknown, fallback: boolean): boolean {
 export function readToggles(store: ToggleStore): VoiceToggles {
   return {
     sttEnabled: storedFlag(store.get(STT_KEY), DEFAULT_TOGGLES.sttEnabled),
-    ttsEnabled: false,
+    ttsEnabled: storedFlag(store.get(TTS_KEY), DEFAULT_TOGGLES.ttsEnabled),
     conversation: true,
     pluginEnabled: storedFlag(store.get(PLUGIN_KEY), DEFAULT_TOGGLES.pluginEnabled),
   }
@@ -43,7 +43,7 @@ export type ToggleTarget = 'stt' | 'tts' | 'conversation' | 'plugin'
 
 export function writeToggle(store: ToggleStore, target: ToggleTarget, value: boolean): VoiceToggles {
   if (target === 'stt') store.set(STT_KEY, value)
-  else if (target === 'tts') store.set(TTS_KEY, false)
+  else if (target === 'tts') store.set(TTS_KEY, value)
   else if (target === 'plugin') store.set(PLUGIN_KEY, value)
   else store.set(CONVERSATION_KEY, value)
   return readToggles(store)

@@ -147,9 +147,7 @@ def on_shutdown() -> None:
 def health() -> JSONResponse:
     payload: dict[str, Any] = {"ok": True, "service": "openfox-se-voice", "version": "1.0.0"}
     payload.update(engines.describe())
-    payload["tts"]["ready"] = False
-    payload["tts"]["enabled"] = False
-    payload["ready"] = bool(payload["stt"]["ready"])
+    payload["ready"] = bool(payload["stt"]["ready"] and payload["tts"]["ready"])
     return JSONResponse(payload)
 
 
@@ -203,11 +201,31 @@ async def speech_to_text(
 
 @app.post("/tts")
 def text_to_speech(request: TTSRequest) -> Response:
-    del request
-    raise HTTPException(status_code=410, detail="synthèse vocale désactivée")
+    spoken = _spoken_text(request)
+    if not spoken:
+        raise HTTPException(status_code=400, detail="nothing to speak after rendering")
+    _log_text("tts", spoken)
+    try:
+        samples = engines.synthesize(spoken, voice=request.voice, speed=request.speed)
+    except Exception as error:
+        logger.exception("Synthesis failed")
+        raise HTTPException(status_code=503, detail=f"synthesis failed: {error}") from error
+    if samples.size == 0:
+        raise HTTPException(status_code=503, detail="synthesis produced no audio")
+    payload = encode_wav(samples, SAMPLE_RATE)
+    return Response(
+        content=payload,
+        media_type="audio/wav",
+        headers={
+            "X-Spoken-Text": quote(spoken[:400].replace("\n", " "), safe=""),
+            "X-Spoken-Chars": str(len(spoken)),
+            "X-Audio-Seconds": f"{samples.size / SAMPLE_RATE:.2f}",
+        },
+    )
 
 
 @app.post("/render")
 def render(request: TTSRequest) -> dict[str, Any]:
-    del request
-    raise HTTPException(status_code=410, detail="synthèse vocale désactivée")
+    spoken = _spoken_text(request)
+    _log_text("render", spoken)
+    return {"spoken": spoken, "chars": len(spoken)}

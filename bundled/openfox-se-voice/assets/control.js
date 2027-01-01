@@ -79,8 +79,8 @@
 
   function renderToggles() {
     els.stt.setAttribute('aria-checked', String(state.toggles.sttEnabled))
-    if (els.tts) els.tts.setAttribute('aria-checked', 'false')
-    if (!state.toggles.sttEnabled) setBadge('Dictée coupée', 'off')
+    els.tts.setAttribute('aria-checked', String(state.toggles.ttsEnabled))
+    if (!state.toggles.sttEnabled && !state.toggles.ttsEnabled) setBadge('Tout désactivé', 'off')
   }
 
   function renderService(health) {
@@ -95,7 +95,9 @@
     els.svcStt.textContent = health?.stt
       ? `${health.stt.model || '?'} · ${health.stt.device || '?'} · ${health.stt.ready ? 'chargé' : 'chargement'}`
       : '—'
-    if (els.svcTts) els.svcTts.textContent = 'désactivée'
+    els.svcTts.textContent = health?.tts
+      ? `${health.tts.voice || '?'} · ${health.tts.device || '?'} · ${health.tts.ready ? 'chargé' : 'chargement'}`
+      : '—'
     if (online && health.ready) setBadge('Moteur prêt', 'on')
     else if (online) setBadge('Démarrage…', 'on')
     else setBadge('Service arrêté', 'off')
@@ -222,7 +224,21 @@
   }
 
   async function replaySpoken() {
-    els.testOut.textContent = 'Synthèse vocale désactivée'
+    const text = els.spokenText.textContent || ''
+    if (!text || text === 'Aucune lecture pour l’instant.') return
+    try {
+      const response = await fetch(`${serviceUrl()}/tts`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ text, format: 'plain', voice: els.voice.value.trim() || undefined }),
+      })
+      if (!response.ok) throw new Error(`HTTP ${response.status}`)
+      const blob = await response.blob()
+      const audio = new Audio(URL.createObjectURL(blob))
+      await audio.play().catch(function () {})
+    } catch (error) {
+      els.testOut.textContent = `Relecture impossible : ${error.message || error}`
+    }
   }
 
   function serviceUrl() {
@@ -234,7 +250,27 @@
   }
 
   async function testVoice() {
-    els.testOut.textContent = 'Synthèse vocale désactivée'
+    els.testOut.textContent = 'Synthèse…'
+    try {
+      const response = await fetch(`${serviceUrl()}/tts`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          text: 'Bonjour, la voix locale fonctionne correctement.',
+          voice: els.voice.value.trim() || undefined,
+          speed: Number(els.speed.value) || 1,
+          format: 'plain',
+        }),
+      })
+      if (!response.ok) throw new Error(`HTTP ${response.status}`)
+      const blob = await response.blob()
+      const seconds = Number(response.headers.get('x-audio-seconds') || 0)
+      els.testOut.textContent = `Audio généré : ${seconds.toFixed(2)} s`
+      const audio = new Audio(URL.createObjectURL(blob))
+      await audio.play().catch(function () {})
+    } catch (error) {
+      els.testOut.textContent = `Synthèse indisponible : ${error.message || error}`
+    }
   }
 
   async function testDictation() {
@@ -292,11 +328,9 @@
   els.stt.addEventListener('click', function () {
     void toggle('stt')
   })
-  if (els.tts) {
-    els.tts.addEventListener('click', function () {
-      void toggle('stt')
-    })
-  }
+  els.tts.addEventListener('click', function () {
+    void toggle('tts')
+  })
   els.svcStart.addEventListener('click', function () {
     void serviceAction('start')
   })
@@ -321,11 +355,9 @@
   els.spokenReplay.addEventListener('click', function () {
     void replaySpoken()
   })
-  if (els.testTts) {
-    els.testTts.addEventListener('click', function () {
-      void testVoice()
-    })
-  }
+  els.testTts.addEventListener('click', function () {
+    void testVoice()
+  })
   els.testStt.addEventListener('click', function () {
     void testDictation()
   })
